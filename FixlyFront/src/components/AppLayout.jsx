@@ -10,10 +10,7 @@ import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import MenuDesplegable from "./MenuDesplegable";
 
-
-<MenuDesplegable onClose={() => setIsOpen(false)} />
-
-const DashboardLayout = ({ }) => {
+const DashboardLayout = () => {
   const location = useLocation();
 
   const getTitulo = () => {
@@ -30,62 +27,76 @@ const DashboardLayout = ({ }) => {
         return "Inicio";
     }
   };
-  //Aqui puedo abrir el menu
+
   const [isOpen, setIsOpen] = useState(false);
-  //Aqui puedo saber que menu le di click
   const [selectedMenu, setSelectedMenu] = useState(null);
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
+    <div className="flex min-h-screen bg-gray-100 relative">
 
-      {/* SIDEBAR */}
-      {isOpen ? (
+      {/* SIDEBAR DESKTOP */}
+      <div className="hidden md:flex w-20 bg-[#403E3D] text-white flex-col items-center py-6 transition-all duration-300">
+
+        <div className="w-full flex justify-end px-4 mb-6">
+          <button onClick={() => setIsOpen(true)}>
+            <Menu className="w-6 h-6 cursor-pointer" />
+          </button>
+        </div>
+
+        <div className="mb-10">
+          <img src={Logo} alt="Fixly Logo" className="w-16" />
+        </div>
+
+        <div className="flex flex-col gap-10 items-center">
+          <img
+            src={IconAdmin}
+            className="w-8 cursor-pointer hover:scale-110 transition"
+            onClick={() => {
+              setSelectedMenu("admin");
+              setIsOpen(true);
+            }}
+          />
+          <img
+            src={IconFraccionamientos}
+            className="w-8 cursor-pointer hover:scale-110 transition"
+            onClick={() => {
+              setSelectedMenu("fracc");
+              setIsOpen(true);
+            }}
+          />
+          <img
+            src={IconOperacion}
+            className="w-8 cursor-pointer hover:scale-110 transition"
+            onClick={() => {
+              setSelectedMenu("operacion");
+              setIsOpen(true);
+            }}
+          />
+          <img
+            src={IconReportes}
+            className="w-8 cursor-pointer hover:scale-110 transition"
+            onClick={() => {
+              setSelectedMenu("reportes");
+              setIsOpen(true);
+            }}
+          />
+          <img
+            src={IconFinanzas}
+            className="w-8 cursor-pointer hover:scale-110 transition"
+            onClick={() => {
+              setSelectedMenu("finanzas");
+              setIsOpen(true);
+            }}
+          />
+        </div>
+      </div>
+
+      {/*  */}
+      {isOpen && (
         <MenuDesplegable
           onClose={() => setIsOpen(false)}
           defaultActive={selectedMenu}
         />
-
-      ) : (
-        <div className="w-20 bg-[#403E3D] text-white flex flex-col items-center py-6 transition-all duration-300">
-
-          {/* Botón hamburguesa */}
-          <div className="w-full flex justify-end px-4 mb-6">
-            <button onClick={() => setIsOpen(true)}>
-              <Menu className="w-6 h-6 cursor-pointer" />
-            </button>
-          </div>
-
-          {/* Logo */}
-          <div className="mb-10">
-            <img src={Logo} alt="Fixly Logo" className="w-16" />
-          </div>
-
-          {/* Icons */}
-          <div className="flex flex-col gap-10 items-center">
-            <img src={IconAdmin} className="w-8 cursor-pointer hover:scale-110 transition" onClick={() => {
-              setSelectedMenu("admin");
-              setIsOpen(true);
-            }}
-            />
-            <img src={IconFraccionamientos} className="w-8 cursor-pointer hover:scale-110 transition" onClick={() => {
-              setSelectedMenu("fracc");
-              setIsOpen(true);
-            }} />
-            <img src={IconOperacion} className="w-8 cursor-pointer hover:scale-110 transition" onClick={() => {
-              setSelectedMenu("operacion");
-              setIsOpen(true);
-            }} />
-            <img src={IconReportes} className="w-8 cursor-pointer hover:scale-110 transition" onClick={() => {
-              setSelectedMenu("reportes");
-              setIsOpen(true);
-            }} />
-            <img src={IconFinanzas} className="w-8 cursor-pointer hover:scale-110 transition" onClick={() => {
-              setSelectedMenu("finanzas");
-              setIsOpen(true);
-            }} />
-          </div>
-
-        </div>
       )}
 
       {/* CONTENIDO */}
@@ -93,12 +104,24 @@ const DashboardLayout = ({ }) => {
 
         {/* TOPBAR */}
         <div className="h-16 bg-white px-6 flex justify-between items-center shadow-sm">
-          <div className="font-semibold text-gray-700">
-            Dashboard / {getTitulo()}
+
+          <div className="flex items-center gap-4">
+
+            {/* Botón hamburguesa  */}
+            <button
+              onClick={() => setIsOpen(true)}
+              className="md:hidden"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+
+            <div className="font-semibold text-gray-700">
+              Dashboard / {getTitulo()}
+            </div>
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="flex items-center bg-gray-100 rounded-lg px-3 py-1 w-56">
+            <div className="hidden sm:flex items-center bg-gray-100 rounded-lg px-3 py-1 w-56">
               <input
                 type="text"
                 placeholder="Buscar..."
@@ -119,15 +142,14 @@ const DashboardLayout = ({ }) => {
         </div>
 
         {/* ÁREA PRINCIPAL */}
-        <div className="flex-1 p-6">
-          <div className="bg-gray-200 rounded-3xl shadow-sm w-full min-h-full">
-            <div className="p-6 h-full">
+        <div className="flex-1 p-4 md:p-6">
+          <div className="bg-gray-200 rounded-2xl md:rounded-3xl shadow-sm w-full min-h-full">
+            <div className="p-4 md:p-6 h-full">
               <Outlet />
             </div>
           </div>
         </div>
       </div>
-
     </div>
   );
 };
