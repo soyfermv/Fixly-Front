@@ -10,7 +10,6 @@ import { useNavigate } from "react-router-dom";
 
 export default function MenuDesplegable({ onClose, defaultActive }) {
 
-  //Esto es para navegar en los menus
   const navigate = useNavigate();
   const [activeMenu, setActiveMenu] = useState(defaultActive);
 
@@ -36,17 +35,22 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-200">
-      <div className="w-60 bg-[#403E3D] text-white p-6 relative">
+    <div className="fixed inset-0 z-50 flex">
 
-        {/* Botón cerrar */}
+      {/* BACKDROP móvil */}
+      <div
+        className="fixed inset-0 bg-black bg-opacity-40 md:hidden"
+        onClick={onClose}
+      />
+
+      <div className="relative w-64 md:w-60 bg-[#403E3D] text-white p-6 h-full shadow-xl">
+
         <div className="flex justify-end">
           <button onClick={onClose}>
             <X className="w-6 h-6 cursor-pointer hover:text-gray-300 transition" />
           </button>
         </div>
 
-        {/* Logo */}
         <div className="flex flex-col items-center mt-4">
           <img src={Logo} alt="Logo" className="w-20 mb-4" />
           <div className="w-32 h-[2px] bg-gray-400 rounded"></div>
@@ -54,7 +58,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
 
         <div className="mt-10 space-y-6">
 
-          {/* ADMINISTRACIÓN */}
+          {/* ADMIN */}
           <div>
             <div
               className={menuItemClass("admin")}
@@ -65,10 +69,8 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             </div>
 
             {activeMenu === "admin" && (
-              <div className={submenuBox }>
-                
+              <div className={submenuBox}>
                 <SubMenu
-                //Lo que pongo aqui en /usuarios es tal cual lo tenga definido en app.jsx
                   items={[
                     { label: "Usuarios", path: "/usuarios" },
                     { label: "Roles", path: "/roles" }
@@ -79,7 +81,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             )}
           </div>
 
-          {/* FRACCIONAMIENTOS */}
+          {/* FRACC */}
           <div>
             <div
               className={menuItemClass("fracc")}
@@ -88,18 +90,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
               <img src={IconFraccionamientos} className="w-6" />
               <span>Fraccionamientos</span>
             </div>
-
-            {activeMenu === "fracc" && (
-              <div className={submenuBox}>
-                <SubMenu
-                  items={[
-                    { label: "Residentes", path: "" },
-                    { label: "Lotes", path: "" }
-                  ]}
-                  onNavigate={handleNavigation}
-                />
-              </div>
-            )}
           </div>
 
           {/* OPERACIÓN */}
@@ -111,18 +101,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
               <img src={IconOperacion} className="w-6" />
               <span>Operación</span>
             </div>
-
-            {activeMenu === "operacion" && (
-              <div className={submenuBox}>
-                <SubMenu
-                  items={[
-                    { label: "Bitácoras", path: "" },
-                    { label: "Avisos", path: "" }
-                  ]}
-                  onNavigate={handleNavigation}
-                />
-              </div>
-            )}
           </div>
 
           {/* REPORTES */}
@@ -134,18 +112,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
               <img src={IconReportes} className="w-6" />
               <span>Reportes</span>
             </div>
-
-            {activeMenu === "reportes" && (
-              <div className={submenuBox}>
-                <SubMenu
-                  items={[
-                    { label: "Informes", path: "" },
-                    { label: "Seguimiento", path: "" }
-                  ]}
-                  onNavigate={handleNavigation}
-                />
-              </div>
-            )}
           </div>
 
         </div>
@@ -154,7 +120,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
   );
 }
 
-/* SUBMENU */
 function SubMenu({ items, onNavigate }) {
   return (
     <div className="ml-6 space-y-3 text-gray-200">
