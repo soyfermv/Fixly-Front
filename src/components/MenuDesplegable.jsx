@@ -72,8 +72,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
                   items={[
                     { label: "Usuarios", path: "/usuarios" },
                     { label: "Roles", path: "/roles" },
-                    { label: "Avisos", path: "/avisos" },
-                    { label: "Bitácora", path: "/bitacora" }
                   ]}
                   onNavigate={handleNavigation}
                 />
@@ -118,8 +116,8 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
               <div className={submenuBox}>
                 <SubMenu
                   items={[
-                    { label: "Bitácoras", path: "" },
-                    { label: "Avisos", path: "" }
+                    { label: "Bitácora", path: "/bitacora" },
+                    { label: "Avisos", path: "/avisos" }
                   ]}
                   onNavigate={handleNavigation}
                 />

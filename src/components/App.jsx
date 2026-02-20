@@ -3,8 +3,8 @@ import AppLayout from "./AppLayout";
 
 import ListadoUsuario from "./ViewsAdministracion/ListadoUsuario";
 import Roles from "./ViewsAdministracion/Roles";
-import Avisos from "./ViewsAdministracion/Avisos";
-import Bitacora from "./ViewsAdministracion/Bitacora";
+import Avisos from "./ViewsOperacion/Avisos";
+import Bitacora from "./ViewsOperacion/Bitacora";
 
 //import Residentes from "./ViewsFraccionamientos/Residentes";
 //import Lotes from "./ViewsFraccionamientos/Lotes";
