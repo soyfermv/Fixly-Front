@@ -71,7 +71,9 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
                 //Lo que pongo aqui en /usuarios es tal cual lo tenga definido en app.jsx
                   items={[
                     { label: "Usuarios", path: "/usuarios" },
-                    { label: "Roles", path: "/roles" }
+                    { label: "Roles", path: "/roles" },
+                    { label: "Avisos", path: "/avisos" },
+                    { label: "Bitácora", path: "/bitacora" }
                   ]}
                   onNavigate={handleNavigation}
                 />

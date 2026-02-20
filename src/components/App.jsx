@@ -3,6 +3,9 @@ import AppLayout from "./AppLayout";
 
 import ListadoUsuario from "./ViewsAdministracion/ListadoUsuario";
 import Roles from "./ViewsAdministracion/Roles";
+import Avisos from "./ViewsAdministracion/Avisos";
+import Bitacora from "./ViewsAdministracion/Bitacora";
+
 //import Residentes from "./ViewsFraccionamientos/Residentes";
 //import Lotes from "./ViewsFraccionamientos/Lotes";
 
@@ -15,6 +18,8 @@ function App() {
           
           <Route path="usuarios" element={<ListadoUsuario />} />
           <Route path="roles" element={<Roles />} />
+          <Route path="avisos" element={<Avisos />} />
+          <Route path="bitacora" element={<Bitacora />} />
 
 
           {/* FRACCIONAMIENTOS 
