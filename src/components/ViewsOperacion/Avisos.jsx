@@ -9,7 +9,7 @@ const Avisos = () => {
     <div className="w-full p-4 md:p-6 bg-gray-50 min-h-screen">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <h2 className="text-3xl font-bold text-gray-800 tracking-tight uppercase">AVISOS</h2>
-        <button className="flex items-center gap-2 bg-[#1d3557] hover:bg-[#2b4b7a] text-white px-8 py-3 rounded-full font-bold transition-all shadow-lg text-sm">
+        <button className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg">
           Agregar aviso <Bell size={18} fill="currentColor" />
         </button>
       </div>

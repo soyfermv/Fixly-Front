@@ -5,6 +5,7 @@ import ListadoUsuario from "./ViewsAdministracion/ListadoUsuario";
 import Roles from "./ViewsAdministracion/Roles";
 import Avisos from "./ViewsOperacion/Avisos";
 import Bitacora from "./ViewsOperacion/Bitacora";
+import ListadoPagos from "./ViewsFinanzas/ListadoPagos";
 
 //import Residentes from "./ViewsFraccionamientos/Residentes";
 //import Lotes from "./ViewsFraccionamientos/Lotes";
@@ -20,7 +21,7 @@ function App() {
           <Route path="roles" element={<Roles />} />
           <Route path="avisos" element={<Avisos />} />
           <Route path="bitacora" element={<Bitacora />} />
-
+          <Route path="pagos" element={<ListadoPagos />} />
 
           {/* FRACCIONAMIENTOS 
           <Route path="residentes" element={<Residentes />} />

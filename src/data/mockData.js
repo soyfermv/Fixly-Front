@@ -21,3 +21,24 @@ export const ROLES_DATA = [
   { id: 2, nombre: "Dueño" },
   { id: 3, nombre: "Residente" },
 ];
+
+export const PAGOS_DATA = [
+  {
+    id: 1,
+    nombre: "Pago Mantenimiento",
+    monto: 1500,
+    fecha: "01/01/2026"
+  },
+  {
+    id: 2,
+    nombre: "Pago Mantenimiento",
+    monto: 1500,
+    fecha: "01/01/2026"
+  },
+  {
+    id: 3,
+    nombre: "Pago Mantenimiento",
+    monto: 1500,
+    fecha: "01/01/2026"
+  }
+];
