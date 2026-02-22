@@ -10,7 +10,6 @@ import { useNavigate } from "react-router-dom";
 
 export default function MenuDesplegable({ onClose, defaultActive }) {
 
-  //Esto es para navegar en los menus
   const navigate = useNavigate();
   const [activeMenu, setActiveMenu] = useState(defaultActive);
 
@@ -24,7 +23,9 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
 
   const menuItemClass = (menu) =>
     `flex items-center gap-4 px-4 py-2 rounded-full cursor-pointer transition ${
-      activeMenu === menu ? "bg-[#7A4F2C]" : "hover:bg-[#4a4746]"
+      activeMenu === menu
+        ? "bg-[#7A4F2C]"
+        : "hover:bg-[#4a4746]"
     }`;
 
   const submenuBox =
@@ -36,8 +37,10 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-200">
-      <div className="w-60 bg-[#403E3D] text-white p-6 relative">
+    <div className="fixed inset-0 z-50 flex">
+
+      {/* SIDEBAR */}
+      <div className="w-60 sm:w-72 bg-[#403E3D] text-white p-6 relative overflow-y-auto">
 
         {/* Botón cerrar */}
         <div className="flex justify-end">
@@ -65,10 +68,8 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             </div>
 
             {activeMenu === "admin" && (
-              <div className={submenuBox }>
-                
+              <div className={submenuBox}>
                 <SubMenu
-                //Lo que pongo aqui en /usuarios es tal cual lo tenga definido en app.jsx
                   items={[
                     { label: "Usuarios", path: "/usuarios" },
                     { label: "Roles", path: "/roles" },
@@ -148,8 +149,40 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             )}
           </div>
 
+          {/* FINANZAS */}
+          <div>
+            <div
+              className={menuItemClass("finanzas")}
+              onClick={() => toggleMenu("finanzas")}
+            >
+              <img src={IconFinanzas} className="w-6" />
+              <span>Finanzas</span>
+            </div>
+
+            {activeMenu === "finanzas" && (
+              <div className={submenuBox}>
+                <SubMenu
+                  items={[
+                    { label: "Pagos", path: "" },
+                    { label: "Status", path: "" },
+                    { label: "Acciones", path: "" }
+                  ]}
+                  onNavigate={handleNavigation}
+                />
+              </div>
+            )}
+          </div>
+
         </div>
       </div>
+
+      {/* OVERLAY OSCURO 
+      <div
+        className="flex-1 bg-black/40"
+        onClick={onClose}
+      />
+      */}
+
     </div>
   );
 }
