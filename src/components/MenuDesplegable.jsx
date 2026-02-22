@@ -4,13 +4,11 @@ import IconFinanzas from "../assets/Carpeta-icons/icon-finanzas.png";
 import IconFraccionamientos from "../assets/Carpeta-icons/icon-fraccionamiento.png";
 import IconOperacion from "../assets/Carpeta-icons/icon-operacion.png";
 import IconReportes from "../assets/Carpeta-icons/icon-reportes.png";
-import { X } from "lucide-react";
+import { X, ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function MenuDesplegable({ onClose, defaultActive }) {
-
-  //Esto es para navegar en los menus
   const navigate = useNavigate();
   const [activeMenu, setActiveMenu] = useState(defaultActive);
 
@@ -23,26 +21,29 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
   };
 
   const menuItemClass = (menu) =>
-    `flex items-center gap-4 px-4 py-2 rounded-full cursor-pointer transition ${
-      activeMenu === menu ? "bg-[#7A4F2C]" : "hover:bg-[#4a4746]"
+    `w-full flex items-center justify-between px-5 py-3 rounded-full cursor-pointer transition ${activeMenu === menu
+      ? "bg-[#7A4F2C]"
+      : "hover:bg-[#4a4746]"
     }`;
 
-  const submenuBox =
-    "mt-4 ml-6 border border-gray-400 rounded-xl p-4 relative bg-[#4a4746]";
-
   const handleNavigation = (path) => {
-    navigate(path);
-    onClose();
+    if (path) {
+      navigate(path);
+      onClose();
+    }
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-200">
-      <div className="w-60 bg-[#403E3D] text-white p-6 relative">
+    <div className="fixed inset-0 z-50 flex">
+      <div className="w-72 bg-[#403E3D] text-white p-6 overflow-y-auto">
 
         {/* Botón cerrar */}
         <div className="flex justify-end">
-          <button onClick={onClose}>
-            <X className="w-6 h-6 cursor-pointer hover:text-gray-300 transition" />
+          <button
+            onClick={onClose}
+            className="w-8 h-8 bg-white flex items-center justify-center rounded-md hover:bg-gray-200 transition"
+          >
+            <X className="w-4 h-4 text-gray-800" />
           </button>
         </div>
 
@@ -54,99 +55,76 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
 
         <div className="mt-10 space-y-6">
 
-          {/* ADMINISTRACIÓN */}
-          <div>
-            <div
-              className={menuItemClass("admin")}
-              onClick={() => toggleMenu("admin")}
-            >
-              <img src={IconAdmin} className="w-6" />
-              <span>Administración</span>
-            </div>
+          <MenuItem
+            title="Administración"
+            icon={IconAdmin}
+            menuKey="admin"
+            activeMenu={activeMenu}
+            toggleMenu={toggleMenu}
+            items={[
+              { label: "Usuarios", path: "/usuarios" },
+              { label: "Roles", path: "/roles" },
+            ]}
+            onNavigate={handleNavigation}
+            menuItemClass={menuItemClass}
+          />
 
-            {activeMenu === "admin" && (
-              <div className={submenuBox }>
-                
-                <SubMenu
-                //Lo que pongo aqui en /usuarios es tal cual lo tenga definido en app.jsx
-                  items={[
-                    { label: "Usuarios", path: "/usuarios" },
-                    { label: "Roles", path: "/roles" },
-                  ]}
-                  onNavigate={handleNavigation}
-                />
-              </div>
-            )}
-          </div>
+          <MenuItem
+            title="Fraccionamiento"
+            icon={IconFraccionamientos}
+            menuKey="fracc"
+            activeMenu={activeMenu}
+            toggleMenu={toggleMenu}
+            items={[
+              { label: "Residentes", path: "/residentes" },
+              { label: "Lotes", path: "/lotes" },
+            ]}
+            onNavigate={handleNavigation}
+            menuItemClass={menuItemClass}
+          />
 
-          {/* FRACCIONAMIENTOS */}
-          <div>
-            <div
-              className={menuItemClass("fracc")}
-              onClick={() => toggleMenu("fracc")}
-            >
-              <img src={IconFraccionamientos} className="w-6" />
-              <span>Fraccionamientos</span>
-            </div>
+          <MenuItem
+            title="Operación"
+            icon={IconOperacion}
+            menuKey="operacion"
+            activeMenu={activeMenu}
+            toggleMenu={toggleMenu}
+            items={[
+              { label: "Bitácora", path: "/bitacora" },
+              { label: "Avisos", path: "/avisos" },
+            ]}
+            onNavigate={handleNavigation}
+            menuItemClass={menuItemClass}
+          />
 
-            {activeMenu === "fracc" && (
-              <div className={submenuBox}>
-                <SubMenu
-                  items={[
-                    { label: "Residentes", path: "" },
-                    { label: "Lotes", path: "" }
-                  ]}
-                  onNavigate={handleNavigation}
-                />
-              </div>
-            )}
-          </div>
+          <MenuItem
+            title="Reportes"
+            icon={IconReportes}
+            menuKey="reportes"
+            activeMenu={activeMenu}
+            toggleMenu={toggleMenu}
+            items={[
+              { label: "Informes", path: "/reportes" },
+              { label: "Seguimiento", path: "/seguimiento" },
+            ]}
+            onNavigate={handleNavigation}
+            menuItemClass={menuItemClass}
+          />
 
-          {/* OPERACIÓN */}
-          <div>
-            <div
-              className={menuItemClass("operacion")}
-              onClick={() => toggleMenu("operacion")}
-            >
-              <img src={IconOperacion} className="w-6" />
-              <span>Operación</span>
-            </div>
-
-            {activeMenu === "operacion" && (
-              <div className={submenuBox}>
-                <SubMenu
-                  items={[
-                    { label: "Bitácora", path: "/bitacora" },
-                    { label: "Avisos", path: "/avisos" }
-                  ]}
-                  onNavigate={handleNavigation}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* REPORTES */}
-          <div>
-            <div
-              className={menuItemClass("reportes")}
-              onClick={() => toggleMenu("reportes")}
-            >
-              <img src={IconReportes} className="w-6" />
-              <span>Reportes</span>
-            </div>
-
-            {activeMenu === "reportes" && (
-              <div className={submenuBox}>
-                <SubMenu
-                  items={[
-                    { label: "Informes", path: "" },
-                    { label: "Seguimiento", path: "" }
-                  ]}
-                  onNavigate={handleNavigation}
-                />
-              </div>
-            )}
-          </div>
+          <MenuItem
+            title="Finanzas"
+            icon={IconFinanzas}
+            menuKey="finanzas"
+            activeMenu={activeMenu}
+            toggleMenu={toggleMenu}
+            items={[
+              { label: "Pagos", path: "/pagos" },
+              { label: "Status", path: "/status" },
+              { label: "Acciones", path: "/acciones" },
+            ]}
+            onNavigate={handleNavigation}
+            menuItemClass={menuItemClass}
+          />
 
         </div>
       </div>
@@ -154,19 +132,60 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
   );
 }
 
-/* SUBMENU */
-function SubMenu({ items, onNavigate }) {
+/* MENU ITEM */
+function MenuItem({
+  title,
+  icon,
+  menuKey,
+  activeMenu,
+  toggleMenu,
+  items,
+  onNavigate,
+  menuItemClass
+}) {
   return (
-    <div className="ml-6 space-y-3 text-gray-200">
-      {items.map((item, index) => (
-        <div
-          key={index}
-          onClick={() => onNavigate(item.path)}
-          className="cursor-pointer hover:text-white"
-        >
-          {item.label}
+    <div>
+      <div
+        className={menuItemClass(menuKey)}
+        onClick={() => toggleMenu(menuKey)}
+      >
+        <div className="flex items-center gap-2 -ml-2">
+          <img src={icon} className="w-6 shrink-0" alt={title} />
+          <span className="text-lg truncate">{title}</span>
         </div>
-      ))}
+        {activeMenu === menuKey && (
+          <div className="ml-4 w-6 h-6 bg-white rounded-full flex items-center justify-center">
+            <ChevronDown size={16} className="text-gray-800 rotate-180 transition" />
+          </div>
+        )}
+      </div>
+
+      {activeMenu === menuKey && (
+        <div className="mt-4 bg-[#5a5857] border-2 border-gray-500 rounded-3xl p-6 relative">
+
+          {/* Guía vertical centrada */}
+          <div className="absolute left-8 top-6 bottom-6 flex flex-col items-center">
+            {/* Línea */}
+            <div className="w-[2px] flex-1 bg-gray-400"></div>
+
+            {/* Bolita pegada */}
+            <div className="w-3 h-3 bg-gray-400 rounded-full -mt-[1px]"></div>
+          </div>
+          {/* Subitems más pequeños */}
+          <div className="ml-12 space-y-4 text-base text-gray-200">
+            {items.map((item, index) => (
+              <div
+                key={index}
+                onClick={() => onNavigate(item.path)}
+                className="cursor-pointer hover:text-white transition"
+              >
+                {item.label}
+              </div>
+            ))}
+          </div>
+
+        </div>
+      )}
     </div>
   );
 }

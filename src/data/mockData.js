@@ -21,3 +21,44 @@ export const ROLES_DATA = [
   { id: 2, nombre: "Dueño" },
   { id: 3, nombre: "Residente" },
 ];
+
+export const PAGOS_DATA = [
+  {
+    id: 1,
+    nombre: "Pago Mantenimiento",
+    monto: 1500,
+    fecha: "01/01/2026"
+  },
+  {
+    id: 2,
+    nombre: "Pago Mantenimiento",
+    monto: 1500,
+    fecha: "01/01/2026"
+  },
+  {
+    id: 3,
+    nombre: "Pago Mantenimiento",
+    monto: 1500,
+    fecha: "01/01/2026"
+  }
+];
+ export const REPORTES_DATA = [
+  {
+    id: 1,
+    concepto: "Falla de iluminación",
+    fraccionamiento: "Palmeras",
+    estatus: "En proceso",
+  },
+  {
+    id: 2,
+    concepto: "Fuga de tubería",
+    fraccionamiento: "Villareal",
+    estatus: "Realizado",
+  },
+  {
+    id: 3,
+    concepto: "Mantenimiento general",
+    fraccionamiento: "Villareal",
+    estatus: "Pendiente",
+  },
+  ] 
