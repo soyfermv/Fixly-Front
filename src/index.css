@@ -1,3 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Tus clases personalizadas */
 .bg-fixly-dark {
   background-color: #403E3D;
 }
@@ -5,4 +12,3 @@
 .text-fixly-dark {
   color: #403E3D;
 }
-@import "tailwindcss";
