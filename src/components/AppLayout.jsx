@@ -9,8 +9,7 @@ import { Bell, Menu } from "lucide-react";
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import MenuDesplegable from "./MenuDesplegable";
-import GraficasDashboard from "./ViewPrincipal/GraficasDashboard";
-import MapeoCard from "./ViewPrincipal/MapeoDashboard";
+
 
 <MenuDesplegable onClose={() => setIsOpen(false)} />
 
@@ -19,6 +18,7 @@ const DashboardLayout = ({ }) => {
 
   const getTitulo = () => {
     switch (location.pathname) {
+      case "/home": return "Home";
       case "/usuarios": return "Usuarios";
       case "/roles": return "Roles";
       case "/bitacoras": return "Bitácoras";
@@ -135,8 +135,6 @@ const DashboardLayout = ({ }) => {
           <div className="bg-gray-200 rounded-2xl sm:rounded-3xl shadow-sm w-full min-h-full">
             <div className="p-4 sm:p-6 h-full">
               <Outlet />
-              <GraficasDashboard />
-              <MapeoCard />
             </div>
           </div>
         </div>

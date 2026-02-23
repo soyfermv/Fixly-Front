@@ -58,7 +58,35 @@ export const PAGOS_DATA = [
   {
     id: 3,
     concepto: "Mantenimiento general",
-    fraccionamiento: "Villareal",
+    fraccionamiento: "Metiorito",
     estatus: "Pendiente",
   },
-  ] 
+];
+export const SEGUIMIENTO_REPORTE = {
+  id: 1,
+  concepto: "Falla de iluminación",
+  fraccionamiento: "Palmeras",
+  descripcion: "Lámpara del parque central no enciende",
+  estatus: "En proceso",
+  fechaCreacion: "15 Feb 2026",
+  historial: [
+    {
+      id: 1,
+      usuario: "Administrador",
+      accion: "Reporte creado",
+      fecha: "15 Feb 2026 - 09:30 AM",
+    },
+    {
+      id: 2,
+      usuario: "Mantenimiento",
+      accion: "Asignado a técnico",
+      fecha: "15 Feb 2026 - 11:00 AM",
+    },
+    {
+      id: 3,
+      usuario: "Técnico Juan",
+      accion: "Trabajo en proceso",
+      fecha: "16 Feb 2026 - 08:45 AM",
+    },
+  ],
+};
