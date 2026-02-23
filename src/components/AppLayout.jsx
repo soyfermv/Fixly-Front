@@ -10,16 +10,21 @@ import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import MenuDesplegable from "./MenuDesplegable";
 
-const DashboardLayout = () => {
+
+<MenuDesplegable onClose={() => setIsOpen(false)} />
+
+const DashboardLayout = ({ }) => {
   const location = useLocation();
 
   const getTitulo = () => {
     switch (location.pathname) {
+      case "/home": return "Home";
       case "/usuarios": return "Usuarios";
       case "/roles": return "Roles";
       case "/bitacoras": return "Bitácoras";
       case "/avisos": return "Avisos";
       case "/pagos": return "Pagos";
+      case "/Reportes": return "Reportes";
       default: return "Inicio";
     }
   };
@@ -134,6 +139,7 @@ const DashboardLayout = () => {
           </div>
         </div>
       </div>
+
     </div>
   );
 };

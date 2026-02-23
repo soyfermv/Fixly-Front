@@ -104,7 +104,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
             items={[
-              { label: "Informes", path: "/informes" },
+              { label: "Informes", path: "/reportes" },
               { label: "Seguimiento", path: "/seguimiento" },
             ]}
             onNavigate={handleNavigation}

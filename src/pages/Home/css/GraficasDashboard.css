@@ -1,0 +1,37 @@
+.reporte-card {
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  max-width: 900px;
+  margin: 40px auto;
+}
+
+.reporte-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.reporte-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.reporte-select {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.reporte-total {
+  margin: 15px 0 20px 0;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.reporte-chart {
+  width: 100%;
+}

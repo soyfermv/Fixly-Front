@@ -42,3 +42,51 @@ export const PAGOS_DATA = [
     fecha: "01/01/2026"
   }
 ];
+ export const REPORTES_DATA = [
+  {
+    id: 1,
+    concepto: "Falla de iluminación",
+    fraccionamiento: "Palmeras",
+    estatus: "En proceso",
+  },
+  {
+    id: 2,
+    concepto: "Fuga de tubería",
+    fraccionamiento: "Villareal",
+    estatus: "Realizado",
+  },
+  {
+    id: 3,
+    concepto: "Mantenimiento general",
+    fraccionamiento: "Metiorito",
+    estatus: "Pendiente",
+  },
+];
+export const SEGUIMIENTO_REPORTE = {
+  id: 1,
+  concepto: "Falla de iluminación",
+  fraccionamiento: "Palmeras",
+  descripcion: "Lámpara del parque central no enciende",
+  estatus: "En proceso",
+  fechaCreacion: "15 Feb 2026",
+  historial: [
+    {
+      id: 1,
+      usuario: "Administrador",
+      accion: "Reporte creado",
+      fecha: "15 Feb 2026 - 09:30 AM",
+    },
+    {
+      id: 2,
+      usuario: "Mantenimiento",
+      accion: "Asignado a técnico",
+      fecha: "15 Feb 2026 - 11:00 AM",
+    },
+    {
+      id: 3,
+      usuario: "Técnico Juan",
+      accion: "Trabajo en proceso",
+      fecha: "16 Feb 2026 - 08:45 AM",
+    },
+  ],
+};
