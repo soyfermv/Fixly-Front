@@ -1,9 +1,11 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { REPORTES_DATA } from "../../data/mockData";
-import { FilePlus,Plus } from "lucide-react";
+import { FilePlus } from "lucide-react";
 
 const Reportes = () => {
   const [reportes] = useState(REPORTES_DATA);
+  const navigate = useNavigate();
 
   const getStatusStyles = (estatus) => {
     switch (estatus) {
@@ -79,12 +81,23 @@ const Reportes = () => {
 
                   <td className="py-5 rounded-r-2xl">
                     <div className="flex justify-center gap-3">
+                      
                       <button className="bg-emerald-400 hover:bg-emerald-500 text-white px-5 py-2 rounded-full text-sm font-semibold transition-all">
                         Editar
                       </button>
+
+                      {/*  BOTÓN SEGUIMIENTO */}
+                      <button
+                        onClick={() => navigate("/reportes/seguimiento")}
+                        className="bg-blue-500 hover:bg-blue-600 text-white px-5 py-2 rounded-full text-sm font-semibold transition-all"
+                      >
+                        Seguimiento
+                      </button>
+
                       <button className="bg-rose-400 hover:bg-rose-500 text-white px-5 py-2 rounded-full text-sm font-semibold transition-all">
                         Eliminar
                       </button>
+
                     </div>
                   </td>
 

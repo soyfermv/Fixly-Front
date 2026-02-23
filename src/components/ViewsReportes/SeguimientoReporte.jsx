@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { SEGUIMIENTO_REPORTE } from "../../data/mockData";
 import { ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const SeguimientoReporte = () => {
   const [reporte] = useState(SEGUIMIENTO_REPORTE);
+  const navigate = useNavigate(); // ✅ AQUÍ DENTRO
 
   const getStatusStyles = (estatus) => {
     switch (estatus) {
@@ -19,15 +21,20 @@ const SeguimientoReporte = () => {
   };
 
   return (
-    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
-
+    <div className="relative z-50 w-full p-4 md:p-6 bg-gray-100 min-h-screen">
       {/* Header */}
       <div className="flex justify-between items-center mb-8">
-        <button className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition">
+        <button
+          type="button"
+          onClick={() => {
+            console.log("CLICK FUNCIONA");
+            navigate(-1);
+          }}
+          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition font-medium"
+        >
           <ArrowLeft size={18} />
           Volver
         </button>
-
         <h2 className="text-3xl font-bold text-gray-800">
           Seguimiento del Reporte
         </h2>

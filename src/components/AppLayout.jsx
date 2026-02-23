@@ -24,7 +24,8 @@ const DashboardLayout = ({ }) => {
       case "/bitacoras": return "Bitácoras";
       case "/avisos": return "Avisos";
       case "/pagos": return "Pagos";
-      case "/Reportes": return "Reportes";
+      case "/reportes": return "Reportes";
+       case "/reportes/seguimiento": return "Reportes-seguimiento";
       default: return "Inicio";
     }
   };
