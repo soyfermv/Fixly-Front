@@ -9,6 +9,8 @@ import ListadoPagos from "./ViewsFinanzas/ListadoPagos";
 import Reportes from "./ViewsReportes/Reportes";
 import Home from "../pages/Home/Home";
 import SeguimientoReporte from "./ViewsReportes/SeguimientoReporte";
+import ListadoStatus from "./ViewsFinanzas/ListadoStatus";
+import AccionesPago from "./ViewsFinanzas/AccionesPago";
 
 function App() {
   return (
@@ -23,6 +25,8 @@ function App() {
           <Route path="bitacora" element={<Bitacora />} />
           <Route path="pagos" element={<ListadoPagos />} />
           <Route path="reportes" element={<Reportes />} />
+          <Route path="status" element={<ListadoStatus />} />
+          <Route path="acciones" element={<AccionesPago />} />
           <Route path="reportes/seguimiento" element={<SeguimientoReporte />} />
         </Route>
       </Routes>

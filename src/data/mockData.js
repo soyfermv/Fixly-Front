@@ -22,27 +22,36 @@ export const ROLES_DATA = [
   { id: 3, nombre: "Residente" },
 ];
 
-export const PAGOS_DATA = [
+ export const PAGOS_DATA = [
   {
     id: 1,
-    nombre: "Pago Mantenimiento",
+    usuarioId: 1,
+    fraccionamiento: "Palmeras",
     monto: 1500,
-    fecha: "01/01/2026"
+    fecha: "01/01/2026",
+    metodo: "Transferencia",
+    statusId: 1
   },
   {
     id: 2,
-    nombre: "Pago Mantenimiento",
-    monto: 1500,
-    fecha: "01/01/2026"
+    usuarioId: 2,
+    fraccionamiento: "Villareal",
+    monto: 1200,
+    fecha: "02/01/2026",
+    metodo: "Efectivo",
+    statusId: 2
   },
   {
     id: 3,
-    nombre: "Pago Mantenimiento",
-    monto: 1500,
-    fecha: "01/01/2026"
+    usuarioId: 3,
+    fraccionamiento: "Metiorito",
+    monto: 1800,
+    fecha: "03/01/2026",
+    metodo: "Tarjeta",
+    statusId: 3
   }
 ];
- export const REPORTES_DATA = [
+export const REPORTES_DATA = [
   {
     id: 1,
     concepto: "Falla de iluminación",
@@ -89,4 +98,46 @@ export const SEGUIMIENTO_REPORTE = {
       fecha: "16 Feb 2026 - 08:45 AM",
     },
   ],
+
 };
+export const STATUS_DATA = [
+  {
+    id: 1,
+    nombre: "Laura Pech",
+    celular: "999-123-4567",
+    tipo_pago: "Mantenimiento",
+    estatus: "En proceso",
+    pago: "Pagado", // Pagado | Por pagar | Siguiente pago
+  },
+  {
+    id: 2,
+    nombre: "Juan Pérez",
+    celular: "999-987-6543",
+    tipo_pago: "Mantenimiento",
+    estatus: "Pendiente",
+    pago: "Por pagar",
+  },
+  {
+    id: 3,
+    nombre: "Ana López",
+    celular: "999-456-7890",
+    tipo_pago: "Mantenimiento",
+    estatus: "Finalizado",
+    pago: "Siguiente pago",
+  },
+];
+
+export const ACCIONES_PAGOS_DATA = [
+  {
+    id: 1,
+    nombre: "Mantenimiento General",
+  },
+  {
+    id: 2,
+    nombre: "Mantenimiento Jardines",
+  },
+  {
+    id: 3,
+    nombre: "Mantenimiento Alumbrado",
+  },
+];
