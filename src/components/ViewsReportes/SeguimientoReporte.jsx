@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 const SeguimientoReporte = () => {
   const [reporte] = useState(SEGUIMIENTO_REPORTE);
-  const navigate = useNavigate(); // ✅ AQUÍ DENTRO
+  const navigate = useNavigate();
 
   const getStatusStyles = (estatus) => {
     switch (estatus) {

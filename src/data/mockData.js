@@ -12,8 +12,8 @@ export const BITACORA_DATA = [
 ];
 
 export const USUARIOS_DATA = [
-  { id: 1, nombre: "Villareal", direccion: "Apodaca", celular: "9993878032" },
-  { id: 2, nombre: "Palmeras", direccion: "Las Palmeras", celular: "9993878032" },
+  { id: 1, nombre: "José Villareal", direccion: "Apodaca", celular: "9993878032" },
+  { id: 2, nombre: "María Cárdenas", direccion: "Las Palmeras", celular: "9993878032" },
 ];
 
 export const ROLES_DATA = [
@@ -126,7 +126,6 @@ export const STATUS_DATA = [
     pago: "Siguiente pago",
   },
 ];
-
 export const ACCIONES_PAGOS_DATA = [
   {
     id: 1,
@@ -140,4 +139,14 @@ export const ACCIONES_PAGOS_DATA = [
     id: 3,
     nombre: "Mantenimiento Alumbrado",
   },
+];
+export const RESIDENTES_DATA = [
+  { id: 1, nombre: "Carlos Mendoza", fraccionamiento: "Palmeras", vivienda: "Mza 4 Lote 12", celular: "999 123 4567" },
+  { id: 2, nombre: "Ana Patricia Ruiz", fraccionamiento: "Villareal", vivienda: "Calle 15 #402", celular: "999 987 6543" },
+  { id: 3, nombre: "Roberto Gómez", fraccionamiento: "Palmeras", vivienda: "Mza 2 Lote 5", celular: "999 456 7890" },
+];
+export const LOTES_DATA = [
+  { id: 1, manzana: "4", lote: "12", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Carlos Mendoza" },
+  { id: 2, manzana: "15", lote: "402", fraccionamiento: "Villareal", estatus: "Disponible", propietario: "N/A" },
+  { id: 3, manzana: "2", lote: "05", fraccionamiento: "Palmeras", estatus: "En mantenimiento", propietario: "Roberto Gómez" },
 ];
