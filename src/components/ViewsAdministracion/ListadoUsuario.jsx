@@ -1,9 +1,35 @@
 import React, { useState } from 'react';
 import { USUARIOS_DATA } from '../../data/mockData';
 import { UserPlus, Search } from 'lucide-react';
+import UsuarioFormModal from './UsuarioFormModal';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
 
 const ListadoUsuario = () => {
   const [usuarios] = useState(USUARIOS_DATA);
+
+  // Estados para controlar la visibilidad y datos de los modales
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [modalMode, setModalMode] = useState('add');
+
+  // Funciones controladoras
+  const handleOpenAdd = () => {
+    setModalMode('add');
+    setSelectedUser(null);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenEdit = (user) => {
+    setModalMode('edit');
+    setSelectedUser(user);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenDelete = (user) => {
+    setSelectedUser(user);
+    setIsDeleteOpen(true);
+  };
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
@@ -11,10 +37,13 @@ const ListadoUsuario = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-800 tracking-tight">
-          Usuarios
+          USUARIOS
         </h2>
 
-        <button className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base">
+        <button 
+          onClick={handleOpenAdd}
+          className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base"
+        >
           Agregar usuario <UserPlus size={18} />
         </button>
       </div>
@@ -78,11 +107,17 @@ const ListadoUsuario = () => {
 
                   <td className="py-2 md:py-5">
                     <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3">
-                      <button className="bg-emerald-400 hover:bg-emerald-500 text-white px-4 md:px-6 py-1 md:py-2 rounded-full text-xs md:text-sm font-semibold shadow-sm transition-all w-full sm:w-auto">
+                      <button 
+                        onClick={() => handleOpenEdit(user)}
+                        className="bg-emerald-400 hover:bg-emerald-500 text-white px-4 md:px-6 py-1 md:py-2 rounded-full text-xs md:text-sm font-semibold shadow-sm transition-all w-full sm:w-auto"
+                      >
                         Editar
                       </button>
 
-                      <button className="bg-rose-400 hover:bg-rose-500 text-white px-4 md:px-6 py-1 md:py-2 rounded-full text-xs md:text-sm font-semibold shadow-sm transition-all w-full sm:w-auto">
+                      <button 
+                        onClick={() => handleOpenDelete(user)}
+                        className="bg-rose-400 hover:bg-rose-500 text-white px-4 md:px-6 py-1 md:py-2 rounded-full text-xs md:text-sm font-semibold shadow-sm transition-all w-full sm:w-auto"
+                      >
                         Eliminar
                       </button>
                     </div>
@@ -110,6 +145,22 @@ const ListadoUsuario = () => {
         </div>
 
       </div>
+
+      {/* Renderizado de Modales */}
+      <UsuarioFormModal 
+        isOpen={isFormOpen} 
+        onClose={() => setIsFormOpen(false)}
+        mode={modalMode}
+        initialData={selectedUser}
+        onSave={() => setIsFormOpen(false)}
+      />
+
+      <ConfirmDeleteModal 
+        isOpen={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        userName={selectedUser?.nombre}
+        onConfirm={() => setIsDeleteOpen(false)}
+      />
     </div>
   );
 };

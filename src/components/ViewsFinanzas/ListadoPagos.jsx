@@ -1,19 +1,44 @@
 import React, { useState } from 'react';
 import { PAGOS_DATA, USUARIOS_DATA, STATUS_DATA } from '../../data/mockData';
-import { X, UserPlus } from 'lucide-react'; // Agregamos UserPlus
-import PagoFormulario from './Pago_Descargaticket'; // Asegúrate de la ruta correcta
-import { Download } from 'lucide-react';
-
+import { X, UserPlus, Download, Plus } from 'lucide-react';
+import PagoFormulario from './Pago_Descargaticket';
+import PagoFormModal from './PagoFormModal'; 
+import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 
 const ListadoPagos = () => {
     const [pagos] = useState(PAGOS_DATA);
+    
+    // Estados para Detalles (Tu lógica original)
     const [showModal, setShowModal] = useState(false);
     const [pagoSeleccionado, setPagoSeleccionado] = useState(null);
 
-    // Función para abrir modal con detalles
+    // Estados para CRUD (Funcionalidad añadida)
+    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    const [modalMode, setModalMode] = useState('add');
+
+    // Función para abrir modal con detalles (Tu lógica original)
     const verDetalles = (pago) => {
         setPagoSeleccionado(pago);
         setShowModal(true);
+    };
+
+    // Funciones para CRUD
+    const handleOpenAdd = () => {
+        setModalMode('add');
+        setPagoSeleccionado(null);
+        setIsFormOpen(true);
+    };
+
+    const handleOpenEdit = (pago) => {
+        setModalMode('edit');
+        setPagoSeleccionado(pago);
+        setIsFormOpen(true);
+    };
+
+    const handleOpenDelete = (pago) => {
+        setPagoSeleccionado(pago);
+        setIsDeleteOpen(true);
     };
 
     // Función para obtener nombre del usuario por FK
@@ -47,13 +72,22 @@ const ListadoPagos = () => {
                     Pagos
                 </h2>
 
-                {/* Botón Agregar Pago */}
-
-                <button
-                    onClick={() => descargarTickets(PAGOS_DATA)}
-                    className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base"                >
-                    Descargar <Download size={18} />
-                </button>
+                <div className="flex gap-3">
+                    <button
+                        onClick={() => descargarTickets(PAGOS_DATA)}
+                        className="flex items-center gap-2 bg-white border border-gray-200 text-gray-600 px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-sm text-sm md:text-base hover:bg-gray-50"
+                    >
+                        Descargar <Download size={18} />
+                    </button>
+                    
+                    {/* Botón Agregar Pago Activado */}
+                    <button
+                        onClick={handleOpenAdd}
+                        className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base"
+                    >
+                        Agregar pago <Plus size={18} />
+                    </button>
+                </div>
             </div>
 
             {/* Tabla */}
@@ -95,11 +129,17 @@ const ListadoPagos = () => {
                                             Ver detalles
                                         </button>
 
-                                        <button className="bg-emerald-400 hover:bg-emerald-500 text-white px-4 md:px-6 py-1 md:py-2 rounded-full text-xs md:text-sm font-semibold shadow-sm transition-all w-full sm:w-auto">
+                                        <button 
+                                            onClick={() => handleOpenEdit(pago)}
+                                            className="bg-emerald-400 hover:bg-emerald-500 text-white px-4 md:px-6 py-1 md:py-2 rounded-full text-xs md:text-sm font-semibold shadow-sm transition-all w-full sm:w-auto"
+                                        >
                                             Editar
                                         </button>
 
-                                        <button className="bg-rose-400 hover:bg-rose-500 text-white px-4 md:px-6 py-1 md:py-2 rounded-full text-xs md:text-sm font-semibold shadow-sm transition-all w-full sm:w-auto">
+                                        <button 
+                                            onClick={() => handleOpenDelete(pago)}
+                                            className="bg-rose-400 hover:bg-rose-500 text-white px-4 md:px-6 py-1 md:py-2 rounded-full text-xs md:text-sm font-semibold shadow-sm transition-all w-full sm:w-auto"
+                                        >
                                             Eliminar
                                         </button>
                                     </div>
@@ -110,12 +150,12 @@ const ListadoPagos = () => {
                 </table>
             </div>
 
-            {/* Modal */}
+            {/* Modal de Detalles (Tu diseño original) */}
             {showModal && pagoSeleccionado && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-                    <div className="bg-white rounded-2xl p-6 md:p-10 relative w-[90%] md:w-[600px] shadow-2xl">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+                    <div className="bg-white rounded-[2rem] p-6 md:p-10 relative w-[90%] md:w-[600px] shadow-2xl">
                         <button
-                            className="absolute top-4 right-4 p-2 bg-gray-200 rounded-full hover:bg-gray-300 transition"
+                            className="absolute top-6 right-6 p-2 bg-gray-100 rounded-full hover:bg-gray-200 transition text-gray-500"
                             onClick={() => setShowModal(false)}
                         >
                             <X size={20} />
@@ -125,6 +165,22 @@ const ListadoPagos = () => {
                     </div>
                 </div>
             )}
+
+            {/* Modales de CRUD */}
+            <PagoFormModal 
+                isOpen={isFormOpen}
+                onClose={() => setIsFormOpen(false)}
+                mode={modalMode}
+                initialData={pagoSeleccionado}
+                onSave={() => setIsFormOpen(false)}
+            />
+
+            <ConfirmDeleteModal 
+                isOpen={isDeleteOpen}
+                onClose={() => setIsDeleteOpen(false)}
+                userName={`el pago #${pagoSeleccionado?.id}`}
+                onConfirm={() => setIsDeleteOpen(false)}
+            />
         </div>
     );
 };

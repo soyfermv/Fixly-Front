@@ -1,0 +1,71 @@
+import React from 'react';
+import { X, UserPlus, Save } from 'lucide-react';
+
+const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+  if (!isOpen) return null;
+
+  const isEdit = mode === 'edit';
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+      <div className="bg-white rounded-[2rem] p-8 relative w-[95%] max-w-md shadow-2xl border border-gray-100">
+        
+        {/* Botón cerrar */}
+        <button onClick={onClose} className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 transition text-gray-400">
+          <X size={20} />
+        </button>
+
+        <div className="flex flex-col gap-6">
+          <div className="flex items-center gap-3">
+            <div className="bg-[#1d3557] text-white p-2 rounded-xl">
+              <UserPlus size={20} />
+            </div>
+            <h3 className="text-2xl font-bold text-gray-800 tracking-tight uppercase">
+              {isEdit ? 'Editar Usuario' : 'Agregar Usuario'}
+            </h3>
+          </div>
+
+          {/* Formulario */}
+          <div className="space-y-4">
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Nombre Completo</label>
+              <input 
+                type="text" 
+                defaultValue={initialData?.nombre || ''}
+                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
+                placeholder="Ej. Juan Pérez"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Dirección</label>
+              <input 
+                type="text" 
+                defaultValue={initialData?.direccion || ''}
+                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
+                placeholder="Ej. Francisco de Montejo"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Número Celular</label>
+              <input 
+                type="text" 
+                defaultValue={initialData?.celular || ''}
+                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
+                placeholder="Ej. 999 000 0000"
+              />
+            </div>
+          </div>
+
+          <button
+            onClick={onSave}
+            className="w-full bg-[#1d3557] hover:bg-[#2b4b7a] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
+          >
+            {isEdit ? 'Actualizar Cambios' : 'Guardar Usuario'} <Save size={18} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default UsuarioFormModal;

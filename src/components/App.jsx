@@ -11,6 +11,8 @@ import Home from "../pages/Home/Home";
 import SeguimientoReporte from "./ViewsReportes/SeguimientoReporte";
 import ListadoStatus from "./ViewsFinanzas/ListadoStatus";
 import AccionesPago from "./ViewsFinanzas/AccionesPago";
+import ListadoResidentes from "./ViewsFraccionamiento/ListadoResidentes";
+import ListadoLotes from "./ViewsFraccionamiento/ListadoLotes";
 
 function App() {
   return (
@@ -28,6 +30,8 @@ function App() {
           <Route path="status" element={<ListadoStatus />} />
           <Route path="acciones" element={<AccionesPago />} />
           <Route path="reportes/seguimiento" element={<SeguimientoReporte />} />
+          <Route path="residentes" element={<ListadoResidentes />} />
+          <Route path="lotes" element={<ListadoLotes />} />
         </Route>
       </Routes>
     </BrowserRouter>
