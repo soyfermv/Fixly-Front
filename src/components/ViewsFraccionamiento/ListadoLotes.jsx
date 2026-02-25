@@ -39,7 +39,7 @@ const ListadoLotes = () => {
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <h2 className="text-4xl font-bold text-gray-800 tracking-tight">
+        <h2 className="text-3xl font-bold text-gray-800 tracking-tight uppercase">
           Lotes / Viviendas
         </h2>
 
@@ -54,20 +54,22 @@ const ListadoLotes = () => {
       <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-xl border border-gray-100">
 
         <div className="overflow-x-auto">
-          <table className="w-full border-separate border-spacing-y-4 text-center">
+          {/* Añadimos min-w-[800px] para que las columnas mantengan su forma en pantallas chicas */}
+          <table className="w-full border-separate border-spacing-y-4 text-center min-w-[800px]">
 
             <thead>
               <tr className="text-gray-500 text-sm">
-                <th className="py-3 bg-gray-50 rounded-xl font-semibold text-left pl-6">
+                {/* Añadimos px-6 y whitespace-nowrap para espaciado homogéneo */}
+                <th className="py-3 px-6 bg-gray-50 rounded-xl font-semibold text-left pl-6 whitespace-nowrap">
                   Ubicación (Mza/Lt)
                 </th>
-                <th className="py-3 bg-gray-50 rounded-xl font-semibold">
+                <th className="py-3 px-6 bg-gray-50 rounded-xl font-semibold whitespace-nowrap">
                   Fraccionamiento
                 </th>
-                <th className="py-3 bg-gray-50 rounded-xl font-semibold">
+                <th className="py-3 px-6 bg-gray-50 rounded-xl font-semibold whitespace-nowrap">
                   Estatus
                 </th>
-                <th className="py-3 bg-gray-50 rounded-xl font-semibold rounded-r-xl">
+                <th className="py-3 px-6 bg-gray-50 rounded-xl font-semibold rounded-r-xl whitespace-nowrap">
                   Opciones
                 </th>
               </tr>
@@ -77,17 +79,19 @@ const ListadoLotes = () => {
               {lotes.map((lote) => (
                 <tr key={lote.id} className="bg-gray-50">
 
-                  <td className="py-5 font-semibold text-gray-700 text-left pl-6 rounded-l-2xl">
+                  {/* px-6 y whitespace-nowrap aplicados para mantener el texto en una línea */}
+                  <td className="py-5 px-6 font-semibold text-gray-700 text-left pl-6 rounded-l-2xl whitespace-nowrap">
                     Mza {lote.manzana} Lote {lote.lote}
                   </td>
 
-                  <td className="py-5 font-medium text-gray-600">
+                  <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
                     {lote.fraccionamiento}
                   </td>
 
-                  <td className="py-5">
+                  <td className="py-5 px-6 whitespace-nowrap">
+                    {/* El span también lleva whitespace-nowrap para estados largos */}
                     <span
-                      className={`px-6 py-2 rounded-full font-medium ${getStatusStyles(
+                      className={`px-6 py-2 rounded-full font-medium whitespace-nowrap ${getStatusStyles(
                         lote.estatus
                       )}`}
                     >
@@ -95,7 +99,7 @@ const ListadoLotes = () => {
                     </span>
                   </td>
 
-                  <td className="py-5 rounded-r-2xl">
+                  <td className="py-5 px-6 rounded-r-2xl whitespace-nowrap">
                     <div className="flex justify-center gap-3">
                       <button 
                         onClick={() => handleOpenEdit(lote)}

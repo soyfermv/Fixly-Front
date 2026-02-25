@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { STATUS_DATA } from '../../data/mockData';
-import { Search, Plus, Activity } from 'lucide-react';
-import StatusFormModal from './StatusFormModal';
-import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
+import React, { useState } from "react";
+import { STATUS_DATA } from "../../data/mockData";
+import { Search, Plus, Activity } from "lucide-react";
+import StatusFormModal from "./StatusFormModal";
+import ConfirmDeleteModal from "../ViewsAdministracion/ConfirmDeleteModal";
 
 const ListadoStatus = () => {
   const [statusList] = useState(STATUS_DATA);
@@ -42,25 +42,25 @@ const ListadoStatus = () => {
   };
 
   return (
-    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
+    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-800 tracking-tight uppercase">
-          Proceso de pagos
+        <h2 className="text-3xl font-bold text-gray-800 tracking-tight uppercase">
+          Status de pagos
         </h2>
 
         <button
           onClick={handleOpenAdd}
-          className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base"
+          className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base w-full md:w-auto"
         >
-          Agregar Status <Plus size={18} />
+          <span className="whitespace-nowrap">Agregar Status</span> <Plus size={18} />
         </button>
       </div>
 
       <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-xl border border-gray-100">
 
         <div className="flex flex-col md:flex-row items-center gap-4 mb-10">
-          <select className="bg-gray-100 text-gray-600 py-3 px-6 rounded-2xl outline-none w-full md:w-40 font-medium cursor-pointer">
+          <select className="bg-gray-100 text-gray-600 py-3 px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer">
             <option>Todos</option>
           </select>
 
@@ -78,27 +78,30 @@ const ListadoStatus = () => {
           </button>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-separate border-spacing-y-4 text-center min-w-[500px] md:min-w-full">
+        <div className="overflow-x-auto scrollbar-hide">
+          {/* Ajustamos min-w-[650px] para que las columnas tengan aire suficiente */}
+          <table className="w-full border-separate border-spacing-y-4 text-center min-w-[650px]">
             <thead>
               <tr className="text-gray-500 text-sm font-bold uppercase tracking-widest">
-                <th className="py-3 bg-gray-50 rounded-xl">ID</th>
-                <th className="py-3 bg-gray-50 rounded-xl">Status</th>
-                <th className="py-3 bg-gray-50 rounded-xl">Opciones</th>
+                {/* Aplicamos px-6 y whitespace-nowrap para espaciado homogéneo */}
+                <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">ID</th>
+                <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Status</th>
+                <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Opciones</th>
               </tr>
             </thead>
             <tbody>
               {statusList.map((item) => (
-                <tr key={item.id} className="bg-gray-50">
-                  <td className="py-5 font-bold text-gray-700 rounded-l-2xl">
+                <tr key={item.id} className="bg-gray-50 group transition-colors">
+                  {/* Celdas con px-6 y prohibición de salto de línea */}
+                  <td className="py-5 px-6 font-bold text-gray-700 rounded-l-2xl whitespace-nowrap">
                     #{item.id}
                   </td>
-                  <td className="py-5">
-                    <span className={`px-6 py-2 rounded-full font-bold text-xs uppercase ${getStatusStyles(item.estatus)}`}>
+                  <td className="py-5 px-6 whitespace-nowrap">
+                    <span className={`px-6 py-2 rounded-full font-bold text-xs uppercase whitespace-nowrap inline-block ${getStatusStyles(item.estatus)}`}>
                       {item.estatus}
                     </span>
                   </td>
-                  <td className="py-5 rounded-r-2xl">
+                  <td className="py-5 px-6 rounded-r-2xl whitespace-nowrap">
                     <div className="flex justify-center gap-3">
                       <button
                         onClick={() => handleOpenEdit(item)}
@@ -122,15 +125,15 @@ const ListadoStatus = () => {
 
         <div className="flex justify-center items-center mt-12 gap-3 font-bold text-gray-400">
           <button className="w-10 h-10 flex items-center justify-center bg-green-500 text-white rounded-xl shadow-md">1</button>
-          <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 rounded-xl transition-colors">2</button>
-          <span>...</span>
-          <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 rounded-xl transition-colors">68</button>
+          <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 rounded-xl transition-colors border border-gray-100">2</button>
+          <span className="px-2">...</span>
+          <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 rounded-xl transition-colors border border-gray-100">68</button>
         </div>
 
       </div>
 
       <StatusFormModal 
-        isOpen={isFormOpen}
+        isOpen={isFormOpen} 
         onClose={() => setIsFormOpen(false)}
         mode={modalMode}
         initialData={selectedStatus}
