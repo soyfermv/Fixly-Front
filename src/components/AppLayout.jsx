@@ -17,8 +17,7 @@ const DashboardLayout = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const getTitulo = () => {
-    const paths = {
-      switch (location.pathname) {
+    switch (location.pathname) {
       case "/home": return "Home";
       case "/usuarios": return "Usuarios";
       case "/roles": return "Roles";
