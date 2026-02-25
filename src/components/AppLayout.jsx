@@ -18,18 +18,19 @@ const DashboardLayout = () => {
 
   const getTitulo = () => {
     const paths = {
-      "/home": "Home",
-      "/usuarios": "Usuarios",
-      "/roles": "Roles",
-      "/bitacoras": "Bitácoras",
-      "/avisos": "Avisos",
-      "/pagos": "Pagos",
-      "/acciones": "Tipo de pagos",
-      "/status": "Proceso de pagos",
-      "/reportes": "Reportes",
-      "/reportes/seguimiento": "Reportes-seguimiento"
-    };
-    return paths[location.pathname] || "Inicio";
+      switch (location.pathname) {
+      case "/home": return "Home";
+      case "/usuarios": return "Usuarios";
+      case "/roles": return "Roles";
+      case "/bitacoras": return "Bitácoras";
+      case "/avisos": return "Avisos";
+      case "/pagos": return "Pagos";
+      case "/acciones": return "Tipo de pagos";
+      case "/status": return "Proceso de pagos";
+      case "/reportes": return "Reportes";
+      case "/reportes/seguimiento": return "Reportes-seguimiento";
+      default: return "Inicio";
+    }
   };
 
   const handleLogout = () => {
