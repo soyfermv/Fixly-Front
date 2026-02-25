@@ -13,7 +13,7 @@ const ListadoResidentes = () => {
 
   const handleOpenAdd = () => {
     setModalMode('add');
-    setSelectedResidente(null); // Corregido: antes decía setSelectedUser
+    setSelectedResidente(null); 
     setIsFormOpen(true);
   };
 
@@ -29,9 +29,9 @@ const ListadoResidentes = () => {
   };
 
   return (
-    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
+    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-800 tracking-tight uppercase">
+        <h2 className="text-3xl font-bold text-gray-800 tracking-tight uppercase">
           Residentes
         </h2>
 
@@ -68,25 +68,36 @@ const ListadoResidentes = () => {
           </button>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-separate border-spacing-y-3 text-center min-w-[500px] md:min-w-full">
+        <div className="overflow-x-auto scrollbar-hide">
+          {/* Añadimos min-w-[900px] para asegurar espacio a las 5 columnas */}
+          <table className="w-full border-separate border-spacing-y-3 text-center min-w-[900px]">
             <thead>
               <tr className="text-gray-600 text-xs md:text-sm font-bold">
-                <th className="py-2 md:py-3 bg-gray-50 rounded-xl">Nombre</th>
-                <th className="py-2 md:py-3 bg-gray-50 rounded-xl">Fraccionamiento</th>
-                <th className="py-2 md:py-3 bg-gray-50 rounded-xl">Vivienda</th>
-                <th className="py-2 md:py-3 bg-gray-50 rounded-xl">Celular</th>
-                <th className="py-2 md:py-3 bg-gray-50 rounded-xl">Opciones</th>
+                {/* Aplicamos px-6 y whitespace-nowrap para homogeneidad */}
+                <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Nombre</th>
+                <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Fraccionamiento</th>
+                <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Vivienda</th>
+                <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Celular</th>
+                <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Opciones</th>
               </tr>
             </thead>
             <tbody>
               {residentes.map((res) => (
-                <tr key={res.id} className="bg-gray-50">
-                  <td className="py-2 md:py-5 font-semibold text-gray-700">{res.nombre}</td>
-                  <td className="py-2 md:py-5 font-medium text-gray-600">{res.fraccionamiento}</td>
-                  <td className="py-2 md:py-5 font-medium text-gray-600">{res.vivienda}</td>
-                  <td className="py-2 md:py-5 font-medium text-gray-700">{res.celular}</td>
-                  <td className="py-2 md:py-5">
+                <tr key={res.id} className="bg-gray-50 group">
+                  {/* Espaciado px-6 y prohibición de salto de línea */}
+                  <td className="py-2 md:py-5 px-6 font-semibold text-gray-700 whitespace-nowrap rounded-l-2xl">
+                    {res.nombre}
+                  </td>
+                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
+                    {res.fraccionamiento}
+                  </td>
+                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
+                    {res.vivienda}
+                  </td>
+                  <td className="py-2 md:py-5 px-6 font-medium text-gray-700 whitespace-nowrap">
+                    {res.celular}
+                  </td>
+                  <td className="py-2 md:py-5 px-6 whitespace-nowrap rounded-r-2xl">
                     <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3">
                       <button 
                         onClick={() => handleOpenEdit(res)}

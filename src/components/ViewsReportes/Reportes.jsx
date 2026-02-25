@@ -45,37 +45,39 @@ const Reportes = () => {
   };
 
   return (
-    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
+    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <h2 className="text-4xl font-bold text-gray-800 tracking-tight">
+        <h2 className="text-3xl font-bold text-gray-800 tracking-tight uppercase">
           Reportes
         </h2>
 
         <button 
           onClick={handleOpenAdd}
-          className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg"
+          className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg w-full md:w-auto"
         >
-          Agregar reporte <FilePlus size={18} />
+          <span className="whitespace-nowrap">Agregar reporte</span> <FilePlus size={18} />
         </button>
       </div>
 
       {/* Card */}
       <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-xl border border-gray-100">
-        <div className="overflow-x-auto">
-          <table className="w-full border-separate border-spacing-y-4 text-center">
+        <div className="overflow-x-auto scrollbar-hide">
+          {/* Añadimos min-w-[950px] para que los 3 botones de opciones y el concepto tengan aire suficiente */}
+          <table className="w-full border-separate border-spacing-y-4 text-center min-w-[950px]">
             <thead>
               <tr className="text-gray-500 text-sm">
-                <th className="py-3 bg-gray-50 rounded-xl font-semibold text-left pl-6">
+                {/* Espaciado px-6 y whitespace-nowrap para mantener simetría */}
+                <th className="py-3 px-6 bg-gray-50 rounded-l-xl font-semibold text-left pl-6 whitespace-nowrap">
                   Concepto
                 </th>
-                <th className="py-3 bg-gray-50 rounded-xl font-semibold">
+                <th className="py-3 px-6 bg-gray-50 font-semibold whitespace-nowrap">
                   Fraccionamiento
                 </th>
-                <th className="py-3 bg-gray-50 rounded-xl font-semibold">
+                <th className="py-3 px-6 bg-gray-50 font-semibold whitespace-nowrap">
                   Estatus
                 </th>
-                <th className="py-3 bg-gray-50 rounded-xl font-semibold rounded-r-xl">
+                <th className="py-3 px-6 bg-gray-50 rounded-r-xl font-semibold whitespace-nowrap">
                   Opciones
                 </th>
               </tr>
@@ -83,22 +85,23 @@ const Reportes = () => {
 
             <tbody>
               {reportes.map((reporte) => (
-                <tr key={reporte.id} className="bg-gray-50">
-                  <td className="py-5 font-semibold text-gray-700 text-left pl-6 rounded-l-2xl">
+                <tr key={reporte.id} className="bg-gray-50 group transition-colors">
+                  {/* Aplicamos px-6 para espaciado homogéneo */}
+                  <td className="py-5 px-6 font-semibold text-gray-700 text-left pl-6 rounded-l-2xl whitespace-nowrap">
                     {reporte.concepto}
                   </td>
 
-                  <td className="py-5 font-medium text-gray-600">
+                  <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
                     {reporte.fraccionamiento}
                   </td>
 
-                  <td className="py-5">
-                    <span className={`px-6 py-2 rounded-full font-medium ${getStatusStyles(reporte.estatus)}`}>
+                  <td className="py-5 px-6 whitespace-nowrap">
+                    <span className={`px-6 py-2 rounded-full font-medium whitespace-nowrap inline-block ${getStatusStyles(reporte.estatus)}`}>
                       {reporte.estatus}
                     </span>
                   </td>
 
-                  <td className="py-5 rounded-r-2xl">
+                  <td className="py-5 px-6 rounded-r-2xl whitespace-nowrap">
                     <div className="flex justify-center gap-3">
                       <button 
                         onClick={() => handleOpenEdit(reporte)}
@@ -129,11 +132,11 @@ const Reportes = () => {
         </div>
 
         {/* Paginación */}
-        <div className="flex justify-center items-center mt-10 gap-3 font-semibold text-gray-500">
+        <div className="flex flex-wrap justify-center items-center mt-10 gap-3 font-semibold text-gray-500">
           <button className="w-10 h-10 flex items-center justify-center bg-green-500 text-white rounded-xl shadow-md">1</button>
           <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 rounded-xl transition-colors">2</button>
           <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 rounded-xl transition-colors">3</button>
-          <span>...</span>
+          <span className="px-2">...</span>
           <button className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 rounded-xl transition-colors">68</button>
         </div>
       </div>

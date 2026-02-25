@@ -64,63 +64,76 @@ const ListadoPagos = () => {
     };
 
     return (
-        <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
+        <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
 
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-800 tracking-tight">
+                <h2 className="text-3xl font-bold text-gray-800 tracking-tight uppercase">
                     Pagos
                 </h2>
 
                 <div className="flex gap-3">
                     <button
-                        onClick={() => descargarTickets(PAGOS_DATA)}
                         className="flex items-center gap-2 bg-white border border-gray-200 text-gray-600 px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-sm text-sm md:text-base hover:bg-gray-50"
                     >
-                        Descargar <Download size={18} />
+                        <span className="whitespace-nowrap">Descargar</span> <Download size={18} />
                     </button>
                     
-                    {/* Botón Agregar Pago Activado */}
                     <button
                         onClick={handleOpenAdd}
                         className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base"
                     >
-                        Agregar pago <Plus size={18} />
+                        <span className="whitespace-nowrap">Agregar pago</span> <Plus size={18} />
                     </button>
                 </div>
             </div>
 
             {/* Tabla */}
-            <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 overflow-x-auto">
-                <table className="w-full border-separate border-spacing-y-4 text-center min-w-[600px] md:min-w-full">
+            <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 overflow-x-auto scrollbar-hide">
+                {/* Ajustamos min-w-[1100px] debido a que son 8 columnas para que el espaciado sea homogéneo */}
+                <table className="w-full border-separate border-spacing-y-4 text-center min-w-[1100px]">
                     <thead>
                         <tr className="text-gray-600 text-xs md:text-sm font-bold">
-                            <th className="py-3 bg-gray-50 rounded-xl">ID</th>
-                            <th className="py-3 bg-gray-50 rounded-xl">Usuario</th>
-                            <th className="py-3 bg-gray-50 rounded-xl">Fraccionamiento</th>
-                            <th className="py-3 bg-gray-50 rounded-xl">Monto</th>
-                            <th className="py-3 bg-gray-50 rounded-xl">Fecha</th>
-                            <th className="py-3 bg-gray-50 rounded-xl">Método</th>
-                            <th className="py-3 bg-gray-50 rounded-xl">Status Pago</th>
-                            <th className="py-3 bg-gray-50 rounded-xl">Opciones</th>
+                            {/* px-6 en cada th para el espaciado constante */}
+                            <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">ID</th>
+                            <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Usuario</th>
+                            <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Fraccionamiento</th>
+                            <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Monto</th>
+                            <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Fecha</th>
+                            <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Método</th>
+                            <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Status Pago</th>
+                            <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Opciones</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         {pagos.map((pago) => (
-                            <tr key={pago.id} className="bg-gray-50">
-                                <td className="py-3 md:py-5 text-gray-700 font-normal">{pago.id}</td>
-                                <td className="py-3 md:py-5 text-gray-700 font-normal">{getUsuarioNombre(pago.usuarioId)}</td>
-                                <td className="py-3 md:py-5 text-gray-700 font-normal">{pago.fraccionamiento || '---'}</td>
-                                <td className="py-3 md:py-5 text-gray-800 font-normal">${pago.monto}</td>
-                                <td className="py-3 md:py-5 text-gray-700 font-normal">{pago.fecha}</td>
-                                <td className="py-3 md:py-5 text-gray-700 font-normal">{pago.metodo || '---'}</td>
-                                <td className="py-3 md:py-5">
-                                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${getPagoBadge(pago.statusId)}`}>
+                            <tr key={pago.id} className="bg-gray-50 group">
+                                {/* px-6 en cada td y whitespace-nowrap para que nada se achoque */}
+                                <td className="py-3 md:py-5 px-6 text-gray-700 font-normal whitespace-nowrap rounded-l-2xl">
+                                    {pago.id}
+                                </td>
+                                <td className="py-3 md:py-5 px-6 text-gray-700 font-normal whitespace-nowrap">
+                                    {getUsuarioNombre(pago.usuarioId)}
+                                </td>
+                                <td className="py-3 md:py-5 px-6 text-gray-700 font-normal whitespace-nowrap">
+                                    {pago.fraccionamiento || '---'}
+                                </td>
+                                <td className="py-3 md:py-5 px-6 text-gray-800 font-normal whitespace-nowrap">
+                                    ${pago.monto}
+                                </td>
+                                <td className="py-3 md:py-5 px-6 text-gray-700 font-normal whitespace-nowrap">
+                                    {pago.fecha}
+                                </td>
+                                <td className="py-3 md:py-5 px-6 text-gray-700 font-normal whitespace-nowrap">
+                                    {pago.metodo || '---'}
+                                </td>
+                                <td className="py-3 md:py-5 px-6 whitespace-nowrap">
+                                    <span className={`px-4 py-1 rounded-full text-sm font-medium whitespace-nowrap inline-block ${getPagoBadge(pago.statusId)}`}>
                                         {STATUS_DATA.find(s => s.id === pago.statusId)?.pago || '---'}
                                     </span>
                                 </td>
-                                <td className="py-3 md:py-5">
+                                <td className="py-3 md:py-5 px-6 whitespace-nowrap rounded-r-2xl">
                                     <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-3">
                                         <button
                                             onClick={() => verDetalles(pago)}
@@ -150,7 +163,7 @@ const ListadoPagos = () => {
                 </table>
             </div>
 
-            {/* Modal de Detalles (Tu diseño original) */}
+            {/* Modal de Detalles */}
             {showModal && pagoSeleccionado && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
                     <div className="bg-white rounded-[2rem] p-6 md:p-10 relative w-[90%] md:w-[600px] shadow-2xl">
