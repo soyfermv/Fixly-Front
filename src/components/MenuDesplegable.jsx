@@ -49,8 +49,12 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
 
         {/* Logo */}
         <div className="flex flex-col items-center mt-4">
-          <img src={Logo} alt="Logo" className="w-20 mb-4" />
-          <div className="w-32 h-[2px] bg-gray-400 rounded"></div>
+          <img
+            src={Logo}
+            alt="Logo"
+            onClick={() => navigate("/home")}
+            className="w-20 mb-4 cursor-pointer"
+          />          <div className="w-32 h-[2px] bg-gray-400 rounded"></div>
         </div>
 
         <div className="mt-10 space-y-6">
