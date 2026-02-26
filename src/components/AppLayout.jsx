@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Bell, Menu, Search } from "lucide-react";
 import Logo from "../assets/logo/logo.png";
 import IconAdmin from "../assets/Carpeta-icons/icon-admin.png";
@@ -11,6 +11,7 @@ import IconPerfil from "../assets/Carpeta-icons/perfil_imagen.png";
 import MenuDesplegable from "./MenuDesplegable";
 
 const DashboardLayout = () => {
+  const navigate = useNavigate();
   const location = useLocation();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -66,7 +67,7 @@ const DashboardLayout = () => {
 
       {/* OVERLAY MOBILE */}
       {isOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm"
           onClick={() => setIsOpen(false)}
         />
@@ -79,7 +80,7 @@ const DashboardLayout = () => {
         ${isOpen ? "translate-x-0 w-64 md:w-72" : "-translate-x-full lg:translate-x-0 w-0 lg:w-20"}
         bg-[#403E3D] text-white flex flex-col shadow-2xl
       `}>
-        
+
         {isOpen ? (
           <MenuDesplegable
             onClose={() => setIsOpen(false)}
@@ -88,15 +89,18 @@ const DashboardLayout = () => {
         ) : (
           <div className="hidden lg:flex flex-col items-center py-6 h-full">
 
-            <button 
+            <button
               onClick={() => setIsOpen(true)}
               className="p-3 hover:bg-white/10 rounded-xl mb-8"
             >
               <Menu className="w-6 h-6" />
             </button>
 
-            <img src={Logo} alt="Fixly" className="w-12 mb-10 object-contain" />
-
+            <img
+              src={Logo}
+              alt="Fixly"
+              onClick={() => navigate("/home")}
+              className="w-12 mb-10 object-contain cursor-pointer" />
             <nav className="flex flex-col gap-8 items-center flex-1">
               {[
                 { icon: IconAdmin, key: "admin" },
@@ -105,14 +109,13 @@ const DashboardLayout = () => {
                 { icon: IconReportes, key: "reportes" },
                 { icon: IconFinanzas, key: "finanzas" }
               ].map((item, idx) => (
-                <img 
+                <img
                   key={idx}
-                  src={item.icon} 
-                  className={`w-7 h-7 cursor-pointer transition-transform ${
-                    selectedMenu === item.key
-                      ? "scale-125 opacity-100"
-                      : "opacity-70 hover:scale-110 hover:opacity-100"
-                  }`}
+                  src={item.icon}
+                  className={`w-7 h-7 cursor-pointer transition-transform ${selectedMenu === item.key
+                    ? "scale-125 opacity-100"
+                    : "opacity-70 hover:scale-110 hover:opacity-100"
+                    }`}
                   onClick={() => {
                     setSelectedMenu(item.key);
                     setIsOpen(true);
@@ -129,9 +132,9 @@ const DashboardLayout = () => {
 
         {/* TOPBAR */}
         <header className="h-16 md:h-20 bg-white border-b px-4 md:px-8 flex justify-between items-center shadow-sm">
-          
+
           <div className="flex items-center gap-4">
-            <button 
+            <button
               className="lg:hidden p-2 hover:bg-gray-100 rounded-lg"
               onClick={() => setIsOpen(true)}
             >
