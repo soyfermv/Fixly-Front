@@ -13,11 +13,15 @@ import ListadoStatus from "./ViewsFinanzas/ListadoStatus";
 import AccionesPago from "./ViewsFinanzas/AccionesPago";
 import ListadoResidentes from "./ViewsFraccionamiento/ListadoResidentes";
 import ListadoLotes from "./ViewsFraccionamiento/ListadoLotes";
+import Login from "./Login/Login";
+import Registro from "./Login/Registro";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+      <Route path="login" element={<Login />} />
+      <Route path="registro" element={<Registro />} />
         <Route path="/" element={<AppLayout />}>
           <Route index element={<Navigate to="home" replace />} />
           <Route path="home" element={<Home />} />

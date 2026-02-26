@@ -18,6 +18,8 @@ const DashboardLayout = () => {
 
   const getTitulo = () => {
     switch (location.pathname) {
+      case "/registro": return "Registro";
+      case "/login": return "Login";
       case "/home": return "Home";
       case "/usuarios": return "Usuarios";
       case "/roles": return "Roles";
@@ -70,8 +72,10 @@ const DashboardLayout = () => {
             >
               <Menu className="w-6 h-6" />
             </button>
-
+          <a>
             <img src={Logo} alt="Fixly" className="w-12 mb-10 object-contain" />
+          </a>
+            
 
             {/* Iconos Rápidos */}
             <nav className="flex flex-col gap-8 items-center flex-1">
