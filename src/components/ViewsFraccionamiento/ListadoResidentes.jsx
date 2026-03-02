@@ -83,7 +83,7 @@ const ListadoResidentes = () => {
             </thead>
             <tbody>
               {residentes.map((res) => (
-                <tr key={res.id} className="bg-gray-50 group">
+                <tr  className="bg-gray-50 group">
                   {/* Espaciado px-6 y prohibición de salto de línea */}
                   <td className="py-2 md:py-5 px-6 font-semibold text-gray-700 whitespace-nowrap rounded-l-2xl">
                     {res.nombre}

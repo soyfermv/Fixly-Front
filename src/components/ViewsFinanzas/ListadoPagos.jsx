@@ -95,7 +95,6 @@ const ListadoPagos = () => {
                     <thead>
                         <tr className="text-gray-600 text-xs md:text-sm font-bold">
                             {/* px-6 en cada th para el espaciado constante */}
-                            <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">ID</th>
                             <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Usuario</th>
                             <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Fraccionamiento</th>
                             <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Monto</th>
@@ -108,11 +107,9 @@ const ListadoPagos = () => {
 
                     <tbody>
                         {pagos.map((pago) => (
-                            <tr key={pago.id} className="bg-gray-50 group">
+                            <tr className="bg-gray-50 group">
                                 {/* px-6 en cada td y whitespace-nowrap para que nada se achoque */}
-                                <td className="py-3 md:py-5 px-6 text-gray-700 font-normal whitespace-nowrap rounded-l-2xl">
-                                    {pago.id}
-                                </td>
+                               
                                 <td className="py-3 md:py-5 px-6 text-gray-700 font-normal whitespace-nowrap">
                                     {getUsuarioNombre(pago.usuarioId)}
                                 </td>

@@ -150,3 +150,7 @@ export const LOTES_DATA = [
   { id: 2, manzana: "15", lote: "402", fraccionamiento: "Villareal", estatus: "Disponible", propietario: "N/A" },
   { id: 3, manzana: "2", lote: "05", fraccionamiento: "Palmeras", estatus: "En mantenimiento", propietario: "Roberto Gómez" },
 ];
+
+export const LOGIN_DATA = [
+  { id: 1, nombre: "Juan Perez", correo: "Juan@gmail.com"}
+];
