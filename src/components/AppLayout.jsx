@@ -9,15 +9,20 @@ import IconOperacion from "../assets/Carpeta-icons/icon-operacion.png";
 import IconReportes from "../assets/Carpeta-icons/icon-reportes.png";
 import IconPerfil from "../assets/Carpeta-icons/perfil_imagen.png";
 import MenuDesplegable from "./MenuDesplegable";
+import { LOGIN_DATA } from "../data/mockData";
+
 
 const DashboardLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
-
+  const [user, setUser] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
+  useEffect(() => {
+    setUser(LOGIN_DATA[0]); // simulación
+  }, []);
   //  MAPA DE RUTAS
   const menuMap = {
     admin: ["/usuarios", "/roles"],
@@ -131,7 +136,7 @@ const DashboardLayout = () => {
       <div className="flex flex-col flex-1 h-screen overflow-hidden">
 
         {/* TOPBAR */}
-        <header className="h-16 md:h-20 bg-white border-b px-4 md:px-8 flex justify-between items-center shadow-sm">
+        <header className="h-16 md:h-20 bg-white px-4 md:px-8 flex justify-between items-center shadow-sm">
 
           <div className="flex items-center gap-4">
             <button
@@ -148,38 +153,61 @@ const DashboardLayout = () => {
 
           <div className="flex items-center gap-5">
 
-            <div className="hidden md:flex items-center bg-gray-50 border rounded-xl px-4 py-2 w-64">
+            {/* SEARCH
+            <div className="hidden md:flex items-center bg-gray-50  px-4 py-2 w-64">
               <Search className="w-4 h-4 text-gray-400 mr-2" />
               <input type="text" placeholder="Buscar..." className="bg-transparent outline-none text-sm w-full text-gray-600" />
             </div>
-
+ */}
             <button className="p-2.5 relative text-gray-400 hover:text-[#1632A6] hover:bg-blue-50 rounded-full">
               <Bell className="w-6 h-6" />
               <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
             </button>
-
+            {/*CERRAR SESION
+            con el signo de pregunta hace que si user existe se redneriza pero si no existe no da error en la pagina*/}
             <div className="relative">
               <div
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className="flex items-center gap-3 bg-gray-50 hover:bg-gray-100 p-1.5 pr-4 rounded-full cursor-pointer"
               >
-                <img src={IconPerfil} alt="avatar" className="w-10 h-10 rounded-full object-cover" />
+                <img
+                  src={IconPerfil}
+                  alt="avatar"
+                  className="w-10 h-10 rounded-full object-cover"
+                />
+
                 <span className="hidden sm:inline font-bold text-gray-700 text-sm">
-                  Juan Pérez
+                  {user?.nombre}
                 </span>
               </div>
 
               {isProfileOpen && (
-                <div className="absolute top-full right-0 mt-3 w-64 bg-white rounded-2xl shadow-2xl border z-50">
-                  <div className="p-6 text-center border-b bg-gray-50">
-                    <img src={IconPerfil} className="w-16 h-16 rounded-full mx-auto mb-3 border-4 border-white shadow-md" />
-                    <h3 className="font-bold text-gray-800">Juan Pérez</h3>
-                    <p className="text-xs text-gray-500">juan.perez@fixly.mx</p>
+                <div className="absolute top-full right-0 mt-3 w-64 bg-white rounded-2xl shadow-2xl z-50">
+                  <div className="p-6 text-center bg-gray-50">
+                    <img
+                      src={IconPerfil}
+                      className="w-16 h-16 rounded-full mx-auto mb-3 border-4 border-white shadow-md"
+                      alt="avatar"
+                    />
+
+                    <h3 className="font-bold text-gray-800">
+
+                      {user?.nombre}
+                    </h3>
+
+                    <p className="text-xs text-gray-500">
+                      {user?.correo}
+                    </p>
                   </div>
+
                   <div className="p-2">
                     <button
-                      onClick={handleLogout}
-                      className="w-full px-4 py-3 hover:bg-red-50 text-red-600 font-bold rounded-xl"
+                      onClick={() => {
+                        setIsProfileOpen(false); // cierra el dropdown
+                        setUser(null);            // opcional: limpia el usuario
+                        navigate("/login");       // redirige al login
+                      }}
+                      className="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded-full font-semibold transition-all mt-4"
                     >
                       Cerrar sesión
                     </button>

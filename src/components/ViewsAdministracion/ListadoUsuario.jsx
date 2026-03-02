@@ -88,7 +88,7 @@ const ListadoUsuario = () => {
 
             <tbody>
               {usuarios.map((user) => (
-                <tr key={user.id} className="bg-gray-50 group">
+                <tr className="bg-gray-50 group">
                   {/* Quitamos 'truncate' y usamos px-6 con whitespace-nowrap */}
                   <td className="py-2 md:py-5 px-6 font-semibold text-gray-700 whitespace-nowrap rounded-l-2xl">
                     {user.nombre}

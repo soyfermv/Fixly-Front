@@ -84,18 +84,15 @@ const ListadoStatus = () => {
             <thead>
               <tr className="text-gray-500 text-sm font-bold uppercase tracking-widest">
                 {/* Aplicamos px-6 y whitespace-nowrap para espaciado homogéneo */}
-                <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">ID</th>
                 <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Status</th>
                 <th className="py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Opciones</th>
               </tr>
             </thead>
             <tbody>
               {statusList.map((item) => (
-                <tr key={item.id} className="bg-gray-50 group transition-colors">
+                <tr  className="bg-gray-50 group transition-colors">
                   {/* Celdas con px-6 y prohibición de salto de línea */}
-                  <td className="py-5 px-6 font-bold text-gray-700 rounded-l-2xl whitespace-nowrap">
-                    #{item.id}
-                  </td>
+                 
                   <td className="py-5 px-6 whitespace-nowrap">
                     <span className={`px-6 py-2 rounded-full font-bold text-xs uppercase whitespace-nowrap inline-block ${getStatusStyles(item.estatus)}`}>
                       {item.estatus}

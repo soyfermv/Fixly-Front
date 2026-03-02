@@ -11,19 +11,30 @@ import { useNavigate } from "react-router-dom";
 export default function MenuDesplegable({ onClose, defaultActive }) {
   const navigate = useNavigate();
   const [activeMenu, setActiveMenu] = useState(defaultActive);
+  const [hoverEnabled, setHoverEnabled] = useState(false);
 
   useEffect(() => {
     setActiveMenu(defaultActive);
   }, [defaultActive]);
 
+  //  Bloquea hover al abrir para evitar cambio automático
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setHoverEnabled(true);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   const toggleMenu = (menu) => {
-    setActiveMenu(activeMenu === menu ? null : menu);
+    setActiveMenu(menu);
   };
 
   const menuItemClass = (menu) =>
-    `w-full flex items-center justify-between px-5 py-3 rounded-full cursor-pointer transition ${activeMenu === menu
-      ? "bg-[#7A4F2C]"
-      : "hover:bg-[#4a4746]"
+    `w-full flex items-center justify-between px-5 py-3 rounded-full cursor-pointer transition-all duration-300 ${
+      activeMenu === menu
+        ? "bg-[#7A4F2C]"
+        : "hover:bg-[#4a4746]"
     }`;
 
   const handleNavigation = (path) => {
@@ -35,8 +46,18 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
 
   return (
     <div className="fixed inset-0 z-50 flex">
-      <div className="w-72 bg-[#403E3D] text-white p-6 overflow-y-auto">
 
+      {/* Overlay */}
+      <div
+        className="flex-1 bg-black/40"
+        onClick={onClose}
+      />
+
+      {/* Sidebar */}
+      <div
+        className="w-72 bg-[#403E3D] text-white p-6 overflow-y-auto"
+        onMouseLeave={() => hoverEnabled && setActiveMenu(null)}
+      >
         {/* Botón cerrar */}
         <div className="flex justify-end">
           <button
@@ -54,7 +75,8 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             alt="Logo"
             onClick={() => navigate("/home")}
             className="w-20 mb-4 cursor-pointer"
-          />          <div className="w-32 h-[2px] bg-gray-400 rounded"></div>
+          />
+          <div className="w-60 h-[2px] bg-gray-400 rounded"></div>
         </div>
 
         <div className="mt-10 space-y-6">
@@ -65,6 +87,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             menuKey="admin"
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
+            hoverEnabled={hoverEnabled}
             items={[
               { label: "Usuarios", path: "/usuarios" },
               { label: "Roles", path: "/roles" },
@@ -79,6 +102,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             menuKey="fracc"
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
+            hoverEnabled={hoverEnabled}
             items={[
               { label: "Residentes", path: "/residentes" },
               { label: "Lotes", path: "/lotes" },
@@ -93,6 +117,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             menuKey="operacion"
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
+            hoverEnabled={hoverEnabled}
             items={[
               { label: "Bitácora", path: "/bitacora" },
               { label: "Avisos", path: "/avisos" },
@@ -107,6 +132,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             menuKey="reportes"
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
+            hoverEnabled={hoverEnabled}
             items={[
               { label: "Informes", path: "/reportes" },
             ]}
@@ -120,6 +146,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             menuKey="finanzas"
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
+            hoverEnabled={hoverEnabled}
             items={[
               { label: "Pagos", path: "/pagos" },
               { label: "Status", path: "/status" },
@@ -142,39 +169,40 @@ function MenuItem({
   menuKey,
   activeMenu,
   toggleMenu,
+  hoverEnabled,
   items,
   onNavigate,
   menuItemClass
 }) {
   return (
-    <div>
-      <div
-        className={menuItemClass(menuKey)}
-        onClick={() => toggleMenu(menuKey)}
-      >
+    <div
+      onMouseEnter={() => {
+        if (hoverEnabled) toggleMenu(menuKey);
+      }}
+      className="relative"
+    >
+      <div className={menuItemClass(menuKey)}>
         <div className="flex items-center gap-2 -ml-2">
           <img src={icon} className="w-6 shrink-0" alt={title} />
           <span className="text-lg truncate">{title}</span>
         </div>
+
         {activeMenu === menuKey && (
           <div className="ml-4 w-6 h-6 bg-white rounded-full flex items-center justify-center">
-            <ChevronDown size={16} className="text-gray-800 rotate-180 transition" />
+            <ChevronDown
+              size={16}
+              className="text-gray-800 rotate-180 transition"
+            />
           </div>
         )}
       </div>
 
       {activeMenu === menuKey && (
-        <div className="mt-4 bg-[#5a5857] border-2 border-gray-500 rounded-3xl p-6 relative">
-
-          {/* Guía vertical centrada */}
+        <div className="mt-4 bg-[#5a5857] border-2 border-gray-500 rounded-3xl p-6 relative transition-all duration-300">
           <div className="absolute left-8 top-6 bottom-6 flex flex-col items-center">
-            {/* Línea */}
             <div className="w-[2px] flex-1 bg-gray-400"></div>
-
-            {/* Bolita pegada */}
-            <div className="w-3 h-3 bg-gray-400 rounded-full -mt-[1px]"></div>
           </div>
-          {/* Subitems más pequeños */}
+
           <div className="ml-12 space-y-4 text-base text-gray-200">
             {items.map((item, index) => (
               <div
@@ -186,7 +214,6 @@ function MenuItem({
               </div>
             ))}
           </div>
-
         </div>
       )}
     </div>

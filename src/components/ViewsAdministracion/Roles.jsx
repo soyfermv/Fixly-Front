@@ -57,7 +57,7 @@ const Roles = () => {
 
             <tbody>
               {roles.map((rol) => (
-                <tr key={rol.id} className="bg-gray-50 group">
+                <tr  className="bg-gray-50 group">
                   {/* Celdas con px-6 para asegurar que el contenido nunca toque los bordes */}
                   <td className="py-3 md:py-5 px-6 font-semibold text-gray-700 whitespace-nowrap rounded-l-2xl">
                     {rol.nombre}
