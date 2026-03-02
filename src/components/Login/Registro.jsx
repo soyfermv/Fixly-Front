@@ -30,8 +30,6 @@ const Registro = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#1f2c3a] to-[#0f1a25]">
-      
-      <div className="w-full bg-[#2c3e50] py-6 shadow-md"></div>
 
       <div className="flex flex-1 items-center justify-center px-4">
         

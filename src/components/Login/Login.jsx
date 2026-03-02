@@ -13,13 +13,6 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#1f2c3a] to-[#0f1a25]">
-      
-      {/* Header */}
-      <div className="w-full bg-[#2c3e50] py-6 shadow-md">
-        <h1 className="text-center text-2xl font-semibold text-white">
-        </h1>
-      </div>
-
       {/* Card */}
       <div className="flex flex-1 items-center justify-center px-4">
         <div className="bg-gray-100 w-full max-w-md md:max-w-lg rounded-3xl shadow-2xl p-10 relative">

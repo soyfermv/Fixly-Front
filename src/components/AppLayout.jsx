@@ -48,6 +48,8 @@ const DashboardLayout = () => {
     switch (location.pathname) {
       case "/registro": return "Registro";
       case "/login": return "Login";
+      case "/lotes": return "Lotes";
+      case "/residentes": return "Residentes";
       case "/home": return "Home";
       case "/usuarios": return "Usuarios";
       case "/roles": return "Roles";
@@ -56,10 +58,31 @@ const DashboardLayout = () => {
       case "/pagos": return "Pagos";
       case "/acciones": return "Tipo de pagos";
       case "/status": return "Proceso de pagos";
-      case "/reportes": return "Reportes";
+      case "/reportes": return "Informes";
       case "/reportes/seguimiento": return "Reportes Seguimiento";
       default: return "Inicio";
     }
+  };
+
+  const getBreadcrumb = () => {
+    const path = location.pathname;
+
+    if (menuMap.admin.some(route => path.startsWith(route)))
+      return `ADMINISTRACIÓN / ${getTitulo().toUpperCase()}`;
+
+    if (menuMap.fracc.some(route => path.startsWith(route)))
+      return `FRACCIONAMIENTO / ${getTitulo().toUpperCase()}`;
+
+    if (menuMap.operacion.some(route => path.startsWith(route)))
+      return `OPERACIÓN / ${getTitulo().toUpperCase()}`;
+
+    if (menuMap.reportes.some(route => path.startsWith(route)))
+      return `REPORTES / ${getTitulo().toUpperCase()}`;
+
+    if (menuMap.finanzas.some(route => path.startsWith(route)))
+      return `FINANZAS / ${getTitulo().toUpperCase()}`;
+
+    return getTitulo().toUpperCase();
   };
 
   const handleLogout = () => {
@@ -147,7 +170,7 @@ const DashboardLayout = () => {
             </button>
 
             <h1 className="hidden sm:block font-bold text-gray-400 text-sm md:text-base">
-              DASHBOARD / <span className="text-[#1632A6] uppercase">{getTitulo()}</span>
+              <span className="text-[#1632A6] uppercase">{getBreadcrumb()}</span>
             </h1>
           </div>
 

@@ -3,7 +3,7 @@ import MapeoCard from "./MapeoDashboard";
 export default function Home() {
 
     return (
-        <div className="home-container">
+        <div className="bg-white rounded-xl shadow-md p-6">
             <GraficasDashboard />
             <MapeoCard />
         </div>

@@ -76,7 +76,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             onClick={() => navigate("/home")}
             className="w-20 mb-4 cursor-pointer"
           />
-          <div className="w-60 h-[2px] bg-gray-400 rounded"></div>
+          <div className="w-75 h-[2px] bg-gray-400 rounded"></div>
         </div>
 
         <div className="mt-10 space-y-6">
