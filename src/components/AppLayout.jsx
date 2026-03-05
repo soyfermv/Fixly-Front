@@ -181,11 +181,12 @@ const DashboardLayout = () => {
               <Search className="w-4 h-4 text-gray-400 mr-2" />
               <input type="text" placeholder="Buscar..." className="bg-transparent outline-none text-sm w-full text-gray-600" />
             </div>
- */}
+ 
             <button className="p-2.5 relative text-gray-400 hover:text-[#1632A6] hover:bg-blue-50 rounded-full">
               <Bell className="w-6 h-6" />
               <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
             </button>
+             */}
             {/*CERRAR SESION
             con el signo de pregunta hace que si user existe se redneriza pero si no existe no da error en la pagina*/}
             <div className="relative">

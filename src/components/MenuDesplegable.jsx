@@ -11,23 +11,14 @@ import { useNavigate } from "react-router-dom";
 export default function MenuDesplegable({ onClose, defaultActive }) {
   const navigate = useNavigate();
   const [activeMenu, setActiveMenu] = useState(defaultActive);
-  const [hoverEnabled, setHoverEnabled] = useState(false);
 
   useEffect(() => {
     setActiveMenu(defaultActive);
   }, [defaultActive]);
 
-  //  Bloquea hover al abrir para evitar cambio automático
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setHoverEnabled(true);
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, []);
-
+  // 🔥 Toggle tipo acordeón
   const toggleMenu = (menu) => {
-    setActiveMenu(menu);
+    setActiveMenu((prev) => (prev === menu ? null : menu));
   };
 
   const menuItemClass = (menu) =>
@@ -54,10 +45,8 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
       />
 
       {/* Sidebar */}
-      <div
-        className="w-72 bg-[#403E3D] text-white p-6 overflow-y-auto"
-        onMouseLeave={() => hoverEnabled && setActiveMenu(null)}
-      >
+      <div className="w-72 bg-[#403E3D] text-white p-6 overflow-y-auto">
+
         {/* Botón cerrar */}
         <div className="flex justify-end">
           <button
@@ -87,7 +76,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             menuKey="admin"
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
-            hoverEnabled={hoverEnabled}
             items={[
               { label: "Usuarios", path: "/usuarios" },
               { label: "Roles", path: "/roles" },
@@ -102,7 +90,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             menuKey="fracc"
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
-            hoverEnabled={hoverEnabled}
             items={[
               { label: "Residentes", path: "/residentes" },
               { label: "Lotes", path: "/lotes" },
@@ -117,7 +104,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             menuKey="operacion"
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
-            hoverEnabled={hoverEnabled}
             items={[
               { label: "Bitácora", path: "/bitacora" },
               { label: "Avisos", path: "/avisos" },
@@ -132,7 +118,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             menuKey="reportes"
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
-            hoverEnabled={hoverEnabled}
             items={[
               { label: "Informes", path: "/reportes" },
             ]}
@@ -146,7 +131,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             menuKey="finanzas"
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
-            hoverEnabled={hoverEnabled}
             items={[
               { label: "Pagos", path: "/pagos" },
               { label: "Status", path: "/status" },
@@ -162,26 +146,25 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
   );
 }
 
-/* MENU ITEM */
+/* 🔥 COMPONENTE MENU ITEM */
 function MenuItem({
   title,
   icon,
   menuKey,
   activeMenu,
   toggleMenu,
-  hoverEnabled,
   items,
   onNavigate,
   menuItemClass
 }) {
   return (
-    <div
-      onMouseEnter={() => {
-        if (hoverEnabled) toggleMenu(menuKey);
-      }}
-      className="relative"
-    >
-      <div className={menuItemClass(menuKey)}>
+    <div className="relative">
+
+      {/* CLICK para abrir */}
+      <div
+        onClick={() => toggleMenu(menuKey)}
+        className={menuItemClass(menuKey)}
+      >
         <div className="flex items-center gap-2 -ml-2">
           <img src={icon} className="w-6 shrink-0" alt={title} />
           <span className="text-lg truncate">{title}</span>
@@ -216,6 +199,7 @@ function MenuItem({
           </div>
         </div>
       )}
+
     </div>
   );
 }
