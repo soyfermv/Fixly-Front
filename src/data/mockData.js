@@ -172,3 +172,87 @@ export const LOTES_DATA = [
 export const LOGIN_DATA = [
   { id: 1, nombre: "Juan Perez", correo: "Juan@gmail.com"}
 ];
+
+// ─── Agrega esto a tu mockData.js ───────────────────────────
+
+export const PERMISOS_DATA = [
+  {
+    modulo: "Usuarios",
+    permisos: [
+      { id: 1, nombre: "Ver usuarios",     clave: "usuarios.ver"     },
+      { id: 2, nombre: "Crear usuarios",   clave: "usuarios.crear"   },
+      { id: 3, nombre: "Editar usuarios",  clave: "usuarios.editar"  },
+      { id: 4, nombre: "Eliminar usuarios",clave: "usuarios.eliminar" },
+    ],
+  },
+  {
+    modulo: "Residentes",
+    permisos: [
+      { id: 5, nombre: "Ver residentes",      clave: "residentes.ver"     },
+      { id: 6, nombre: "Crear residentes",    clave: "residentes.crear"   },
+      { id: 7, nombre: "Editar residentes",   clave: "residentes.editar"  },
+      { id: 8, nombre: "Eliminar residentes", clave: "residentes.eliminar"},
+    ],
+  },
+  {
+    modulo: "Lotes",
+    permisos: [
+      { id: 9,  nombre: "Ver lotes",     clave: "lotes.ver"     },
+      { id: 10, nombre: "Crear lotes",   clave: "lotes.crear"   },
+      { id: 11, nombre: "Editar lotes",  clave: "lotes.editar"  },
+      { id: 12, nombre: "Eliminar lotes",clave: "lotes.eliminar"},
+    ],
+  },
+  {
+    modulo: "Pagos",
+    permisos: [
+      { id: 13, nombre: "Ver pagos",     clave: "pagos.ver"     },
+      { id: 14, nombre: "Crear pagos",   clave: "pagos.crear"   },
+      { id: 15, nombre: "Editar pagos",  clave: "pagos.editar"  },
+      { id: 16, nombre: "Eliminar pagos",clave: "pagos.eliminar"},
+    ],
+  },
+  {
+    modulo: "Reportes",
+    permisos: [
+      { id: 17, nombre: "Ver reportes",     clave: "reportes.ver"     },
+      { id: 18, nombre: "Crear reportes",   clave: "reportes.crear"   },
+      { id: 19, nombre: "Editar reportes",  clave: "reportes.editar"  },
+      { id: 20, nombre: "Eliminar reportes",clave: "reportes.eliminar"},
+    ],
+  },
+  {
+    modulo: "Roles",
+    permisos: [
+      { id: 21, nombre: "Ver roles",     clave: "roles.ver"     },
+      { id: 22, nombre: "Crear roles",   clave: "roles.crear"   },
+      { id: 23, nombre: "Editar roles",  clave: "roles.editar"  },
+      { id: 24, nombre: "Eliminar roles",clave: "roles.eliminar"},
+    ],
+  },
+  {
+    modulo: "Avisos",
+    permisos: [
+      { id: 25, nombre: "Ver avisos",     clave: "avisos.ver"     },
+      { id: 26, nombre: "Crear avisos",   clave: "avisos.crear"   },
+      { id: 27, nombre: "Editar avisos",  clave: "avisos.editar"  },
+      { id: 28, nombre: "Eliminar avisos",clave: "avisos.eliminar"},
+    ],
+  },
+];
+
+// Permisos asignados por rol (IDs de PERMISOS_DATA)
+export const ROLES_PERMISOS_DATA = [
+  {
+    rolId: 1, // Administrador — acceso total
+    permisosIds: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28],
+  },
+  {
+    rolId: 2, // Dueño — solo lectura + pagos
+    permisosIds: [1,5,9,13,14,17,25],
+  },
+  {
+    rolId: 3, // Residente — solo ver su info y crear reportes
+    permisosIds: [5,13,17,18,25],
+  },
+];
