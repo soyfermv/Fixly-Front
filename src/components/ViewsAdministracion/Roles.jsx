@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { ROLES_DATA } from '../../data/mockData';
-import { UserCog, Pencil, Trash2 } from 'lucide-react';
+import { UserCog, Pencil, Trash2, ShieldCheck } from 'lucide-react';
 import RoleFormModal from './RoleFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
+import RolePermisosModal from './RolePermisosModal';
 import Pagination from '../Paginacion';
 
 const Roles = () => {
   const [roles] = useState(ROLES_DATA);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isPermisosOpen, setIsPermisosOpen] = useState(false);
   const [selectedRole, setSelectedRole] = useState(null);
   const [modalMode, setModalMode] = useState('add');
   const [currentPage, setCurrentPage] = useState(1);
@@ -23,6 +25,7 @@ const Roles = () => {
   const handleOpenAdd = () => { setModalMode('add'); setSelectedRole(null); setIsFormOpen(true); };
   const handleOpenEdit = (rol) => { setModalMode('edit'); setSelectedRole(rol); setIsFormOpen(true); };
   const handleOpenDelete = (rol) => { setSelectedRole(rol); setIsDeleteOpen(true); };
+  const handleOpenPermisos = (rol) => { setSelectedRole(rol); setIsPermisosOpen(true); };
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
@@ -49,6 +52,9 @@ const Roles = () => {
                   </td>
                   <td className="rounded-r-2xl">
                     <div className="flex justify-center gap-3">
+                      <button onClick={() => handleOpenPermisos(rol)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-blue-100 hover:bg-blue-500 hover:text-white text-blue-600 transition-all shadow-sm" title="Asignar permisos">
+                        <ShieldCheck size={16} />
+                      </button>
                       <button onClick={() => handleOpenEdit(rol)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm"><Pencil size={16} /></button>
                       <button onClick={() => handleOpenDelete(rol)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"><Trash2 size={16} /></button>
                     </div>
@@ -62,6 +68,7 @@ const Roles = () => {
       </div>
       <RoleFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedRole} onSave={() => setIsFormOpen(false)} />
       <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedRole?.nombre} onConfirm={() => setIsDeleteOpen(false)} />
+      <RolePermisosModal isOpen={isPermisosOpen} onClose={() => setIsPermisosOpen(false)} rol={selectedRole} />
     </div>
   );
 };
