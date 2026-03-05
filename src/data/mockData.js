@@ -13,7 +13,25 @@ export const BITACORA_DATA = [
 
 export const USUARIOS_DATA = [
   { id: 1, nombre: "José Villareal", direccion: "Apodaca", celular: "9993878032" },
-  { id: 2, nombre: "María Cárdenas", direccion: "Las Palmeras", celular: "9993878032" },
+  { id: 2, nombre: "María Cárdenas", direccion: "Las Palmeras", celular: "9993878033" },
+  { id: 3, nombre: "Carlos Mendoza", direccion: "Palmeras", celular: "9993878034" },
+  { id: 4, nombre: "Ana López", direccion: "Villareal", celular: "9993878035" },
+  { id: 5, nombre: "Roberto Gómez", direccion: "Metiorito", celular: "9993878036" },
+  { id: 6, nombre: "Laura Pech", direccion: "Centro", celular: "9993878037" },
+  { id: 7, nombre: "Juan Pérez", direccion: "Montecristo", celular: "9993878038" },
+  { id: 8, nombre: "Fernanda Ruiz", direccion: "Altabrisa", celular: "9993878039" },
+  { id: 9, nombre: "Miguel Herrera", direccion: "Cholul", celular: "9993878040" },
+  { id: 10, nombre: "Daniela Torres", direccion: "Gran San Pedro", celular: "9993878041" },
+  { id: 11, nombre: "Ricardo Sánchez", direccion: "Francisco de Montejo", celular: "9993878042" },
+  { id: 12, nombre: "Paola Martínez", direccion: "Los Héroes", celular: "9993878043" },
+  { id: 13, nombre: "Andrés Castillo", direccion: "Brisas", celular: "9993878044" },
+  { id: 14, nombre: "Sofía Morales", direccion: "Itzimná", celular: "9993878045" },
+  { id: 15, nombre: "Luis Ramírez", direccion: "San Ramón", celular: "9993878046" },
+  { id: 16, nombre: "Valeria Núñez", direccion: "Campestre", celular: "9993878047" },
+  { id: 17, nombre: "Héctor Medina", direccion: "Pensiones", celular: "9993878048" },
+  { id: 18, nombre: "Karla Jiménez", direccion: "Las Américas", celular: "9993878049" },
+  { id: 19, nombre: "Alejandro Cruz", direccion: "Dzityá", celular: "9993878050" },
+  { id: 20, nombre: "Natalia Vargas", direccion: "Temozón", celular: "9993878051" },
 ];
 
 export const ROLES_DATA = [
