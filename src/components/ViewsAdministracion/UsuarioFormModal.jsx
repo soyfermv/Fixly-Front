@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, UserPlus, Save } from 'lucide-react';
+import { ROLES_DATA } from '../../data/mockData';
 
 const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   if (!isOpen) return null;
@@ -37,13 +38,27 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Dirección</label>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Correo Electrónico</label>
               <input 
-                type="text" 
-                defaultValue={initialData?.direccion || ''}
+                type="email" 
+                defaultValue={initialData?.email || ''}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                placeholder="Ej. Francisco de Montejo"
+                placeholder="Ej. usuario@fixly.mx"
               />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Rol del Sistema</label>
+              <select 
+                defaultValue={initialData?.rol || ''}
+                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 appearance-none cursor-pointer"
+              >
+                <option value="" disabled>Selecciona un rol</option>
+                {ROLES_DATA.map((rol) => (
+                  <option key={rol.id} value={rol.nombre}>
+                    {rol.nombre}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Número Celular</label>

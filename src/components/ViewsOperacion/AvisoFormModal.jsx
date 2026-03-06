@@ -31,6 +31,20 @@ const AvisoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                 placeholder="Ej. Corte de agua"
               />
             </div>
+            
+            {/* Campo Fraccionamiento (Añadido) */}
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Fraccionamiento</label>
+              <select 
+                defaultValue={initialData?.fraccionamiento || ''}
+                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
+              >
+                <option value="">Seleccionar...</option>
+                <option value="Palmeras">Palmeras</option>
+                <option value="Villareal">Villareal</option>
+              </select>
+            </div>
+
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Detalle del Aviso</label>
               <textarea 

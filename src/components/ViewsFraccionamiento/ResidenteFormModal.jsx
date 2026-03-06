@@ -4,9 +4,13 @@ import { X, UserPlus, Save } from 'lucide-react';
 const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   if (!isOpen) return null;
 
+  const isEdit = mode === 'edit';
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white rounded-[2rem] p-8 relative w-[95%] max-w-md shadow-2xl border border-gray-100">
+        
+        {/* Botón cerrar */}
         <button onClick={onClose} className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 transition text-gray-400">
           <X size={20} />
         </button>
@@ -17,11 +21,13 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
               <UserPlus size={20} />
             </div>
             <h3 className="text-2xl font-bold text-gray-800 tracking-tight uppercase">
-              {mode === 'edit' ? 'Editar Residente' : 'Nuevo Residente'}
+              {isEdit ? 'Editar Residente' : 'Nuevo Residente'}
             </h3>
           </div>
 
+          {/* Formulario */}
           <div className="space-y-4">
+            {/* Nombre */}
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Nombre Completo</label>
               <input 
@@ -31,25 +37,53 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
                 placeholder="Ej. Carlos Mendoza"
               />
             </div>
+
+            {/* Correo Electrónico (Nuevo) */}
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Fraccionamiento</label>
-              <select 
-                defaultValue={initialData?.fraccionamiento || ''}
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Correo Electrónico</label>
+              <input 
+                type="email" 
+                defaultValue={initialData?.email || ''}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-              >
-                <option value="">Seleccionar...</option>
-                <option value="Palmeras">Palmeras</option>
-                <option value="Villareal">Villareal</option>
-              </select>
+                placeholder="ejemplo@outlook.com"
+              />
             </div>
+
+            {/* Rol y Fraccionamiento */}
             <div className="flex gap-4">
               <div className="flex-1">
-                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Vivienda</label>
+                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Rol</label>
+                <select 
+                  defaultValue={initialData?.rol || ''}
+                  className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
+                >
+                  <option value="">Seleccionar...</option>
+                  <option value="Dueño">Dueño</option>
+                  <option value="Residente">Residente</option>
+                </select>
+              </div>
+              <div className="flex-1">
+                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Fraccionamiento</label>
+                <select 
+                  defaultValue={initialData?.fraccionamiento || ''}
+                  className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
+                >
+                  <option value="">Seleccionar...</option>
+                  <option value="Palmeras">Palmeras</option>
+                  <option value="Villareal">Villareal</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Lote y Celular */}
+            <div className="flex gap-4">
+              <div className="flex-1">
+                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Lote</label>
                 <input 
                   type="text" 
                   defaultValue={initialData?.vivienda || ''}
                   className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                  placeholder="Mza Lote"
+                  placeholder="Ej. Lote 7-A"
                 />
               </div>
               <div className="flex-1">
@@ -68,7 +102,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
             onClick={onSave}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
-            {mode === 'edit' ? 'Actualizar Residente' : 'Guardar Residente'} <Save size={18} />
+            {isEdit ? 'Actualizar Residente' : 'Guardar Residente'} <Save size={18} />
           </button>
         </div>
       </div>

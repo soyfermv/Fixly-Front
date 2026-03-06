@@ -50,7 +50,7 @@ const SeguimientoReporte = () => {
               {reporte.concepto}
             </h3>
             <p className="text-gray-500 mt-1 font-medium whitespace-nowrap">
-              {reporte.fraccionamiento}
+              {reporte.fraccionamiento} - {reporte.lote}
             </p>
             <p className="text-gray-600 mt-4 leading-relaxed">
               {reporte.descripcion}
@@ -97,7 +97,7 @@ const SeguimientoReporte = () => {
                     <p className="font-bold text-gray-700 whitespace-nowrap">
                       {item.usuario}
                     </p>
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">
+                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap">
                       {item.fecha}
                     </p>
                   </div>

@@ -34,21 +34,18 @@ const ListadoStatus = () => {
   };
 
   return (
-    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <h2 className="text-3xl font-bold text-gray-800 tracking-tight uppercase">Status de pagos</h2>
-        <button onClick={handleOpenAdd} className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base w-full md:w-auto">
-          <Plus className="w-5 h-5" /><span className="whitespace-nowrap">Agregar Status</span>
-        </button>
-      </div>
+    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
       <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-xl border border-gray-100">
         <div className="flex flex-col md:flex-row items-center gap-4 mb-10">
           <select className="bg-gray-100 text-gray-600 py-3 px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer"><option>Todos</option></select>
           <div className="relative flex-grow w-full md:w-auto">
-            <input type="text" className="w-full bg-gray-100 py-3 pl-12 pr-6 rounded-2xl outline-none text-gray-600 placeholder-gray-400" placeholder="Buscar por ID o nombre..." />
+            <input type="text" className="w-full bg-gray-100 py-3 pl-12 pr-6 rounded-2xl outline-none text-gray-600 placeholder-gray-400" placeholder="Buscar status por nombre..." />
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           </div>
           <button className="bg-gray-300 hover:bg-gray-400 text-gray-700 px-10 py-3 rounded-full font-semibold transition-colors w-full md:w-auto">Filtrar</button>
+          <button onClick={handleOpenAdd} className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base w-full md:w-auto">
+            <Plus className="w-5 h-5" /><span className="whitespace-nowrap">Agregar Status</span>
+          </button>
         </div>
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-4 text-center min-w-[650px]">

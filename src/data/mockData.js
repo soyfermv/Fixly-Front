@@ -1,8 +1,8 @@
 export const AVISOS_DATA = [
-  { id: 1, titulo: "Junta vecinal", fecha: "12 oct", detalle: "Se realizara una junta vecinal esta semana", color: "bg-blue-50" },
-  { id: 2, titulo: "Pago Mantenimiento", fecha: "Hoy", detalle: "Se les enviara un enlace para el pago correspondiente.", color: "bg-green-50" },
-  { id: 3, titulo: "Pago vecinal", fecha: "15 oct", detalle: "Se les enviara un enlace para el pago correspondiente", color: "bg-sky-50" },
-  { id: 4, titulo: "Actualizacion del sistema", fecha: "Ayer", detalle: "Mantenimiento preventivo", color: "bg-orange-50" },
+  { id: 1, titulo: "Junta vecinal", fecha: "12 oct", fraccionamiento: "Palmeras", detalle: "Se realizara una junta vecinal esta semana", color: "bg-blue-50" },
+  { id: 2, titulo: "Pago Mantenimiento", fecha: "Hoy", fraccionamiento: "Villareal",  detalle: "Se les enviara un enlace para el pago correspondiente.", color: "bg-green-50" },
+  { id: 3, titulo: "Pago vecinal", fecha: "15 oct", fraccionamiento: "Palmeras",  detalle: "Se les enviara un enlace para el pago correspondiente", color: "bg-sky-50" },
+  { id: 4, titulo: "Actualizacion del sistema", fraccionamiento: "Villareal",  fecha: "Ayer", detalle: "Mantenimiento preventivo", color: "bg-orange-50" },
 ];
 
 export const BITACORA_DATA = [
@@ -12,40 +12,34 @@ export const BITACORA_DATA = [
 ];
 
 export const USUARIOS_DATA = [
-  { id: 1, nombre: "José Villareal", direccion: "Apodaca", celular: "9993878032" },
-  { id: 2, nombre: "María Cárdenas", direccion: "Las Palmeras", celular: "9993878033" },
-  { id: 3, nombre: "Carlos Mendoza", direccion: "Palmeras", celular: "9993878034" },
-  { id: 4, nombre: "Ana López", direccion: "Villareal", celular: "9993878035" },
-  { id: 5, nombre: "Roberto Gómez", direccion: "Metiorito", celular: "9993878036" },
-  { id: 6, nombre: "Laura Pech", direccion: "Centro", celular: "9993878037" },
-  { id: 7, nombre: "Juan Pérez", direccion: "Montecristo", celular: "9993878038" },
-  { id: 8, nombre: "Fernanda Ruiz", direccion: "Altabrisa", celular: "9993878039" },
-  { id: 9, nombre: "Miguel Herrera", direccion: "Cholul", celular: "9993878040" },
-  { id: 10, nombre: "Daniela Torres", direccion: "Gran San Pedro", celular: "9993878041" },
-  { id: 11, nombre: "Ricardo Sánchez", direccion: "Francisco de Montejo", celular: "9993878042" },
-  { id: 12, nombre: "Paola Martínez", direccion: "Los Héroes", celular: "9993878043" },
-  { id: 13, nombre: "Andrés Castillo", direccion: "Brisas", celular: "9993878044" },
-  { id: 14, nombre: "Sofía Morales", direccion: "Itzimná", celular: "9993878045" },
-  { id: 15, nombre: "Luis Ramírez", direccion: "San Ramón", celular: "9993878046" },
-  { id: 16, nombre: "Valeria Núñez", direccion: "Campestre", celular: "9993878047" },
-  { id: 17, nombre: "Héctor Medina", direccion: "Pensiones", celular: "9993878048" },
-  { id: 18, nombre: "Karla Jiménez", direccion: "Las Américas", celular: "9993878049" },
-  { id: 19, nombre: "Alejandro Cruz", direccion: "Dzityá", celular: "9993878050" },
-  { id: 20, nombre: "Natalia Vargas", direccion: "Temozón", celular: "9993878051" },
+  { id: 1, nombre: "Roberto Gómez", email: "roberto.g@fixly.mx", celular: "9993878036", rol: "Administrador" },
+  { id: 2, nombre: "Laura Pech", email: "laura.p@fixly.mx", celular: "9993878037", rol: "Super-Administrador" },
+  { id: 3, nombre: "Juan Pérez", email: "juan.p@fixly.mx", celular: "9993878038", rol: "Super-Administrador" },
+  { id: 4, nombre: "Daniela Torres", email: "daniela.t@fixly.mx", celular: "9993878041", rol: "Administrador" },
+  { id: 5, nombre: "Ricardo Sánchez", email: "ricardo.s@fixly.mx", celular: "9993878042", rol: "Administrador" },
+  { id: 6, nombre: "Paola Martínez", email: "paola.m@fixly.mx", celular: "9993878043", rol: "Administrador" },
+  { id: 7, nombre: "Andrés Magaña", email: "andres.m@fixly.mx", celular: "9993878044", rol: "Super-Administrador" },
+  { id: 8, nombre: "Valeria Núñez", email: "valeria.n@fixly.mx", celular: "9993878047", rol: "Administrador" },
+  { id: 9, nombre: "Fernando Vadillo", email: "fernando.v@fixly.mx", celular: "9993878048", rol: "Super-Administrador" },
+  { id: 10, nombre: "Karla Jiménez", email: "karla.j@fixly.mx", celular: "9993878049", rol: "Administrador" },
 ];
 
 export const ROLES_DATA = [
-  { id: 1, nombre: "Administrador" },
-  { id: 2, nombre: "Dueño" },
-  { id: 3, nombre: "Residente" },
+  { id: 1, nombre: "Super-Administrador" },
+  { id: 2, nombre: "Administrador" },
+  { id: 3, nombre: "Dueño" },
+  { id: 4, nombre: "Residente" },
 ];
 
  export const PAGOS_DATA = [
   {
     id: 1,
     usuarioId: 1,
+    email: "roberto.g@hotmail.com",
     fraccionamiento: "Palmeras",
-    monto: 1500,
+    lote: "Lote 7-A",
+    concepto: "Mantenimiento Anual",
+    monto: 2500,
     fecha: "01/01/2026",
     metodo: "Transferencia",
     statusId: 1
@@ -53,8 +47,11 @@ export const ROLES_DATA = [
   {
     id: 2,
     usuarioId: 2,
+    email: "laura.p@gmail.com",
     fraccionamiento: "Villareal",
-    monto: 1200,
+    lote: "Lote 19-B",
+    concepto: "Mantenimiento Jardines",
+    monto: 800,
     fecha: "02/01/2026",
     metodo: "Efectivo",
     statusId: 2
@@ -62,7 +59,10 @@ export const ROLES_DATA = [
   {
     id: 3,
     usuarioId: 3,
-    fraccionamiento: "Metiorito",
+    email: "juan.p@outlook.com",
+    fraccionamiento: "Palmeras",
+    lote: "Lote 11-D",
+    concepto: "Seguridad y Vigilancia",
     monto: 1800,
     fecha: "03/01/2026",
     metodo: "Tarjeta",
@@ -74,18 +74,21 @@ export const REPORTES_DATA = [
     id: 1,
     concepto: "Falla de iluminación",
     fraccionamiento: "Palmeras",
+    lote: "Lote 9-A",
     estatus: "En proceso",
   },
   {
     id: 2,
     concepto: "Fuga de tubería",
     fraccionamiento: "Villareal",
+    lote: "Lote 15-C",
     estatus: "Realizado",
   },
   {
     id: 3,
     concepto: "Mantenimiento general",
-    fraccionamiento: "Metiorito",
+    fraccionamiento: "Palmeras",
+    lote: "Lote 11-B",
     estatus: "Pendiente",
   },
 ];
@@ -93,6 +96,7 @@ export const SEGUIMIENTO_REPORTE = {
   id: 1,
   concepto: "Falla de iluminación",
   fraccionamiento: "Palmeras",
+  lote: "Lote 9-A",
   descripcion: "Lámpara del parque central no enciende",
   estatus: "En proceso",
   fechaCreacion: "15 Feb 2026",
@@ -157,24 +161,55 @@ export const ACCIONES_PAGOS_DATA = [
     id: 3,
     nombre: "Mantenimiento Alumbrado",
   },
+  {
+    id: 4,
+    nombre: "Mantenimiento Anual",
+  },{
+    id: 5,
+    nombre: "Seguridad y Vigilancia",
+  },
 ];
 export const RESIDENTES_DATA = [
-  { id: 1, nombre: "Carlos Mendoza", fraccionamiento: "Palmeras", vivienda: "Mza 4 Lote 12", celular: "999 123 4567" },
-  { id: 2, nombre: "Ana Patricia Ruiz", fraccionamiento: "Villareal", vivienda: "Calle 15 #402", celular: "999 987 6543" },
-  { id: 3, nombre: "Roberto Gómez", fraccionamiento: "Palmeras", vivienda: "Mza 2 Lote 5", celular: "999 456 7890" },
+  { id: 1, nombre: "Sergio Mendoza", email: "sergio.m@outlook.com", fraccionamiento: "Palmeras", vivienda: "Lote 7-A", tipousuario: "Residente", celular: "999 123 4567" },
+  { id: 2, nombre: "Ana Patricia Ruiz", email: "anap.r@gmail.com", fraccionamiento: "Villareal", vivienda: "Lote 9-A", tipousuario: "Dueño", celular: "999 987 6543" },
+  { id: 3, nombre: "Roberto Jiménez",email: "roberto.j@hotmail.com", fraccionamiento: "Palmeras", vivienda: "Lote 10-A", tipousuario: "Dueño", celular: "999 456 7890" },
+  { id: 4, nombre: "Josué Pech", email: "josue.p@outlook.com", fraccionamiento: "Villareal", vivienda: "Lote 12-B", tipousuario: "Residente", celular: "999 111 2233" },
+  { id: 5, nombre: "Ricardo Sánchez", email: "ricardo.s@gmail.com", fraccionamiento: "Palmeras", vivienda: "Lote 15-C", tipousuario: "Residente", celular: "999 222 3344" },
+  { id: 6, nombre: "Paola Armendáriz", email: "paola.a@hotmail.com", fraccionamiento: "Palmeras", vivienda: "Lote 22-A", tipousuario: "Residente", celular: "999 333 4455" },
+  { id: 7, nombre: "Andrés Castillo", email: "andres.c@outlook.com", fraccionamiento: "Villareal", vivienda: "Lote 5-D", tipousuario: "Dueño", celular: "999 444 5566" },
+  { id: 8, nombre: "Sofía Morales", email: "sofia.m@gmail.com", fraccionamiento: "Palmeras", vivienda: "Lote 3-B", tipousuario: "Residente", celular: "999 555 6677" },
+  { id: 9, nombre: "Luis Ramírez", email: "luis.r@gmail.com", fraccionamiento: "Palmeras", vivienda: "Lote 18-E", tipousuario: "Dueño", celular: "999 666 7788" },
+  { id: 10, nombre: "Valentina Nava", email: "valentina.n@gmail.com", fraccionamiento: "Villareal", vivienda: "Lote 31-A", tipousuario: "Dueño", celular: "999 777 8899" },
+  { id: 11, nombre: "Héctor Medina", email: "hector.m@outlook.com", fraccionamiento: "Palmeras", vivienda: "Lote 9-F", tipousuario: "Dueño", celular: "999 888 9900" },
+  { id: 12, nombre: "Gala Jiménez", email: "gala.j@outlook.com", fraccionamiento: "Palmeras", vivienda: "Lote 14-B", tipousuario: "Residente", celular: "999 999 0011" },
+  { id: 13, nombre: "José Cruz", email: "jose.c@gmail.com", fraccionamiento: "Villareal", vivienda: "Lote 25-C", tipousuario: "Dueño", celular: "999 121 2323" },
+  { id: 14, nombre: "Natalie Vargas", email: "natalie.v@hotmail.com", fraccionamiento: "Palmeras", vivienda: "Lote 11-A", tipousuario: "Dueño", celular: "999 343 4545" },
+  { id: 15, nombre: "Miguel Herrera", email: "miguel.h@gmail.com", fraccionamiento: "Palmeras", vivienda: "Lote 40-D", tipousuario: "Dueño", celular: "999 565 6767" },
+  { id: 16, nombre: "Daniela Marrufo", email: "daniela.m@outlook.com", fraccionamiento: "Villareal", vivienda: "Lote 7-B", tipousuario: "Residente", celular: "999 787 8989" },
 ];
 export const LOTES_DATA = [
-  { id: 1, manzana: "4", lote: "12", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Carlos Mendoza" },
-  { id: 2, manzana: "15", lote: "402", fraccionamiento: "Villareal", estatus: "Disponible", propietario: "N/A" },
-  { id: 3, manzana: "2", lote: "05", fraccionamiento: "Palmeras", estatus: "En mantenimiento", propietario: "Roberto Gómez" },
+  { id: 1,lote: "7-A", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Sergio Mendoza" },
+  { id: 2,lote: "9-A", fraccionamiento: "Villareal", estatus: "Habitada", propietario: "Ana Patricia Ruiz" },
+  { id: 3, lote: "10-A", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Roberto Jiménez" },
+  { id: 4, lote: "12-B", fraccionamiento: "Villareal", estatus: "Habitada", propietario: "Josué Pech" },
+  { id: 5, lote: "15-C", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Ricardo Sánchez" },
+  { id: 6, lote: "12-C", fraccionamiento: "Villareal", estatus: "Disponible", propietario: "N/A" },
+  { id: 7, lote: "22-A", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Paola Armendáriz" },
+  { id: 8, lote: "5-D", fraccionamiento: "Villareal", estatus: "Habitada", propietario: "Andrés Castillo" },
+  { id: 9, lote: "18-E", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Luis Ramírez" },
+  { id: 10, lote: "31-A", fraccionamiento: "Villareal", estatus: "Habitada", propietario: "Valentina Nava" },
+  { id: 11, lote: "9-F", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Héctor Medina" },
+  { id: 12, lote: "14-B", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Gala Jiménez" },
+  { id: 13, lote: "25-C", fraccionamiento: "Villareal", estatus: "Habitada", propietario: "José Cruz" },
+  { id: 14, lote: "11-A", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Natalie Vargas" },
+  { id: 15, lote: "40-D", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Miguel Herrera" },
+  { id: 16, lote: "7-B", fraccionamiento: "Villareal", estatus: "Habitada", propietario: "Daniela Marrufo" },
+  { id: 18, lote: "5-E", fraccionamiento: "Palmeras", estatus: "En mantenimiento", propietario: "N/A" },
+  { id: 19, lote: "3-B", fraccionamiento: "Palmeras", estatus: "Habitada", propietario: "Sofía Morales" },
 ];
-
 export const LOGIN_DATA = [
   { id: 1, nombre: "Juan Perez", correo: "Juan@gmail.com"}
 ];
-
-// ─── Agrega esto a tu mockData.js ───────────────────────────
-
 export const PERMISOS_DATA = [
   {
     modulo: "Usuarios",
@@ -239,20 +274,33 @@ export const PERMISOS_DATA = [
       { id: 28, nombre: "Eliminar avisos",clave: "avisos.eliminar"},
     ],
   },
+  {
+    modulo: "Status-pagos",
+    permisos: [
+      { id: 29, nombre: "Ver status",     clave: "status.ver"     },
+      { id: 30, nombre: "Crear status",   clave: "status.crear"   },
+      { id: 31, nombre: "Editar status",  clave: "status.editar"  },
+      { id: 32, nombre: "Eliminar status",clave: "status.eliminar"},
+    ],
+  },
 ];
 
 // Permisos asignados por rol (IDs de PERMISOS_DATA)
 export const ROLES_PERMISOS_DATA = [
   {
     rolId: 1, // Administrador — acceso total
-    permisosIds: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28],
+    permisosIds: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32],
   },
   {
-    rolId: 2, // Dueño — solo lectura + pagos
-    permisosIds: [1,5,9,13,14,17,25],
+    rolId: 2, // Administrador — acceso limitado
+    permisosIds: [1,2,3,5,6,7,8,9,10,11,13,14,15,17,18,19,20,21,25,26,27,28,29],
   },
   {
-    rolId: 3, // Residente — solo ver su info y crear reportes
+    rolId: 3, // Dueño — lectura + pagos
+    permisosIds: [5,6,7,8,9,13,14,17,18,25],
+  },
+  {
+    rolId: 4, // Residente — solo ver su info y crear reportes
     permisosIds: [5,13,17,18,25],
   },
 ];

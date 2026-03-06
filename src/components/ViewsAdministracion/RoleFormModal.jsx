@@ -7,6 +7,8 @@ const RoleFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
       <div className="bg-white rounded-[2rem] p-8 relative w-[95%] max-w-md shadow-2xl border border-gray-100">
+        
+        {/* Botón cerrar */}
         <button onClick={onClose} className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 transition text-gray-400">
           <X size={20} />
         </button>
