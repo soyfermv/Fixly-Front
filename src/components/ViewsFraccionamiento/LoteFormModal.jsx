@@ -24,21 +24,12 @@ const LoteFormModal = ({ isOpen, onClose, mode = 'add', initialData }) => {
           <div className="space-y-4">
             <div className="flex gap-4">
               <div className="flex-1">
-                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Manzana</label>
-                <input 
-                  type="text" 
-                  defaultValue={initialData?.manzana || ''}
-                  className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                  placeholder="00"
-                />
-              </div>
-              <div className="flex-1">
                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Lote</label>
                 <input 
                   type="text" 
                   defaultValue={initialData?.lote || ''}
                   className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                  placeholder="00"
+                  placeholder="Ej. 19-B"
                 />
               </div>
             </div>
@@ -53,6 +44,17 @@ const LoteFormModal = ({ isOpen, onClose, mode = 'add', initialData }) => {
                 <option value="Palmeras">Palmeras</option>
                 <option value="Villareal">Villareal</option>
               </select>
+            </div>
+
+            {/* Nuevo Campo: Propietario */}
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Propietario</label>
+              <input 
+                type="text" 
+                defaultValue={initialData?.propietario || ''}
+                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
+                placeholder="Nombre del propietario o N/A"
+              />
             </div>
 
             <div>
@@ -71,7 +73,7 @@ const LoteFormModal = ({ isOpen, onClose, mode = 'add', initialData }) => {
           </div>
 
           <button className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2">
-            Guardar Lote <Save size={18} />
+            {mode === 'edit' ? 'Actualizar Lote' : 'Guardar Lote'} <Save size={18} />
           </button>
         </div>
       </div>

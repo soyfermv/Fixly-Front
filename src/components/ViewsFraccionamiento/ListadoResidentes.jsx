@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { RESIDENTES_DATA } from '../../data/mockData';
 import ResidenteFormModal from './ResidenteFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
-import { UserPlus, Search, Pencil, Trash2 } from 'lucide-react';
+import { UserPlus, Search, Pencil, Trash2, Mail } from 'lucide-react';
 import Pagination from '../Paginacion';
 
 const ListadoResidentes = () => {
@@ -25,31 +25,30 @@ const ListadoResidentes = () => {
   const handleOpenDelete = (res) => { setSelectedResidente(res); setIsDeleteOpen(true); };
 
   return (
-    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <h2 className="text-3xl font-bold text-gray-800 tracking-tight uppercase">Residentes</h2>
-        <button onClick={handleOpenAdd} className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base">
-          Agregar residente <UserPlus size={18} />
-        </button>
-      </div>
+    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
       <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-40 font-medium cursor-pointer text-sm md:text-base">
             <option>Todos</option><option>Palmeras</option><option>Villareal</option>
           </select>
           <div className="relative flex-grow w-full md:w-auto">
-            <input type="text" className="w-full bg-gray-100 py-2 md:py-3 pl-10 pr-4 md:pr-6 rounded-2xl outline-none text-gray-600 placeholder-gray-400 text-sm md:text-base" placeholder="Buscar por nombre o vivienda..." />
+            <input type="text" className="w-full bg-gray-100 py-2 md:py-3 pl-10 pr-4 md:pr-6 rounded-2xl outline-none text-gray-600 placeholder-gray-400 text-sm md:text-base" placeholder="Buscar por nombre o lote..." />
             <Search className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
           </div>
           <button className="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-colors text-sm md:text-base w-full md:w-auto">Filtrar</button>
+          <button onClick={handleOpenAdd} className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base">
+            Agregar residente <UserPlus size={18} />
+          </button>
         </div>
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-3 text-center min-w-[900px]">
             <thead>
               <tr className="text-gray-600 text-xs md:text-sm font-bold uppercase tracking-wider">
                 <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Nombre</th>
+                <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Correo</th>
                 <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Fraccionamiento</th>
-                <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Vivienda</th>
+                <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Lote</th>
+                <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Tipo</th>
                 <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Celular</th>
                 <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Opciones</th>
               </tr>
@@ -58,8 +57,17 @@ const ListadoResidentes = () => {
               {currentResidentes.map((res) => (
                 <tr key={res.id} className="bg-gray-50 group">
                   <td className="py-2 md:py-5 px-6 font-semibold text-gray-700 whitespace-nowrap rounded-l-2xl">{res.nombre}</td>
+                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap"><div className="flex items-center justify-center gap-2">
+                      <Mail size={14} className="text-gray-400" />
+                      {res.email}
+                    </div></td>
                   <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.fraccionamiento}</td>
                   <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.vivienda}</td>
+                  <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap rounded-l-2xl">
+                    <span className="bg-gray-100 text-gray-700 px-6 py-2 rounded-full font-medium text-sm whitespace-nowrap inline-block">
+                      {res.tipousuario}
+                    </span>
+                  </td>
                   <td className="py-2 md:py-5 px-6 whitespace-nowrap">
                     <a href={`tel:${res.celular}`} className="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-500 px-3 py-1.5 rounded-xl transition-all">
                       <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

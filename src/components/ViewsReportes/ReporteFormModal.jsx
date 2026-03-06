@@ -45,6 +45,16 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData }
               </select>
             </div>
             <div>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Ubicación (Lote)</label>
+              <input 
+                type="text" 
+                defaultValue={initialData?.concepto || ""}
+                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
+                placeholder="Ej. Lote 8-A"
+              />
+            </div>
+            <div></div>
+            <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Estatus Inicial</label>
               <select 
                 defaultValue={initialData?.estatus || "Pendiente"}
