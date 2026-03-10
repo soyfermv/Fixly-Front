@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LOTES_DATA } from '../../data/mockData';
 import LoteFormModal from './LoteFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
@@ -6,7 +6,7 @@ import { Plus, Pencil, Trash2, Search } from 'lucide-react';
 import Pagination from '../Paginacion';
 
 const ListadoLotes = () => {
-  const [lotes] = useState(LOTES_DATA);
+  const [lotes , setLotes] = useState(LOTES_DATA);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedLote, setSelectedLote] = useState(null);
@@ -25,6 +25,18 @@ const ListadoLotes = () => {
     localStorage.setItem('lotes_perPage', newSize); 
   };
 
+  const handleSave = (formData) => {
+  if (modalMode === 'add') {
+    const nuevoId = Math.max(...lotes.map(l => l.id)) + 1;
+    setLotes(prev => [...prev, { id: nuevoId, ...formData }]);
+  } else {
+    setLotes(prev => prev.map(l => l.id === selectedLote.id ? { ...l, ...formData } : l));
+    }
+  };
+  const handleConfirmDelete = () => {
+    setLotes(prev => prev.filter(l => l.id !== selectedLote.id));
+    setIsDeleteOpen(false);
+  }
   const getStatusStyles = (status) => {
     switch (status) {
       case 'Habitada': return 'bg-green-100 text-green-600';
@@ -102,8 +114,8 @@ const ListadoLotes = () => {
         </div>
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={lotes.length} pageSize={lotesPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
       </div>
-      <LoteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedLote} />
-      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={`Lote ${selectedLote?.lote} de la Mza ${selectedLote?.manzana}`} />
+      <LoteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedLote} onSave={handleSave} />
+      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={`Lote ${selectedLote?.lote} de la Mza ${selectedLote?.manzana}`} onConfirm={handleConfirmDelete} />
     </div>
   );
 };

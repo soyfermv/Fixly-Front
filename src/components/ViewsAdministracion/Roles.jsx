@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ROLES_DATA } from '../../data/mockData';
 import { UserCog, Pencil, Trash2, ShieldCheck, Search } from 'lucide-react';
 import RoleFormModal from './RoleFormModal';
@@ -7,7 +7,7 @@ import RolePermisosModal from './RolePermisosModal';
 import Pagination from '../Paginacion';
 
 const Roles = () => {
-  const [roles] = useState(ROLES_DATA);
+const [roles, setRoles] = useState(ROLES_DATA);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isPermisosOpen, setIsPermisosOpen] = useState(false);
@@ -27,6 +27,20 @@ const Roles = () => {
     localStorage.setItem('roles_perPage', newSize); 
   };
   
+  const handleSave = (formData) => {
+  if (modalMode === 'add') {
+    const nuevoId = Math.max(...roles.map(r => r.id)) + 1;
+    setRoles(prev => [...prev, { id: nuevoId, ...formData }]);
+  } else {
+    setRoles(prev => prev.map(r => r.id === selectedRole.id ? { ...r, ...formData } : r));
+  }
+  setIsFormOpen(false);
+  };
+
+  const handleConfirmDelete = () => {
+  setRoles(prev => prev.filter(r => r.id !== selectedRole.id));
+  setIsDeleteOpen(false);
+  };
   const handleOpenAdd = () => { setModalMode('add'); setSelectedRole(null); setIsFormOpen(true); };
   const handleOpenEdit = (rol) => { setModalMode('edit'); setSelectedRole(rol); setIsFormOpen(true); };
   const handleOpenDelete = (rol) => { setSelectedRole(rol); setIsDeleteOpen(true); };
@@ -116,13 +130,13 @@ const Roles = () => {
         onClose={() => setIsFormOpen(false)} 
         mode={modalMode} 
         initialData={selectedRole} 
-        onSave={() => setIsFormOpen(false)} 
+        onSave={handleSave}
       />
       <ConfirmDeleteModal 
         isOpen={isDeleteOpen} 
         onClose={() => setIsDeleteOpen(false)} 
         userName={selectedRole?.nombre} 
-        onConfirm={() => setIsDeleteOpen(false)} 
+        onConfirm={handleConfirmDelete}
       />
       <RolePermisosModal 
         isOpen={isPermisosOpen} 

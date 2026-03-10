@@ -1,7 +1,17 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, UserCog, Save } from 'lucide-react';
 
 const RoleFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+  const [formData, setFormData] = useState({ nombre: '' });
+
+  useEffect(() => {
+    if (initialData) {
+      setFormData({ nombre: initialData.nombre });
+    } else {
+      setFormData({ nombre: '' });
+    }
+  }, [initialData]);
+
   if (!isOpen) return null;
 
   return (
@@ -27,8 +37,9 @@ const RoleFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Nombre del Rol</label>
               <input 
-                type="text" 
-                defaultValue={initialData?.nombre || ''}
+                name="nombre"
+                value={formData.nombre}
+                onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                 placeholder="Ej. Administrador"
               />
@@ -36,7 +47,7 @@ const RoleFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
           </div>
 
           <button
-            onClick={onSave}
+            onClick={() => onSave(formData)}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {mode === 'edit' ? 'Actualizar Rol' : 'Guardar Rol'} <Save size={18} />

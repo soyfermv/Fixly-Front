@@ -15,6 +15,7 @@ import ListadoResidentes from "./ViewsFraccionamiento/ListadoResidentes";
 import ListadoLotes from "./ViewsFraccionamiento/ListadoLotes";
 import Login from "./Login/Login";
 import Registro from "./Login/Registro";
+import ListadoPermisos from "./ViewsAdministracion/ListadoPermisos";
 
 function App() {
   return (
@@ -27,6 +28,7 @@ function App() {
           <Route path="home" element={<Home />} />
           <Route path="usuarios" element={<ListadoUsuario />} />
           <Route path="roles" element={<Roles />} />
+          <Route path="permisos" element={<ListadoPermisos />} />
           <Route path="avisos" element={<Avisos />} />
           <Route path="bitacora" element={<Bitacora />} />
           <Route path="pagos" element={<ListadoPagos />} />
