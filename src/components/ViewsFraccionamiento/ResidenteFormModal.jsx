@@ -1,9 +1,26 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, UserPlus, Save } from 'lucide-react';
 
 const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   if (!isOpen) return null;
 
+  const [form, setForm] = useState({ nombre: '', email: '', rol: '', celular: '' });
+
+    useEffect(() => {
+  if (isOpen) setForm({
+    nombre:          initialData?.nombre         || '',
+    email:           initialData?.email          || '',
+    tipousuario:     initialData?.tipousuario     || '',
+    fraccionamiento: initialData?.fraccionamiento || '',
+    vivienda:        initialData?.vivienda        || '',
+    celular:         initialData?.celular         || '',
+  });
+}, [isOpen, initialData]);
+
+const handleChange = (e) => {
+  const { name, value } = e.target;
+  setForm(prev => ({ ...prev, [name]: value }));
+  };
   const isEdit = mode === 'edit';
 
   return (
@@ -31,8 +48,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Nombre Completo</label>
               <input 
-                type="text" 
-                defaultValue={initialData?.nombre || ''}
+                name="nombre" value={form.nombre} onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                 placeholder="Ej. Carlos Mendoza"
               />
@@ -42,8 +58,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Correo Electrónico</label>
               <input 
-                type="email" 
-                defaultValue={initialData?.email || ''}
+                name="email" value={form.email} onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                 placeholder="ejemplo@outlook.com"
               />
@@ -54,7 +69,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
               <div className="flex-1">
                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Rol</label>
                 <select 
-                  defaultValue={initialData?.rol || ''}
+                  name="tipousuario" value={form.tipousuario} onChange={handleChange}
                   className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
                 >
                   <option value="">Seleccionar...</option>
@@ -65,7 +80,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
               <div className="flex-1">
                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Fraccionamiento</label>
                 <select 
-                  defaultValue={initialData?.fraccionamiento || ''}
+                  name="fraccionamiento" value={form.fraccionamiento} onChange={handleChange}
                   className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
                 >
                   <option value="">Seleccionar...</option>
@@ -80,8 +95,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
               <div className="flex-1">
                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Lote</label>
                 <input 
-                  type="text" 
-                  defaultValue={initialData?.vivienda || ''}
+                  name="vivienda" value={form.vivienda} onChange={handleChange}
                   className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                   placeholder="Ej. Lote 7-A"
                 />
@@ -89,8 +103,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
               <div className="flex-1">
                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Celular</label>
                 <input 
-                  type="text" 
-                  defaultValue={initialData?.celular || ''}
+                  name="celular" value={form.celular} onChange={handleChange}
                   className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                   placeholder="999..."
                 />
@@ -99,7 +112,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
           </div>
 
           <button
-            onClick={onSave}
+            onClick={() => onSave(form)}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {isEdit ? 'Actualizar Residente' : 'Guardar Residente'} <Save size={18} />

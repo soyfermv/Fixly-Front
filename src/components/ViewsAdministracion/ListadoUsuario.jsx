@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { USUARIOS_DATA } from '../../data/mockData';
 import { UserPlus, Search, Pencil, Trash2, Mail, ShieldCheck } from 'lucide-react';
 import UsuarioFormModal from './UsuarioFormModal';
@@ -6,7 +6,7 @@ import ConfirmDeleteModal from './ConfirmDeleteModal';
 import Pagination from '../Paginacion';
 
 const ListadoUsuario = () => {
-  const [usuarios] = useState(USUARIOS_DATA);
+const [usuarios, setUsuarios] = useState(USUARIOS_DATA);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -24,7 +24,19 @@ const ListadoUsuario = () => {
     setCurrentPage(1); 
     localStorage.setItem('usuarios_perPage', newSize); 
   };
-  
+  const handleSave = (formData) => {
+  if (modalMode === 'add') {
+    const nuevoId = Math.max(...usuarios.map(u => u.id)) + 1;
+    setUsuarios(prev => [...prev, { id: nuevoId, ...formData }]);
+  } else {
+    setUsuarios(prev => prev.map(u => u.id === selectedUser.id ? { ...u, ...formData } : u));
+  }
+  setIsFormOpen(false);
+};
+  const handleConfirmDelete = () => {
+  setUsuarios(prev => prev.filter(u => u.id !== selectedUser.id));
+  setIsDeleteOpen(false);
+  }
   const handleOpenAdd = () => { setModalMode('add'); setSelectedUser(null); setIsFormOpen(true); };
   const handleOpenEdit = (user) => { setModalMode('edit'); setSelectedUser(user); setIsFormOpen(true); };
   const handleOpenDelete = (user) => { setSelectedUser(user); setIsDeleteOpen(true); };
@@ -103,8 +115,8 @@ const ListadoUsuario = () => {
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={usuarios.length} pageSize={usersPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
       </div>
 
-      <UsuarioFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedUser} onSave={() => setIsFormOpen(false)} />
-      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedUser?.nombre} onConfirm={() => setIsDeleteOpen(false)} />
+      <UsuarioFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedUser} onSave={handleSave}/>
+      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedUser?.nombre} onConfirm={handleConfirmDelete} />
     </div>
   );
 };

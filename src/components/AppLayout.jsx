@@ -53,6 +53,7 @@ const DashboardLayout = () => {
       case "/home": return "Home";
       case "/usuarios": return "Usuarios";
       case "/roles": return "Roles";
+      case "/permisos": return "Permisos";
       case "/bitacora": return "Bitácora";
       case "/avisos": return "Avisos";
       case "/pagos": return "Pagos";
