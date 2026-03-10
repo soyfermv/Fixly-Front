@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { RESIDENTES_DATA } from '../../data/mockData';
 import ResidenteFormModal from './ResidenteFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
@@ -6,7 +6,7 @@ import { UserPlus, Search, Pencil, Trash2, Mail } from 'lucide-react';
 import Pagination from '../Paginacion';
 
 const ListadoResidentes = () => {
-  const [residentes] = useState(RESIDENTES_DATA);
+const [residentes, setResidentes] = useState(RESIDENTES_DATA);
   const [modalMode, setModalMode] = useState('add');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -24,6 +24,20 @@ const ListadoResidentes = () => {
   const handleOpenEdit = (res) => { setModalMode('edit'); setSelectedResidente(res); setIsFormOpen(true); };
   const handleOpenDelete = (res) => { setSelectedResidente(res); setIsDeleteOpen(true); };
 
+  const handleSave = (formData) => {
+  if (modalMode === 'add') {
+    const nuevoId = Math.max(...residentes.map(r => r.id)) + 1;
+    setResidentes(prev => [...prev, { id: nuevoId, ...formData }]);
+  } else {
+    setResidentes(prev => prev.map(r => r.id === selectedResidente.id ? { ...r, ...formData } : r));
+  }
+  setIsFormOpen(false);
+  };
+
+const handleConfirmDelete = () => {
+  setResidentes(prev => prev.filter(r => r.id !== selectedResidente.id));
+  setIsDeleteOpen(false);
+  };
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
       <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
@@ -89,8 +103,8 @@ const ListadoResidentes = () => {
         </div>
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={residentes.length} pageSize={residentesPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
       </div>
-      <ResidenteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedResidente} onSave={() => setIsFormOpen(false)} />
-      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedResidente?.nombre} onConfirm={() => setIsDeleteOpen(false)} />
+      <ResidenteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedResidente} onSave={handleSave}/>
+      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedResidente?.nombre} onConfirm={handleConfirmDelete}/>
     </div>
   );
 };

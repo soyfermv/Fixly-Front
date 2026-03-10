@@ -79,6 +79,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             items={[
               { label: "Usuarios", path: "/usuarios" },
               { label: "Roles", path: "/roles" },
+              { label: "Permisos", path: "/permisos" },
             ]}
             onNavigate={handleNavigation}
             menuItemClass={menuItemClass}

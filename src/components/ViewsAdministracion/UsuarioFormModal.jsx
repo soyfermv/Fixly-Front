@@ -1,10 +1,25 @@
-import React from 'react';
-import { X, UserPlus, Save } from 'lucide-react';
+import React, { useState, useEffect } from 'react';import { X, UserPlus, Save } from 'lucide-react';
 import { ROLES_DATA } from '../../data/mockData';
 
 const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   if (!isOpen) return null;
+  const [form, setForm] = useState({ nombre: '', email: '', rol: '', celular: '' });
 
+    useEffect(() => {
+      if (isOpen) {
+        setForm({
+          nombre:  initialData?.nombre  || '',
+          email:   initialData?.email   || '',
+          rol:     initialData?.rol     || '',
+          celular: initialData?.celular || '',
+        });
+      }
+    }, [isOpen, initialData]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+  };
   const isEdit = mode === 'edit';
 
   return (
@@ -32,7 +47,9 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Nombre Completo</label>
               <input 
                 type="text" 
-                defaultValue={initialData?.nombre || ''}
+                name='nombre'
+                value={form.nombre}
+                onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                 placeholder="Ej. Juan Pérez"
               />
@@ -41,6 +58,9 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Correo Electrónico</label>
               <input 
                 type="email" 
+                name='email'
+                value={form.email}
+                onChange={handleChange}
                 defaultValue={initialData?.email || ''}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                 placeholder="Ej. usuario@fixly.mx"
@@ -49,7 +69,9 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Rol del Sistema</label>
               <select 
-                defaultValue={initialData?.rol || ''}
+                name='rol'
+                onChange={handleChange}
+                value={form.rol}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 appearance-none cursor-pointer"
               >
                 <option value="" disabled>Selecciona un rol</option>
@@ -62,9 +84,11 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
             </div>
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Número Celular</label>
-              <input 
+              <input
+                name='celular' 
                 type="text" 
-                defaultValue={initialData?.celular || ''}
+                value={form.celular}
+                onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                 placeholder="Ej. 999 000 0000"
               />
@@ -72,7 +96,7 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
           </div>
 
           <button
-            onClick={onSave}
+            onClick={() => onSave(form)}
             className="w-full bg-[#1d3557] hover:bg-[#2b4b7a] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {isEdit ? 'Actualizar Cambios' : 'Guardar Usuario'} <Save size={18} />
