@@ -1,41 +1,47 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { User, Mail, Lock, Building, Eye, EyeOff } from "lucide-react";
+import { User, Mail, Lock, Building, Eye, EyeOff, Phone } from "lucide-react";
 import Logo from "../../assets/logo/logo.png";
+import axios from "axios";
+import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
 
 const Registro = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
 
+  // Cambiá esto en el estado inicial:
   const [form, setForm] = useState({
     nombre: "",
-    correo: "",
+    apellido_paterno: "",
+    apellido_materno: "",
+    email: "",
     password: "",
     fraccionamiento: "",
+    num_telefono: "",
   });
-
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Solo maquetado por ahora
-    navigate("/home");
+    setError("");
+    try {
+      const res = await axios.post("http://localhost:8000/api/register", form);
+      localStorage.setItem("token", res.data.token);
+      navigate("/home");
+    } catch (err) {
+      setError(err.response?.data?.message || "Error al registrarse");
+    }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#1f2c3a] to-[#0f1a25]">
-
       <div className="flex flex-1 items-center justify-center px-4">
-        
         <div className="bg-gray-100 w-full max-w-md md:max-w-lg rounded-3xl shadow-2xl p-10 relative">
 
-          {/* Logo */}
           <div className="flex justify-center mb-6">
             <img src={Logo} alt="logo" className="w-32 h-32 object-contain" />
           </div>
@@ -44,81 +50,113 @@ const Registro = () => {
             Crear cuenta
           </h2>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          {error && (
+            <p className="text-red-500 text-center text-sm mb-4">{error}</p>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
 
             {/* Nombre */}
             <div className="flex items-center bg-gray-300 rounded-full px-6 py-3">
               <User className="text-gray-600 mr-3" size={20} />
-              <input
-                type="text"
-                name="nombre"
-                placeholder="Nombre completo"
+              <input type="text" name="nombre" placeholder="Nombre"
                 className="bg-transparent w-full outline-none text-base"
-                onChange={handleChange}
-              />
+                onChange={handleChange} />
+            </div>
+
+            {/* Apellido Paterno */}
+            <div className="flex items-center bg-gray-300 rounded-full px-6 py-3">
+              <User className="text-gray-600 mr-3" size={20} />
+              <input type="text" name="apellido_paterno" placeholder="Apellido paterno"
+                className="bg-transparent w-full outline-none text-base"
+                onChange={handleChange} />
+            </div>
+
+            {/* Apellido Materno */}
+            <div className="flex items-center bg-gray-300 rounded-full px-6 py-3">
+              <User className="text-gray-600 mr-3" size={20} />
+              <input type="text" name="apellido_materno" placeholder="Apellido materno"
+                className="bg-transparent w-full outline-none text-base"
+                onChange={handleChange} />
             </div>
 
             {/* Correo */}
             <div className="flex items-center bg-gray-300 rounded-full px-6 py-3">
               <Mail className="text-gray-600 mr-3" size={20} />
-              <input
-                type="email"
-                name="correo"
-                placeholder="Correo electrónico"
+              <input type="email" name="email" placeholder="Correo electrónico"
                 className="bg-transparent w-full outline-none text-base"
-                onChange={handleChange}
-              />
+                onChange={handleChange} />
             </div>
 
             {/* Fraccionamiento */}
             <div className="flex items-center bg-gray-300 rounded-full px-6 py-3">
               <Building className="text-gray-600 mr-3" size={20} />
-              <input
-                type="text"
-                name="fraccionamiento"
-                placeholder="Nombre del fraccionamiento"
+              <input type="text" name="fraccionamiento" placeholder="Nombre del fraccionamiento"
                 className="bg-transparent w-full outline-none text-base"
-                onChange={handleChange}
-              />
+                onChange={handleChange} />
+            </div>
+
+            {/* Teléfono */}
+            <div>
+              <div className="flex items-center bg-gray-300 rounded-full px-4 py-2">
+                <PhoneInput
+                  country="mx"
+                  value={form.num_telefono}
+                  onChange={(phone) => setForm({ ...form, num_telefono: phone })}
+                  placeholder=""
+                  disableCountryCode={false}
+                  inputProps={{ placeholder: "" }}
+                  inputStyle={{
+                    background: "transparent",
+                    border: "none",
+                    outline: "none",
+                    width: "100%",
+                    fontSize: "16px",
+                  }}
+                  buttonStyle={{
+                    background: "transparent",
+                    border: "none",
+                  }}
+                  containerStyle={{ width: "100%" }}
+                />
+              </div>
+
+              {/* Contador de dígitos */}
+              {form.num_telefono && (() => {
+                const soloNumeros = form.num_telefono.replace(/\D/g, "").slice(2); // quita lada MX (52)
+                const faltan = 10 - soloNumeros.length;
+                return faltan > 0 ? (
+                  <p className="text-xs text-gray-500 mt-1 ml-4">
+                    Faltan {faltan} dígito{faltan !== 1 ? "s" : ""}
+                  </p>
+                ) : (
+                  <p className="text-xs text-green-500 mt-1 ml-4"> Número completo</p>
+                );
+              })()}
             </div>
 
             {/* Contraseña */}
             <div className="flex items-center bg-gray-300 rounded-full px-6 py-3">
               <Lock className="text-gray-600 mr-3" size={20} />
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
+              <input type={showPassword ? "text" : "password"} name="password"
                 placeholder="Contraseña"
                 className="bg-transparent w-full outline-none text-base"
-                onChange={handleChange}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? (
-                  <EyeOff size={20} className="text-gray-600" />
-                ) : (
-                  <Eye size={20} className="text-gray-600" />
-                )}
+                onChange={handleChange} />
+              <button type="button" onClick={() => setShowPassword(!showPassword)}>
+                {showPassword ? <EyeOff size={20} className="text-gray-600" /> : <Eye size={20} className="text-gray-600" />}
               </button>
             </div>
 
-            {/* Botón */}
-            <button
-              type="submit"
-              className="w-full bg-blue-700 text-white py-3 rounded-xl text-lg font-semibold hover:bg-blue-800 transition"
-            >
+            <button type="submit"
+              className="w-full bg-blue-700 text-white py-3 rounded-xl text-lg font-semibold hover:bg-blue-800 transition">
               Registrarse
             </button>
           </form>
 
           <p className="text-center text-base text-gray-700 mt-6">
             ¿Ya tienes cuenta?{" "}
-            <span
-              onClick={() => navigate("/login")}
-              className="font-semibold cursor-pointer hover:underline"
-            >
+            <span onClick={() => navigate("/login")}
+              className="font-semibold cursor-pointer hover:underline">
               Iniciar sesión
             </span>
           </p>

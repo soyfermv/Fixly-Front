@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { ACCIONES_PAGOS_DATA } from '../../data/mockData';
 import { X, Plus, Pencil, Trash2, Search } from 'lucide-react';
-import PagoFormulario from './Pago_Descargaticket';
+import PagoFormulario from '../ViewsFinanzas/Pago_Descargaticket';
 import AccionFormModal from './AccionFormModal';
-import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
 import Pagination from '../Paginacion';
 
 const AccionesPago = () => {

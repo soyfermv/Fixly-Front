@@ -24,6 +24,24 @@ export const USUARIOS_DATA = [
   { id: 10, nombre: "Karla Jiménez", email: "karla.j@fixly.mx", celular: "9993878049", rol: "Administrador" },
 ];
 
+
+export const FRACCIONAMIENTOS_DATA =  [ {
+  id_fraccionamiento: 1,
+  nombre: "Residencial Montecristo",
+  direccion: "Calle 10 #245",
+  ciudad: "Mérida",
+  estado: "Yucatán",
+  telefono_contacto: "9991234567",
+  email_contacto: "admin@montecristo.com",
+  activo: true,
+  codigo_postal: "97133",
+  municipio: "Mérida",
+  colonia: "Montecristo",
+  id_plan: 1
+},
+  
+];
+
 export const ROLES_DATA = [
   { id: 1, nombre: "Super-Administrador" },
   { id: 2, nombre: "Administrador" },
@@ -303,4 +321,78 @@ export const ROLES_PERMISOS_DATA = [
     rolId: 4, // Residente — solo ver su info y crear reportes
     permisosIds: [5,13,17,18,25],
   },
+];
+
+export const CONCEPTOS_DATA = [
+  {
+    id: 1,
+    nombre: 'Mantenimiento Anual',
+    descripcion: 'Cubre limpieza de áreas comunes, iluminación y jardinería durante los 12 meses.',
+    monto_base: 2500.00,
+    periodicidad: 'mensual',
+    dia_cobro: 1,
+    recargo: 150.00,
+    dias_gracia: 5,
+    id_fraccionamiento: 1,
+  },
+  {
+    id: 2,
+    nombre: 'Mantenimiento Jardines',
+    descripcion: 'Poda mensual de áreas verdes y mantenimiento de plantas ornamentales.',
+    monto_base: 800.00,
+    periodicidad: 'mensual',
+    dia_cobro: 5,
+    recargo: 50.00,
+    dias_gracia: 3,
+    id_fraccionamiento: 2,
+  },
+  {
+    id: 3,
+    nombre: 'Seguridad y Vigilancia',
+    descripcion: 'Servicio de vigilancia 24hrs con 2 guardias por turno y cámaras.',
+    monto_base: 1800.00,
+    periodicidad: 'mensual',
+    dia_cobro: 10,
+    recargo: 100.00,
+    dias_gracia: 7,
+    id_fraccionamiento: 1,
+  },
+  {
+    id: 4,
+    nombre: 'Cuota de Agua',
+    descripcion: 'Consumo mensual de agua potable para áreas comunes y riego.',
+    monto_base: 350.00,
+    periodicidad: 'mensual',
+    dia_cobro: 15,
+    recargo: 30.00,
+    dias_gracia: 10,
+    id_fraccionamiento: 2,
+  },
+];
+
+export const CARGOS_DATA = [
+  {
+    id_cargo: 1,
+    id_conceptoPago: 1,
+    id_lote: 5,
+    id_usuario: 2,
+    monto: 500.00,
+    monto_recargo: 0,
+    fecha_emision: "2026-03-13 10:00:00",
+    fecha_vencimiento: "2026-03-30",
+    id_status: 1,
+    id_fraccionamiento: 1
+  },
+  {
+    id_cargo: 2,
+    id_conceptoPago: 2,
+    id_lote: 3,
+    id_usuario: 3,
+    monto: 350.00,
+    monto_recargo: 20.00,
+    fecha_emision: "2026-03-10 09:30:00",
+    fecha_vencimiento: "2026-03-25",
+    id_status: 2,
+    id_fraccionamiento: 1
+  }
 ];
