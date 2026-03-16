@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { STATUS_DATA } from "../../data/mockData";
 import { Search, Pencil, Trash2, Plus } from "lucide-react";
 import StatusFormModal from "./StatusFormModal";
-import ConfirmDeleteModal from "../ViewsAdministracion/ConfirmDeleteModal";
+import ConfirmDeleteModal from "./ConfirmDeleteModal";
 import Pagination from "../Paginacion";
 
 const ListadoStatus = () => {

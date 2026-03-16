@@ -9,20 +9,24 @@ import ListadoPagos from "./ViewsFinanzas/ListadoPagos";
 import Reportes from "./ViewsReportes/Reportes";
 import Home from "../pages/Home/Home";
 import SeguimientoReporte from "./ViewsReportes/SeguimientoReporte";
-import ListadoStatus from "./ViewsFinanzas/ListadoStatus";
-import AccionesPago from "./ViewsFinanzas/AccionesPago";
+import ListadoStatus from "./ViewsAdministracion/ListadoStatus";
+import AccionesPago from "./ViewsAdministracion/AccionesPago";
+import ConceptoPagos from "./ViewsFinanzas/Concepto_pago";
 import ListadoResidentes from "./ViewsFraccionamiento/ListadoResidentes";
 import ListadoLotes from "./ViewsFraccionamiento/ListadoLotes";
 import Login from "./Login/Login";
 import Registro from "./Login/Registro";
 import ListadoPermisos from "./ViewsAdministracion/ListadoPermisos";
+import CargoPago from "./ViewsFinanzas/CargoPago";
+import Fraccionamiento from "./ViewsFraccionamiento/FormularioFraccionamiento";
+
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-      <Route path="login" element={<Login />} />
-      <Route path="registro" element={<Registro />} />
+        <Route path="login" element={<Login />} />
+        <Route path="registro" element={<Registro />} />
         <Route path="/" element={<AppLayout />}>
           <Route index element={<Navigate to="home" replace />} />
           <Route path="home" element={<Home />} />
@@ -32,9 +36,12 @@ function App() {
           <Route path="avisos" element={<Avisos />} />
           <Route path="bitacora" element={<Bitacora />} />
           <Route path="pagos" element={<ListadoPagos />} />
+          <Route path="concepto/pagos" element={<ConceptoPagos />} />
+          <Route path="cargo/pago" element={<CargoPago />} />
           <Route path="reportes" element={<Reportes />} />
           <Route path="status" element={<ListadoStatus />} />
           <Route path="acciones" element={<AccionesPago />} />
+          <Route path="fraccionamiento" element={<Fraccionamiento />} />
           <Route path="reportes/seguimiento" element={<SeguimientoReporte />} />
           <Route path="residentes" element={<ListadoResidentes />} />
           <Route path="lotes" element={<ListadoLotes />} />

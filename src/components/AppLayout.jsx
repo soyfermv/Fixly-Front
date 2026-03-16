@@ -25,11 +25,12 @@ const DashboardLayout = () => {
   }, []);
   //  MAPA DE RUTAS
   const menuMap = {
-    admin: ["/usuarios", "/roles"],
+    admin: ["/usuarios", "/roles", "/status", "/acciones", "/permisos"],
     fracc: ["/residentes", "/lotes"],
     operacion: ["/bitacora", "/avisos"],
     reportes: ["/reportes"],
-    finanzas: ["/pagos", "/status", "/acciones"],
+    finanzas: ["/pagos", "/concepto/pagos", "/cargo/pago"],
+
   };
 
   // Sirve para poder dejar la vista aun asi lo cambie
@@ -45,25 +46,27 @@ const DashboardLayout = () => {
   }, [location.pathname]);
 
   const getTitulo = () => {
-    switch (location.pathname) {
-      case "/registro": return "Registro";
-      case "/login": return "Login";
-      case "/lotes": return "Lotes";
-      case "/residentes": return "Residentes";
-      case "/home": return "Home";
-      case "/usuarios": return "Usuarios";
-      case "/roles": return "Roles";
-      case "/permisos": return "Permisos";
-      case "/bitacora": return "Bitácora";
-      case "/avisos": return "Avisos";
-      case "/pagos": return "Pagos";
-      case "/acciones": return "Tipo de pagos";
-      case "/status": return "Proceso de pagos";
-      case "/reportes": return "Informes";
-      case "/reportes/seguimiento": return "Reportes Seguimiento";
-      default: return "Inicio";
-    }
-  };
+  switch (location.pathname) {
+    case "/registro": return "Registro";
+    case "/login": return "Login";
+    case "/lotes": return "Lotes";
+    case "/residentes": return "Residentes";
+    case "/home": return "Home";
+    case "/usuarios": return "Usuarios";
+    case "/roles": return "Roles";
+    case "/permisos": return "Permisos";
+    case "/bitacora": return "Bitácora";
+    case "/avisos": return "Avisos";
+    case "/pagos": return "Pagos";
+    case "/concepto/pagos": return "Concepto Pagos";
+    case "/cargo/pago": return "Cargo Pagos";
+    case "/acciones": return "Servicios del Fraccionamiento";
+    case "/status": return "Proceso de pagos";
+    case "/reportes": return "Informes";
+    case "/reportes/seguimiento": return "Reportes Seguimiento";
+    default: return "Inicio";
+  }
+};
 
   const getBreadcrumb = () => {
     const path = location.pathname;

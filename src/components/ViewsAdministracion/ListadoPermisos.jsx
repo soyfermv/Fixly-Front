@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PERMISOS_DATA } from '../../data/mockData';
-import { ShieldCheck, Search,Trash2 } from 'lucide-react';
+import { ShieldCheck, Search, Trash2 } from 'lucide-react';
 import Pagination from '../Paginacion';
 import PermisoFormModal from './PermisosFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
@@ -10,13 +10,13 @@ const todosLosPermisos = PERMISOS_DATA.flatMap(grupo =>
 );
 
 const moduloColors = {
-  'Usuarios':     'bg-blue-100 text-blue-700',
-  'Residentes':   'bg-green-100 text-green-700',
-  'Lotes':        'bg-orange-100 text-orange-700',
-  'Pagos':        'bg-emerald-100 text-emerald-700',
-  'Reportes':     'bg-rose-100 text-rose-700',
-  'Roles':        'bg-purple-100 text-purple-700',
-  'Avisos':       'bg-yellow-100 text-yellow-700',
+  'Usuarios': 'bg-blue-100 text-blue-700',
+  'Residentes': 'bg-green-100 text-green-700',
+  'Lotes': 'bg-orange-100 text-orange-700',
+  'Pagos': 'bg-emerald-100 text-emerald-700',
+  'Reportes': 'bg-rose-100 text-rose-700',
+  'Roles': 'bg-purple-100 text-purple-700',
+  'Avisos': 'bg-yellow-100 text-yellow-700',
   'Status-pagos': 'bg-sky-100 text-sky-700',
 };
 
@@ -62,10 +62,10 @@ const ListadoPermisos = () => {
   const [selectedPermiso, setSelectedPermiso] = useState(null);
 
 
-  const indexOfLast    = currentPage * permisosPerPage;
-  const indexOfFirst   = indexOfLast - permisosPerPage;
+  const indexOfLast = currentPage * permisosPerPage;
+  const indexOfFirst = indexOfLast - permisosPerPage;
   const currentPermisos = filtrados.slice(indexOfFirst, indexOfLast);
-  const totalPages     = Math.ceil(filtrados.length / permisosPerPage);
+  const totalPages = Math.ceil(filtrados.length / permisosPerPage);
 
   const modulos = ['Todos', ...PERMISOS_DATA.map(g => g.modulo)];
 
@@ -112,25 +112,26 @@ const ListadoPermisos = () => {
           <table className="w-full table-auto border-separate border-spacing-y-3 text-center">
             <thead>
               <tr className="text-gray-600 text-xs md:text-sm font-bold uppercase tracking-wider">
-                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">#</th>
                 <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Nombre</th>
                 <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Clave</th>
-                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Opciones</th>
                 <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Módulo</th>
+                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Opciones</th>
               </tr>
             </thead>
             <tbody>
               {currentPermisos.length > 0 ? currentPermisos.map((permiso) => (
                 <tr key={permiso.id} className="bg-gray-50">
-                  <td className="py-3 md:py-4 px-6 text-center text-gray-400 font-medium text-sm rounded-l-2xl">
-                    {permiso.id}
-                  </td>
                   <td className="py-3 md:py-4 px-6 text-center font-semibold text-gray-700 whitespace-nowrap">
                     {permiso.nombre}
                   </td>
                   <td className="py-3 md:py-4 px-6 text-center">
                     <span className="font-mono text-xs bg-gray-100 text-gray-500 px-3 py-1.5 rounded-lg">
                       {permiso.clave}
+                    </span>
+                  </td>
+                  <td className="py-3 md:py-4 px-6 text-center rounded-r-2xl">
+                    <span className={`px-4 py-1.5 rounded-full font-semibold text-xs whitespace-nowrap ${moduloColors[permiso.modulo] ?? 'bg-gray-100 text-gray-600'}`}>
+                      {permiso.modulo}
                     </span>
                   </td>
                   <td className="py-3 md:py-4 px-6 text-center rounded-r-2xl">
@@ -141,11 +142,7 @@ const ListadoPermisos = () => {
                       <Trash2 size={16} />
                     </button>
                   </td>
-                  <td className="py-3 md:py-4 px-6 text-center rounded-r-2xl">
-                    <span className={`px-4 py-1.5 rounded-full font-semibold text-xs whitespace-nowrap ${moduloColors[permiso.modulo] ?? 'bg-gray-100 text-gray-600'}`}>
-                      {permiso.modulo}
-                    </span>
-                  </td>
+
                 </tr>
               )) : (
                 <tr>
@@ -178,7 +175,7 @@ const ListadoPermisos = () => {
         />
       </div>
     </div>
-      
+
   );
 };
 
