@@ -16,16 +16,15 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
     setActiveMenu(defaultActive);
   }, [defaultActive]);
 
-  // 🔥 Toggle tipo acordeón
+  // Toggle tipo acordeón
   const toggleMenu = (menu) => {
     setActiveMenu((prev) => (prev === menu ? null : menu));
   };
 
   const menuItemClass = (menu) =>
-    `w-full flex items-center justify-between px-5 py-3 rounded-full cursor-pointer transition-all duration-300 ${
-      activeMenu === menu
-        ? "bg-[#7A4F2C]"
-        : "hover:bg-[#4a4746]"
+    `w-full flex items-center justify-between px-5 py-3 rounded-full cursor-pointer transition-all duration-300 ${activeMenu === menu
+      ? "bg-[#7A4F2C]"
+      : "hover:bg-[#4a4746]"
     }`;
 
   const handleNavigation = (path) => {
@@ -62,7 +61,10 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
           <img
             src={Logo}
             alt="Logo"
-            onClick={() => navigate("/home")}
+            onClick={() => {
+              navigate("/home");
+              onClose();
+            }}
             className="w-20 mb-4 cursor-pointer"
           />
           <div className="w-75 h-[2px] bg-gray-400 rounded"></div>
@@ -80,6 +82,8 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
               { label: "Usuarios", path: "/usuarios" },
               { label: "Roles", path: "/roles" },
               { label: "Permisos", path: "/permisos" },
+              { label: "Status", path: "/status" },
+              { label: "Acciones", path: "/acciones" },
             ]}
             onNavigate={handleNavigation}
             menuItemClass={menuItemClass}
@@ -94,6 +98,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             items={[
               { label: "Residentes", path: "/residentes" },
               { label: "Lotes", path: "/lotes" },
+
             ]}
             onNavigate={handleNavigation}
             menuItemClass={menuItemClass}
@@ -134,8 +139,8 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             toggleMenu={toggleMenu}
             items={[
               { label: "Pagos", path: "/pagos" },
-              { label: "Status", path: "/status" },
-              { label: "Acciones", path: "/acciones" },
+              { label: "Concepto Pagos", path: "/concepto/pagos" },
+              { label: "Cargo Pagos", path: "/cargo/pago" },
             ]}
             onNavigate={handleNavigation}
             menuItemClass={menuItemClass}
@@ -147,7 +152,7 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
   );
 }
 
-/* 🔥 COMPONENTE MENU ITEM */
+/* COMPONENTE MENU ITEM */
 function MenuItem({
   title,
   icon,
