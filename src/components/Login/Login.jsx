@@ -56,6 +56,7 @@ const Login = () => {
               <input
                 type="email"
                 name="email"
+                value={form.email}
                 placeholder="Correo electrónico"
                 className="bg-transparent w-full outline-none text-base"
                 onChange={handleChange}
@@ -68,6 +69,7 @@ const Login = () => {
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
+                value={form.password}
                 placeholder="Contraseña"
                 className="bg-transparent w-full outline-none text-base"
                 onChange={handleChange}
