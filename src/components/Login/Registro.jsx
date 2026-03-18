@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { User, Mail, Lock, Building, Eye, EyeOff, Phone } from "lucide-react";
+import { User, Mail, Lock, Building, Eye, EyeOff } from "lucide-react";
 import Logo from "../../assets/logo/logo.png";
 import axios from "axios";
 import PhoneInput from "react-phone-input-2";
@@ -10,8 +10,8 @@ const Registro = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  // Cambiá esto en el estado inicial:
   const [form, setForm] = useState({
     nombre: "",
     apellido_paterno: "",
@@ -21,6 +21,7 @@ const Registro = () => {
     fraccionamiento: "",
     num_telefono: "",
   });
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
@@ -28,12 +29,26 @@ const Registro = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
     try {
-      const res = await axios.post("http://localhost:8000/api/register", form);
+      const res = await axios.post("http://127.0.0.1:8000/api/auth/registro", {
+        nombre: form.nombre,
+        apellido_paterno: form.apellido_paterno,
+        apellido_materno: form.apellido_materno,
+        email: form.email,
+        password: form.password,
+        nombre_fraccionamiento: form.fraccionamiento,
+        telefono: form.num_telefono,
+      });
+
       localStorage.setItem("token", res.data.token);
-      navigate("/home");
+      localStorage.setItem("email", form.email);
+      navigate("/verificar-correo");
+
     } catch (err) {
       setError(err.response?.data?.message || "Error al registrarse");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -121,16 +136,15 @@ const Registro = () => {
                 />
               </div>
 
-              {/* Contador de dígitos */}
               {form.num_telefono && (() => {
-                const soloNumeros = form.num_telefono.replace(/\D/g, "").slice(2); // quita lada MX (52)
+                const soloNumeros = form.num_telefono.replace(/\D/g, "").slice(2);
                 const faltan = 10 - soloNumeros.length;
                 return faltan > 0 ? (
                   <p className="text-xs text-gray-500 mt-1 ml-4">
                     Faltan {faltan} dígito{faltan !== 1 ? "s" : ""}
                   </p>
                 ) : (
-                  <p className="text-xs text-green-500 mt-1 ml-4"> Número completo</p>
+                  <p className="text-xs text-green-500 mt-1 ml-4">Número completo</p>
                 );
               })()}
             </div>
@@ -147,9 +161,22 @@ const Registro = () => {
               </button>
             </div>
 
-            <button type="submit"
-              className="w-full bg-blue-700 text-white py-3 rounded-xl text-lg font-semibold hover:bg-blue-800 transition">
-              Registrarse
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-blue-700 text-white py-3 rounded-xl text-lg font-semibold hover:bg-blue-800 transition disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              {loading ? (
+                <>
+                  <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+                  </svg>
+                  Registrando...
+                </>
+              ) : (
+                "Registrarse"
+              )}
             </button>
           </form>
 
