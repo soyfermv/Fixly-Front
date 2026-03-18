@@ -19,6 +19,8 @@ import Registro from "./Login/Registro";
 import ListadoPermisos from "./ViewsAdministracion/ListadoPermisos";
 import CargoPago from "./ViewsFinanzas/CargoPago";
 import Fraccionamiento from "./ViewsFraccionamiento/FormularioFraccionamiento";
+import VerificarCorreo from "./Login/VerificarCorreo";
+import CorreoVerificado from "./Login/CorreoVerificado";
 
 
 function App() {
@@ -27,6 +29,8 @@ function App() {
       <Routes>
         <Route path="login" element={<Login />} />
         <Route path="registro" element={<Registro />} />
+        <Route path="/verificar-correo" element={<VerificarCorreo />} />
+        <Route path="/correo-verificado" element={<CorreoVerificado />} />
         <Route path="/" element={<AppLayout />}>
           <Route index element={<Navigate to="home" replace />} />
           <Route path="home" element={<Home />} />
