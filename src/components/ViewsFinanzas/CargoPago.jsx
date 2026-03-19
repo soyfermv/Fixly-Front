@@ -6,7 +6,8 @@ import CargoFormModal from './CargoFormModal';
 import Pagination from '../Paginacion';
 
 const CargoPago = () => {
-  const [cargos] = useState(CARGOS_DATA);
+  // 1. CORRECCIÓN: Se agregó setCargos a la desestructuración
+  const [cargos, setCargos] = useState(CARGOS_DATA);
   const [cargoSeleccionado, setCargoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -27,19 +28,62 @@ const CargoPago = () => {
     localStorage.setItem('cargos_perPage', newSize);
   };
 
+  const handleSave = (formData) => {
+    const processedData = {
+      ...formData,
+      id_conceptoPago: Number(formData.id_conceptoPago),
+      id_lote: Number(formData.id_lote),
+      id_usuario: Number(formData.id_usuario),
+      id_status: Number(formData.id_status),
+      id_fraccionamiento: Number(formData.id_fraccionamiento),
+      monto: Number(formData.monto),
+      monto_recargo: Number(formData.monto_recargo)
+    };
+
+    if (modalMode === 'add') {
+      // 2. CORRECCIÓN: Forzamos a que el ID sea siempre un número válido para evitar el error del NaN
+      const nuevoId = cargos.length > 0 
+        ? Math.max(...cargos.map(c => Number(c.id) || 0)) + 1 
+        : 1;
+
+      const fechaHoy = new Date().toISOString().split('T')[0];
+      
+      setCargos(prev => [{ 
+        id: nuevoId, 
+        fecha_emision: formData.fecha_emision || fechaHoy,
+        fecha_vencimiento: formData.fecha_vencimiento || fechaHoy,
+        ...processedData 
+      }, ...prev]);
+    } else {
+      setCargos(prev => prev.map(c => c.id === cargoSeleccionado.id ? { ...c, ...processedData } : c));
+    }
+    setIsFormOpen(false);
+  };
+
+  // 3. CORRECCIÓN: Agregamos el encadenamiento opcional (?.) para evitar errores si el objeto es nulo
+  const handleConfirmDelete = () => {
+    if (cargoSeleccionado) {
+        setCargos(prev => prev.filter(c => c.id !== cargoSeleccionado.id));
+    }
+    setIsDeleteOpen(false);
+  };
+
   const handleOpenAdd    = () => { setModalMode('add');  setCargoSeleccionado(null);  setIsFormOpen(true); };
   const handleOpenEdit   = (c) => { setModalMode('edit'); setCargoSeleccionado(c);    setIsFormOpen(true); };
   const handleOpenDelete = (c) => { setCargoSeleccionado(c); setIsDeleteOpen(true); };
 
-  // JOINs simulados con mockData
-  const getConcepto = (id) => CONCEPTOS_DATA.find(c => c.id === id)?.nombre || '---';
-  const getLote     = (id) => LOTES_DATA.find(l => l.id === id)?.nombre || '---';
-  const getUsuario  = (id) => { const u = USUARIOS_DATA.find(u => u.id === id); return u ? `${u.nombre} ${u.apellido_paterno}` : '---'; };
-  const getStatus   = (id) => STATUS_DATA.find(s => s.id === id)?.nombre || '---';
-  const getFracc    = (id) => FRACCIONAMIENTOS_DATA.find(f => f.id === id)?.nombre || '---';
+  // JOINs simulados - CORRECCIÓN: ?.lote en lugar de ?.nombre para Lotes
+  const getConcepto = (id) => CONCEPTOS_DATA.find(c => c.id === Number(id))?.nombre || '---';
+  const getLote     = (id) => LOTES_DATA.find(l => l.id === Number(id))?.lote || '---';
+  const getUsuario  = (id) => { 
+    const u = USUARIOS_DATA.find(u => u.id === Number(id)); 
+    return u ? `${u.nombre} ${u.apellido_paterno || ''}` : '---'; 
+  };
+  const getStatus   = (id) => STATUS_DATA.find(s => s.id === Number(id))?.nombre || '---';
+  const getFracc    = (id) => FRACCIONAMIENTOS_DATA.find(f => f.id === Number(id))?.nombre || '---';
 
   const getStatusBadge = (id) => {
-    const s = STATUS_DATA.find(s => s.id === id);
+    const s = STATUS_DATA.find(s => s.id === Number(id));
     if (!s) return 'bg-gray-100 text-gray-600';
     switch (s.nombre) {
       case 'Pagado':    return 'bg-blue-100 text-blue-800';
@@ -53,9 +97,7 @@ const CargoPago = () => {
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
       <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
 
-        {/* ── Barra superior ── */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
-
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
             <option value="">Todos</option>
             <option value="1">Pagado</option>
@@ -82,10 +124,8 @@ const CargoPago = () => {
           >
             <span className="whitespace-nowrap">Agregar cargo</span> <Plus size={18} />
           </button>
-
         </div>
 
-        {/* ── Tabla ── */}
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-4 text-center min-w-[1400px]">
             <thead>
@@ -140,7 +180,6 @@ const CargoPago = () => {
                       <button onClick={() => handleOpenDelete(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"><Trash2 size={16} /></button>
                     </div>
                   </td>
-
                 </tr>
               ))}
             </tbody>
@@ -155,7 +194,6 @@ const CargoPago = () => {
           onPageChange={setCurrentPage}
           onPageSizeChange={handlePageSizeChange}
         />
-
       </div>
 
       <CargoFormModal
@@ -163,16 +201,15 @@ const CargoPago = () => {
         onClose={() => setIsFormOpen(false)}
         mode={modalMode}
         initialData={cargoSeleccionado}
-        onSave={() => setIsFormOpen(false)}
+        onSave={handleSave}
       />
 
       <ConfirmDeleteModal
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
         userName={`el cargo #${cargoSeleccionado?.id}`}
-        onConfirm={() => setIsDeleteOpen(false)}
+        onConfirm={handleConfirmDelete}
       />
-
     </div>
   );
 };

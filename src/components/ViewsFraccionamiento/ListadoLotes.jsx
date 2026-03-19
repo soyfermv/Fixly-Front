@@ -6,7 +6,7 @@ import { Plus, Pencil, Trash2, Search } from 'lucide-react';
 import Pagination from '../Paginacion';
 
 const ListadoLotes = () => {
-  const [lotes , setLotes] = useState(LOTES_DATA);
+  const [lotes, setLotes] = useState(LOTES_DATA);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedLote, setSelectedLote] = useState(null);
@@ -26,17 +26,21 @@ const ListadoLotes = () => {
   };
 
   const handleSave = (formData) => {
-  if (modalMode === 'add') {
-    const nuevoId = Math.max(...lotes.map(l => l.id)) + 1;
-    setLotes(prev => [...prev, { id: nuevoId, ...formData }]);
-  } else {
-    setLotes(prev => prev.map(l => l.id === selectedLote.id ? { ...l, ...formData } : l));
+    if (modalMode === 'add') {
+      // Validación: Si la lista está vacía, el ID empieza en 1
+      const nuevoId = lotes.length > 0 ? Math.max(...lotes.map(l => l.id)) + 1 : 1;
+      setLotes(prev => [...prev, { id: nuevoId, ...formData }]);
+    } else {
+      setLotes(prev => prev.map(l => l.id === selectedLote.id ? { ...l, ...formData } : l));
     }
+    setIsFormOpen(false); // <--- Esto faltaba para que se cierre al guardar
   };
+
   const handleConfirmDelete = () => {
     setLotes(prev => prev.filter(l => l.id !== selectedLote.id));
     setIsDeleteOpen(false);
-  }
+  };
+
   const getStatusStyles = (status) => {
     switch (status) {
       case 'Habitada': return 'bg-green-100 text-green-600';

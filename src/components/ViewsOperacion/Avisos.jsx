@@ -5,11 +5,31 @@ import AvisoFormModal from './AvisoFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 
 const Avisos = () => {
-  const [avisos] = useState(AVISOS_DATA);
+  // Se habilitó setAvisos para manejar el estado
+  const [avisos, setAvisos] = useState(AVISOS_DATA);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedAviso, setSelectedAviso] = useState(null);
   const [modalMode, setModalMode] = useState('add');
+
+  // Lógica para Guardar y Editar
+  const handleSave = (formData) => {
+    if (modalMode === 'add') {
+      const nuevoId = avisos.length > 0 ? Math.max(...avisos.map(a => a.id)) + 1 : 1;
+      // Agregamos la fecha actual automáticamente para el nuevo aviso
+      const nuevaFecha = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+      setAvisos(prev => [{ id: nuevoId, fecha: nuevaFecha, ...formData }, ...prev]);
+    } else {
+      setAvisos(prev => prev.map(a => a.id === selectedAviso.id ? { ...a, ...formData } : a));
+    }
+    setIsFormOpen(false);
+  };
+
+  // Lógica para Eliminar
+  const handleConfirmDelete = () => {
+    setAvisos(prev => prev.filter(a => a.id !== selectedAviso.id));
+    setIsDeleteOpen(false);
+  };
 
   const handleOpenAdd = () => {
     setModalMode('add');
@@ -70,7 +90,6 @@ const Avisos = () => {
                     </div>
                     <div>
                       <h5 className="font-bold text-gray-800 text-lg leading-tight">{aviso.titulo}</h5>
-                      {/* Visualización del Fraccionamiento */}
                       <div className="flex items-center gap-1 mt-1 text-[#1632A6] font-bold text-[10px] uppercase tracking-wider">
                         <MapPin size={10} />
                         {aviso.fraccionamiento || 'General'}
@@ -109,20 +128,20 @@ const Avisos = () => {
         </div>
       </div>
 
-      {/* Renderizado de Modales */}
+      {/* Renderizado de Modales con sus nuevas funciones vinculadas */}
       <AvisoFormModal 
         isOpen={isFormOpen}
         onClose={() => setIsFormOpen(false)}
         mode={modalMode}
         initialData={selectedAviso}
-        onSave={() => setIsFormOpen(false)}
+        onSave={handleSave} 
       />
 
       <ConfirmDeleteModal 
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
         userName={selectedAviso?.titulo}
-        onConfirm={() => setIsDeleteOpen(false)}
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );

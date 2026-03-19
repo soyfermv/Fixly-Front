@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react'; // Se agregó useEffect
 import { X, FileText, Save } from 'lucide-react';
 
 const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
@@ -7,15 +7,31 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
     const isEdit = mode === 'edit';
 
     const [form, setForm] = useState({
-        nombre:             initialData?.nombre             || '',
-        descripcion:        initialData?.descripcion        || '',
-        monto_base:         initialData?.monto_base         || '',
-        periodicidad:       initialData?.periodicidad       || 'mensual',
-        dia_cobro:          initialData?.dia_cobro          || '',
-        recargo:            initialData?.recargo            || '',
-        dias_gracia:        initialData?.dias_gracia        || '',
-        id_fraccionamiento: initialData?.id_fraccionamiento || '',
+        nombre:             '',
+        descripcion:        '',
+        monto_base:         '',
+        periodicidad:       'mensual',
+        dia_cobro:          '',
+        recargo:            '',
+        dias_gracia:        '',
+        id_fraccionamiento: '',
     });
+
+    // Sincronizar el estado cuando el modal se abre o cambian los datos iniciales
+    useEffect(() => {
+        if (isOpen) {
+            setForm({
+                nombre:             initialData?.nombre             || '',
+                descripcion:        initialData?.descripcion        || '',
+                monto_base:         initialData?.monto_base         || '',
+                periodicidad:       initialData?.periodicidad       || 'mensual',
+                dia_cobro:          initialData?.dia_cobro          || '',
+                recargo:            initialData?.recargo            || '',
+                dias_gracia:        initialData?.dias_gracia        || '',
+                id_fraccionamiento: initialData?.id_fraccionamiento || '',
+            });
+        }
+    }, [isOpen, initialData]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -149,7 +165,6 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                                 />
                             </div>
                         </div>
-
 
                     </div>
 

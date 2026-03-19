@@ -7,7 +7,8 @@ import ConfirmDeleteModal from './ConfirmDeleteModal';
 import Pagination from '../Paginacion';
 
 const AccionesPago = () => {
-  const [acciones] = useState(ACCIONES_PAGOS_DATA);
+  // Se habilitó setAcciones para permitir la actualización del estado
+  const [acciones, setAcciones] = useState(ACCIONES_PAGOS_DATA);
   const [showModal, setShowModal] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -25,6 +26,23 @@ const AccionesPago = () => {
     setAccionesPerPage(newSize); 
     setCurrentPage(1); 
     localStorage.setItem('acciones_perPage', newSize); 
+  };
+
+  // Lógica de Guardar y Editar
+  const handleSave = (formData) => {
+    if (modalMode === 'add') {
+      const nuevoId = acciones.length > 0 ? Math.max(...acciones.map(a => a.id)) + 1 : 1;
+      setAcciones(prev => [...prev, { id: nuevoId, ...formData }]);
+    } else {
+      setAcciones(prev => prev.map(a => a.id === accionSeleccionada.id ? { ...a, ...formData } : a));
+    }
+    setIsFormOpen(false);
+  };
+
+  // Lógica de Eliminar
+  const handleConfirmDelete = () => {
+    setAcciones(prev => prev.filter(a => a.id !== accionSeleccionada.id));
+    setIsDeleteOpen(false);
   };
   
   const handleOpenAdd = () => { setModalMode('add'); setAccionSeleccionada(null); setIsFormOpen(true); };
@@ -104,8 +122,20 @@ const AccionesPago = () => {
         </div>
       )}
 
-      <AccionFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={accionSeleccionada} onSave={() => setIsFormOpen(false)} />
-      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={`la acción: ${accionSeleccionada?.nombre}`} onConfirm={() => setIsDeleteOpen(false)} />
+      {/* Se vincularon handleSave y handleConfirmDelete */}
+      <AccionFormModal 
+        isOpen={isFormOpen} 
+        onClose={() => setIsFormOpen(false)} 
+        mode={modalMode} 
+        initialData={accionSeleccionada} 
+        onSave={handleSave} 
+      />
+      <ConfirmDeleteModal 
+        isOpen={isDeleteOpen} 
+        onClose={() => setIsDeleteOpen(false)} 
+        userName={`la acción: ${accionSeleccionada?.nombre}`} 
+        onConfirm={handleConfirmDelete} 
+      />
     </div>
   );
 };

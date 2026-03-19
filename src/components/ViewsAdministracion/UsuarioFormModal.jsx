@@ -97,7 +97,7 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
 
           <button
             onClick={() => onSave(form)}
-            className="w-full bg-[#1d3557] hover:bg-[#2b4b7a] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
+            className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {isEdit ? 'Actualizar Cambios' : 'Guardar Usuario'} <Save size={18} />
           </button>

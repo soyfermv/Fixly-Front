@@ -1,8 +1,34 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react'; // Se agregaron los hooks
 import { X, Home, Save } from 'lucide-react';
 
-const LoteFormModal = ({ isOpen, onClose, mode = 'add', initialData }) => {
+const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => { // Se agregó onSave
   if (!isOpen) return null;
+
+  // 1. Estado local para capturar todos los campos del lote
+  const [form, setForm] = useState({
+    lote: '',
+    fraccionamiento: '',
+    propietario: '',
+    estatus: 'Disponible'
+  });
+
+  // 2. Sincronizar el formulario con los datos iniciales al abrir o editar
+  useEffect(() => {
+    if (isOpen) {
+      setForm({
+        lote: initialData?.lote || '',
+        fraccionamiento: initialData?.fraccionamiento || '',
+        propietario: initialData?.propietario || '',
+        estatus: initialData?.estatus || 'Disponible'
+      });
+    }
+  }, [isOpen, initialData]);
+
+  // 3. Manejador de cambios para inputs y selects
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
@@ -27,7 +53,9 @@ const LoteFormModal = ({ isOpen, onClose, mode = 'add', initialData }) => {
                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Lote</label>
                 <input 
                   type="text" 
-                  defaultValue={initialData?.lote || ''}
+                  name="lote" // Importante para el handleChange
+                  value={form.lote}
+                  onChange={handleChange}
                   className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                   placeholder="Ej. 19-B"
                 />
@@ -37,7 +65,9 @@ const LoteFormModal = ({ isOpen, onClose, mode = 'add', initialData }) => {
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Fraccionamiento</label>
               <select 
-                defaultValue={initialData?.fraccionamiento || ''}
+                name="fraccionamiento"
+                value={form.fraccionamiento}
+                onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
               >
                 <option value="">Seleccionar...</option>
@@ -46,12 +76,13 @@ const LoteFormModal = ({ isOpen, onClose, mode = 'add', initialData }) => {
               </select>
             </div>
 
-            {/* Nuevo Campo: Propietario */}
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Propietario</label>
               <input 
                 type="text" 
-                defaultValue={initialData?.propietario || ''}
+                name="propietario"
+                value={form.propietario}
+                onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                 placeholder="Nombre del propietario o N/A"
               />
@@ -62,7 +93,13 @@ const LoteFormModal = ({ isOpen, onClose, mode = 'add', initialData }) => {
               <div className="flex gap-2 mt-2">
                 {['Habitada', 'Disponible', 'En mantenimiento'].map((status) => (
                   <label key={status} className="flex-1">
-                    <input type="radio" name="estatus" className="hidden peer" defaultChecked={initialData?.estatus === status} />
+                    <input 
+                      type="radio" 
+                      name="estatus" 
+                      className="hidden peer" 
+                      checked={form.estatus === status} // Controlado por el estado
+                      onChange={() => setForm(prev => ({ ...prev, estatus: status }))} // Actualización manual para radio
+                    />
                     <div className="text-center py-2 rounded-xl border border-gray-200 text-gray-400 font-bold cursor-pointer peer-checked:bg-blue-50 peer-checked:border-[#1632A6] peer-checked:text-[#1632A6] transition-all text-[10px] uppercase">
                       {status}
                     </div>
@@ -72,7 +109,10 @@ const LoteFormModal = ({ isOpen, onClose, mode = 'add', initialData }) => {
             </div>
           </div>
 
-          <button className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2">
+          <button 
+            onClick={() => onSave(form)} // Envía el objeto completo al Listado
+            className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
+          >
             {mode === 'edit' ? 'Actualizar Lote' : 'Guardar Lote'} <Save size={18} />
           </button>
         </div>

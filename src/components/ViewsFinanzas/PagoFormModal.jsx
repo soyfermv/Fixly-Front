@@ -1,8 +1,42 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react'; // Se agregaron hooks
 import { X, DollarSign, Save } from 'lucide-react';
 
 const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
     if (!isOpen) return null;
+
+    // 1. Estado local para capturar todos los campos del pago
+    const [form, setForm] = useState({
+        usuario: '',
+        email: '',
+        fraccionamiento: '',
+        lote: '',
+        concepto: '',
+        monto: '',
+        metodo: '',
+        statusId: '2' // Por defecto "Por pagar"
+    });
+
+    // 2. Sincronizar el formulario al editar o abrir
+    useEffect(() => {
+        if (isOpen) {
+            setForm({
+                usuario: initialData?.usuario || '',
+                email: initialData?.email || '',
+                fraccionamiento: initialData?.fraccionamiento || '',
+                lote: initialData?.lote || '',
+                concepto: initialData?.concepto || '',
+                monto: initialData?.monto || '',
+                metodo: initialData?.metodo || '',
+                statusId: initialData?.statusId?.toString() || '2'
+            });
+        }
+    }, [isOpen, initialData]);
+
+    // 3. Manejador de cambios genérico
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setForm(prev => ({ ...prev, [name]: value }));
+    };
 
     const isEdit = mode === 'edit';
 
@@ -25,14 +59,16 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                         </h3>
                     </div>
 
-                    {/* Formulario */}
+                    {/* Formulario Controlado */}
                     <div className="space-y-4">
                         {/* Titular */}
                         <div>
                             <label className="text-xs font-bold text-gray-400 uppercase ml-2">Titular del pago</label>
                             <input 
                                 type="text"
-                                defaultValue={initialData?.usuario || ''}
+                                name="usuario"
+                                value={form.usuario}
+                                onChange={handleChange}
                                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                                 placeholder="Ej. Juan Pérez"
                             />
@@ -43,7 +79,9 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                             <label className="text-xs font-bold text-gray-400 uppercase ml-2">Correo Electrónico</label>
                             <input 
                                 type="text"
-                                defaultValue={initialData?.email || ''}
+                                name="email"
+                                value={form.email}
+                                onChange={handleChange}
                                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                                 placeholder="Ej. juan.p@correo.com"
                             />
@@ -54,7 +92,9 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                             <div className="flex-1">
                                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Fraccionamiento</label>
                                 <select 
-                                    defaultValue={initialData?.fraccionamiento || ''}
+                                    name="fraccionamiento"
+                                    value={form.fraccionamiento}
+                                    onChange={handleChange}
                                     className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
                                 >
                                     <option value="">Seleccionar...</option>
@@ -66,7 +106,9 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Lote</label>
                                 <input 
                                     type="text"
-                                    defaultValue={initialData?.lote || ''}
+                                    name="lote"
+                                    value={form.lote}
+                                    onChange={handleChange}
                                     className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                                     placeholder="Lote 8-A"
                                 />
@@ -79,7 +121,9 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Concepto</label>
                                 <input 
                                     type="text"
-                                    defaultValue={initialData?.concepto || ''}
+                                    name="concepto"
+                                    value={form.concepto}
+                                    onChange={handleChange}
                                     className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                                     placeholder="Ej. Mantenimiento general"
                                 />
@@ -88,7 +132,9 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Monto</label>
                                 <input 
                                     type="number" 
-                                    defaultValue={initialData?.monto || ''}
+                                    name="monto"
+                                    value={form.monto}
+                                    onChange={handleChange}
                                     className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                                     placeholder="$0.00"
                                 />
@@ -100,7 +146,9 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                             <div className="flex-1">
                                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Método</label>
                                 <select 
-                                    defaultValue={initialData?.metodo || ''}
+                                    name="metodo"
+                                    value={form.metodo}
+                                    onChange={handleChange}
                                     className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
                                 >
                                     <option value="">Seleccionar...</option>
@@ -112,7 +160,9 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                             <div className="flex-1">
                                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Status</label>
                                 <select 
-                                    defaultValue={initialData?.statusId || ''}
+                                    name="statusId"
+                                    value={form.statusId}
+                                    onChange={handleChange}
                                     className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
                                 >
                                     <option value="1">Pagado</option>
@@ -124,7 +174,7 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                     </div>
 
                     <button
-                        onClick={onSave}
+                        onClick={() => onSave(form)} // Se envía el estado completo
                         className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
                     >
                         {isEdit ? 'Actualizar Pago' : 'Registrar Pago'} <Save size={18} />

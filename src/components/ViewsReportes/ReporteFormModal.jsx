@@ -1,8 +1,34 @@
-import React from "react";
+import React, { useState, useEffect } from "react"; // Se agregaron hooks
 import { X, FilePlus, Save } from "lucide-react";
 
 const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData }) => {
   if (!isOpen) return null;
+
+  // 1. Estado local para capturar los campos del reporte
+  const [form, setForm] = useState({
+    concepto: "",
+    fraccionamiento: "",
+    lote: "",
+    estatus: "Pendiente"
+  });
+
+  // 2. Sincronización del estado con los datos recibidos (edición o reset)
+  useEffect(() => {
+    if (isOpen) {
+      setForm({
+        concepto: initialData?.concepto || "",
+        fraccionamiento: initialData?.fraccionamiento || "",
+        lote: initialData?.lote || "",
+        estatus: initialData?.estatus || "Pendiente"
+      });
+    }
+  }, [isOpen, initialData]);
+
+  // 3. Manejador de cambios genérico
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+  };
 
   const isEdit = mode === "edit";
 
@@ -28,7 +54,9 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData }
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Concepto</label>
               <input 
                 type="text" 
-                defaultValue={initialData?.concepto || ""}
+                name="concepto" // Importante para el handleChange
+                value={form.concepto}
+                onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                 placeholder="Ej. Falla eléctrica"
               />
@@ -36,7 +64,9 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData }
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Fraccionamiento</label>
               <select 
-                defaultValue={initialData?.fraccionamiento || ""}
+                name="fraccionamiento"
+                value={form.fraccionamiento}
+                onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
               >
                 <option value="">Seleccionar...</option>
@@ -48,16 +78,19 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData }
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Ubicación (Lote)</label>
               <input 
                 type="text" 
-                defaultValue={initialData?.concepto || ""}
+                name="lote"
+                value={form.lote}
+                onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                 placeholder="Ej. Lote 8-A"
               />
             </div>
-            <div></div>
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Estatus Inicial</label>
               <select 
-                defaultValue={initialData?.estatus || "Pendiente"}
+                name="estatus"
+                value={form.estatus}
+                onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
               >
                 <option value="Pendiente">Pendiente</option>
@@ -68,7 +101,7 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData }
           </div>
 
           <button
-            onClick={onSave}
+            onClick={() => onSave(form)} // Ahora envía el objeto form al Listado
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {isEdit ? "Actualizar Reporte" : "Guardar Reporte"} <Save size={18} />

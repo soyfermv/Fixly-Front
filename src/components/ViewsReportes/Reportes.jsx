@@ -7,7 +7,8 @@ import ConfirmDeleteModal from "../ViewsAdministracion/ConfirmDeleteModal";
 import Pagination from "../Paginacion";
 
 const Reportes = () => {
-  const [reportes] = useState(REPORTES_DATA);
+  // Se habilitó setReportes para manejar las actualizaciones
+  const [reportes, setReportes] = useState(REPORTES_DATA);
   const navigate = useNavigate();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -25,6 +26,23 @@ const Reportes = () => {
     setReportesPerPage(newSize); 
     setCurrentPage(1); 
     localStorage.setItem('reportes_perPage', newSize); 
+  };
+
+  // Lógica para Guardar y Editar
+  const handleSave = (formData) => {
+    if (modalMode === 'add') {
+      const nuevoId = reportes.length > 0 ? Math.max(...reportes.map(r => r.id)) + 1 : 1;
+      setReportes(prev => [...prev, { id: nuevoId, ...formData }]);
+    } else {
+      setReportes(prev => prev.map(r => r.id === selectedReporte.id ? { ...r, ...formData } : r));
+    }
+    setIsFormOpen(false);
+  };
+
+  // Lógica para Eliminar
+  const handleConfirmDelete = () => {
+    setReportes(prev => prev.filter(r => r.id !== selectedReporte.id));
+    setIsDeleteOpen(false);
   };
   
   const handleOpenAdd = () => { setModalMode("add"); setSelectedReporte(null); setIsFormOpen(true); };
@@ -106,8 +124,21 @@ const Reportes = () => {
         </div>
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={reportes.length} pageSize={reportesPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
       </div>
-      <ReporteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedReporte} onSave={() => setIsFormOpen(false)} />
-      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedReporte?.concepto} onConfirm={() => setIsDeleteOpen(false)} />
+
+      {/* Se vincularon handleSave y handleConfirmDelete */}
+      <ReporteFormModal 
+        isOpen={isFormOpen} 
+        onClose={() => setIsFormOpen(false)} 
+        mode={modalMode} 
+        initialData={selectedReporte} 
+        onSave={handleSave} 
+      />
+      <ConfirmDeleteModal 
+        isOpen={isDeleteOpen} 
+        onClose={() => setIsDeleteOpen(false)} 
+        userName={selectedReporte?.concepto} 
+        onConfirm={handleConfirmDelete} 
+      />
     </div>
   );
 };
