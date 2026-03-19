@@ -2,18 +2,16 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import Logo from "../../assets/logo/logo.png";
-import axios from "axios";
+import { loginService } from "../../services/authService";
+
+
 
 const Login = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState("");        
   const [loading, setLoading] = useState(false);
-
-  const [form, setForm] = useState({
-    email: "",
-    password: "",
-  });
+  const [form, setForm] = useState({ email: "", password: "" });
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -24,7 +22,7 @@ const Login = () => {
     setError("");
     setLoading(true);
     try {
-      const res = await axios.post("http://127.0.0.1:8000/api/auth/login", form);
+      const res = await loginService(form); 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("usuario", JSON.stringify(res.data.usuario));
       navigate("/home");
@@ -34,6 +32,7 @@ const Login = () => {
       setLoading(false);
     }
   };
+ 
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#1f2c3a] to-[#0f1a25]">
@@ -56,6 +55,7 @@ const Login = () => {
               <input
                 type="email"
                 name="email"
+                value={form.email}
                 placeholder="Correo electrónico"
                 className="bg-transparent w-full outline-none text-base"
                 onChange={handleChange}
@@ -68,6 +68,7 @@ const Login = () => {
               <input
                 type={showPassword ? "text" : "password"}
                 name="password"
+                value={form.password}
                 placeholder="Contraseña"
                 className="bg-transparent w-full outline-none text-base"
                 onChange={handleChange}

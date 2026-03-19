@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { User, Mail, Lock, Building, Eye, EyeOff } from "lucide-react";
 import Logo from "../../assets/logo/logo.png";
-import axios from "axios";
+import { registroService } from "../../services/authService"; // ✅
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 
@@ -31,7 +31,7 @@ const Registro = () => {
     setError("");
     setLoading(true);
     try {
-      const res = await axios.post("http://127.0.0.1:8000/api/auth/registro", {
+      const res = await registroService({ 
         nombre: form.nombre,
         apellido_paterno: form.apellido_paterno,
         apellido_materno: form.apellido_materno,
