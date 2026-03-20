@@ -1,8 +1,25 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react'; // Se agregó useState y useEffect
 import { X, Activity, Save } from 'lucide-react';
 
 const StatusFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   if (!isOpen) return null;
+
+  // 1. Estado local para capturar el input
+  const [form, setForm] = useState({ estatus: '' });
+
+  // 2. Sincronizar con los datos recibidos (para editar)
+  useEffect(() => {
+    if (isOpen) {
+      setForm({
+        estatus: initialData?.estatus || ''
+      });
+    }
+  }, [isOpen, initialData]);
+
+  // 3. Manejador de cambios
+  const handleChange = (e) => {
+    setForm({ estatus: e.target.value });
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
@@ -26,7 +43,9 @@ const StatusFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData })
               <label className="text-xs font-bold text-gray-400 uppercase ml-2 tracking-widest">Nombre del Status</label>
               <input 
                 type="text" 
-                defaultValue={initialData?.estatus || ''}
+                name="estatus" // Es importante el name
+                value={form.estatus} // Cambio de defaultValue a value (controlado)
+                onChange={handleChange} // Se agregó el onChange
                 className="w-full bg-gray-50 border border-gray-200 py-4 px-6 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-bold mt-2"
                 placeholder="Ej. Finalizado"
               />
@@ -34,8 +53,8 @@ const StatusFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData })
           </div>
 
           <button
-            onClick={onSave}
-            className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-black uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
+            onClick={() => onSave(form)} // Ahora envía el "form" con los datos
+            className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {mode === 'edit' ? 'Actualizar Status' : 'Guardar Status'} <Save size={18} />
           </button>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Menu, Search } from "lucide-react";
+import { Menu } from "lucide-react";
 import Logo from "../assets/logo/logo.png";
 import IconAdmin from "../assets/Carpeta-icons/icon-admin.png";
 import IconFinanzas from "../assets/Carpeta-icons/icon-finanzas.png";
@@ -9,8 +9,7 @@ import IconOperacion from "../assets/Carpeta-icons/icon-operacion.png";
 import IconReportes from "../assets/Carpeta-icons/icon-reportes.png";
 import IconPerfil from "../assets/Carpeta-icons/perfil_imagen.png";
 import MenuDesplegable from "./MenuDesplegable";
-import { LOGIN_DATA } from "../data/mockData";
-
+import { logoutService } from "../services/authServiceTemp";
 
 const DashboardLayout = () => {
   const navigate = useNavigate();
@@ -21,22 +20,23 @@ const DashboardLayout = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   useEffect(() => {
-    setUser(LOGIN_DATA[0]); // simulación
+    // Carga el usuario desde localStorage al entrar
+    const usuarioGuardado = localStorage.getItem("usuario");
+    if (usuarioGuardado) {
+      setUser(JSON.parse(usuarioGuardado));
+    }
   }, []);
-  //  MAPA DE RUTAS
+
   const menuMap = {
     admin: ["/usuarios", "/roles", "/status", "/acciones", "/permisos"],
     fracc: ["/residentes", "/lotes"],
     operacion: ["/bitacora", "/avisos"],
     reportes: ["/reportes"],
     finanzas: ["/pagos", "/concepto/pagos", "/cargo/pago"],
-
   };
 
-  // Sirve para poder dejar la vista aun asi lo cambie
   useEffect(() => {
     const path = location.pathname;
-
     for (const key in menuMap) {
       if (menuMap[key].some(route => path.startsWith(route))) {
         setSelectedMenu(key);
@@ -70,28 +70,32 @@ const DashboardLayout = () => {
 
   const getBreadcrumb = () => {
     const path = location.pathname;
-
     if (menuMap.admin.some(route => path.startsWith(route)))
       return `ADMINISTRACIÓN / ${getTitulo().toUpperCase()}`;
-
     if (menuMap.fracc.some(route => path.startsWith(route)))
       return `FRACCIONAMIENTO / ${getTitulo().toUpperCase()}`;
-
     if (menuMap.operacion.some(route => path.startsWith(route)))
       return `OPERACIÓN / ${getTitulo().toUpperCase()}`;
-
     if (menuMap.reportes.some(route => path.startsWith(route)))
       return `REPORTES / ${getTitulo().toUpperCase()}`;
-
     if (menuMap.finanzas.some(route => path.startsWith(route)))
       return `FINANZAS / ${getTitulo().toUpperCase()}`;
-
     return getTitulo().toUpperCase();
   };
 
-  const handleLogout = () => {
-    console.log("Cerrar sesión ejecutado");
-    setIsProfileOpen(false);
+  const handleLogout = async () => {
+    try {
+      await logoutService();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      localStorage.removeItem("token");
+      localStorage.removeItem("usuario");
+      localStorage.removeItem("email");
+      setIsProfileOpen(false);
+      setUser(null);
+      navigate("/login");
+    }
   };
 
   return (
@@ -120,7 +124,6 @@ const DashboardLayout = () => {
           />
         ) : (
           <div className="hidden lg:flex flex-col items-center py-6 h-full">
-
             <button
               onClick={() => setIsOpen(true)}
               className="p-3 hover:bg-white/10 rounded-xl mb-8"
@@ -132,7 +135,9 @@ const DashboardLayout = () => {
               src={Logo}
               alt="Fixly"
               onClick={() => navigate("/home")}
-              className="w-12 mb-10 object-contain cursor-pointer" />
+              className="w-12 mb-10 object-contain cursor-pointer"
+            />
+
             <nav className="flex flex-col gap-8 items-center flex-1">
               {[
                 { icon: IconAdmin, key: "admin" },
@@ -179,20 +184,6 @@ const DashboardLayout = () => {
           </div>
 
           <div className="flex items-center gap-5">
-
-            {/* SEARCH
-            <div className="hidden md:flex items-center bg-gray-50  px-4 py-2 w-64">
-              <Search className="w-4 h-4 text-gray-400 mr-2" />
-              <input type="text" placeholder="Buscar..." className="bg-transparent outline-none text-sm w-full text-gray-600" />
-            </div>
- 
-            <button className="p-2.5 relative text-gray-400 hover:text-[#1632A6] hover:bg-blue-50 rounded-full">
-              <Bell className="w-6 h-6" />
-              <span className="absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-            </button>
-             */}
-            {/*CERRAR SESION
-            con el signo de pregunta hace que si user existe se redneriza pero si no existe no da error en la pagina*/}
             <div className="relative">
               <div
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
@@ -203,39 +194,31 @@ const DashboardLayout = () => {
                   alt="avatar"
                   className="w-10 h-10 rounded-full object-cover"
                 />
-
                 <span className="hidden sm:inline font-bold text-gray-700 text-sm">
-                  {user?.nombre}
+                  {user?.nombre} {user?.apellido_paterno}
                 </span>
               </div>
 
               {isProfileOpen && (
                 <div className="absolute top-full right-0 mt-3 w-64 bg-white rounded-2xl shadow-2xl z-50">
-                  <div className="p-6 text-center bg-gray-50">
+                  <div className="p-6 text-center bg-gray-50 rounded-t-2xl">
                     <img
                       src={IconPerfil}
                       className="w-16 h-16 rounded-full mx-auto mb-3 border-4 border-white shadow-md"
                       alt="avatar"
                     />
-
                     <h3 className="font-bold text-gray-800">
-
-                      {user?.nombre}
+                      {user?.nombre} {user?.apellido_paterno} {user?.apellido_materno}
                     </h3>
-
-                    <p className="text-xs text-gray-500">
-                      {user?.correo}
+                    <p className="text-xs text-gray-500 mt-1">
+                      {user?.email}
                     </p>
                   </div>
 
-                  <div className="p-2">
+                  <div className="p-4">
                     <button
-                      onClick={() => {
-                        setIsProfileOpen(false); // cierra el dropdown
-                        setUser(null);            // opcional: limpia el usuario
-                        navigate("/login");       // redirige al login
-                      }}
-                      className="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded-full font-semibold transition-all mt-4"
+                      onClick={handleLogout}
+                      className="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded-full font-semibold transition-all"
                     >
                       Cerrar sesión
                     </button>
@@ -243,7 +226,6 @@ const DashboardLayout = () => {
                 </div>
               )}
             </div>
-
           </div>
         </header>
 

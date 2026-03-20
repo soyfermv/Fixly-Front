@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { CONCEPTOS_DATA, USUARIOS_DATA } from '../../data/mockData'; 
 import { Plus, Eye, Pencil, Trash2, Search } from 'lucide-react';
 import ConceptoFormModal from './ConceptoFormModal';
-import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal'; // ← faltaba este import
+import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import Pagination from '../Paginacion';
 
 const ConceptoPagos = () => {
-  const [conceptos] = useState(CONCEPTOS_DATA);
+  // Se habilitó setConceptos para manejar las actualizaciones del estado
+  const [conceptos, setConceptos] = useState(CONCEPTOS_DATA);
   const [conceptoSeleccionado, setConceptoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -27,6 +28,23 @@ const ConceptoPagos = () => {
     localStorage.setItem('conceptos_perPage', newSize);
   };
 
+  // Lógica para Guardar y Editar
+  const handleSave = (formData) => {
+    if (modalMode === 'add') {
+      const nuevoId = conceptos.length > 0 ? Math.max(...conceptos.map(c => c.id)) + 1 : 1;
+      setConceptos(prev => [...prev, { id: nuevoId, ...formData }]);
+    } else {
+      setConceptos(prev => prev.map(c => c.id === conceptoSeleccionado.id ? { ...c, ...formData } : c));
+    }
+    setIsFormOpen(false);
+  };
+
+  // Lógica para Eliminar
+  const handleConfirmDelete = () => {
+    setConceptos(prev => prev.filter(c => c.id !== conceptoSeleccionado.id));
+    setIsDeleteOpen(false);
+  };
+
   const handleOpenAdd = () => {
     setModalMode('add');
     setConceptoSeleccionado(null);
@@ -43,8 +61,6 @@ const ConceptoPagos = () => {
     setConceptoSeleccionado(concepto);
     setIsDeleteOpen(true);
   };
-
-
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
@@ -173,19 +189,20 @@ const ConceptoPagos = () => {
 
       </div>
 
+      {/* Se vincularon handleSave y handleConfirmDelete */}
       <ConceptoFormModal
         isOpen={isFormOpen}
         onClose={() => setIsFormOpen(false)}
         mode={modalMode}
         initialData={conceptoSeleccionado}
-        onSave={() => setIsFormOpen(false)}
+        onSave={handleSave}
       />
 
       <ConfirmDeleteModal
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
         userName={`el concepto "${conceptoSeleccionado?.nombre}"`}
-        onConfirm={() => setIsDeleteOpen(false)}
+        onConfirm={handleConfirmDelete}
       />
 
     </div>

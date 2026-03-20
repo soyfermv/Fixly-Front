@@ -6,7 +6,8 @@ import ConfirmDeleteModal from "./ConfirmDeleteModal";
 import Pagination from "../Paginacion";
 
 const ListadoStatus = () => {
-  const [statusList] = useState(STATUS_DATA);
+  // Se cambió a [statusList, setStatusList] para permitir actualizaciones
+  const [statusList, setStatusList] = useState(STATUS_DATA);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState(null);
@@ -20,6 +21,24 @@ const ListadoStatus = () => {
   const totalPages = Math.ceil(statusList.length / statusPerPage);
 
   const handlePageSizeChange = (newSize) => { setStatusPerPage(newSize); setCurrentPage(1); localStorage.setItem('status_perPage', newSize); };
+  
+  // Lógica de Guardar y Editar
+  const handleSave = (formData) => {
+    if (modalMode === 'add') {
+      const nuevoId = statusList.length > 0 ? Math.max(...statusList.map(s => s.id)) + 1 : 1;
+      setStatusList(prev => [...prev, { id: nuevoId, ...formData }]);
+    } else {
+      setStatusList(prev => prev.map(s => s.id === selectedStatus.id ? { ...s, ...formData } : s));
+    }
+    setIsFormOpen(false);
+  };
+
+  // Lógica de Eliminar
+  const handleConfirmDelete = () => {
+    setStatusList(prev => prev.filter(s => s.id !== selectedStatus.id));
+    setIsDeleteOpen(false);
+  };
+
   const handleOpenAdd = () => { setModalMode("add"); setSelectedStatus(null); setIsFormOpen(true); };
   const handleOpenEdit = (status) => { setModalMode("edit"); setSelectedStatus(status); setIsFormOpen(true); };
   const handleOpenDelete = (status) => { setSelectedStatus(status); setIsDeleteOpen(true); };
@@ -74,8 +93,21 @@ const ListadoStatus = () => {
         </div>
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={statusList.length} pageSize={statusPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
       </div>
-      <StatusFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedStatus} onSave={() => setIsFormOpen(false)} />
-      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={`el status: ${selectedStatus?.estatus}`} onConfirm={() => setIsDeleteOpen(false)} />
+      
+      {/* Se actualizaron las funciones onSave y onConfirm */}
+      <StatusFormModal 
+        isOpen={isFormOpen} 
+        onClose={() => setIsFormOpen(false)} 
+        mode={modalMode} 
+        initialData={selectedStatus} 
+        onSave={handleSave} 
+      />
+      <ConfirmDeleteModal 
+        isOpen={isDeleteOpen} 
+        onClose={() => setIsDeleteOpen(false)} 
+        userName={`el status: ${selectedStatus?.estatus}`} 
+        onConfirm={handleConfirmDelete} 
+      />
     </div>
   );
 };

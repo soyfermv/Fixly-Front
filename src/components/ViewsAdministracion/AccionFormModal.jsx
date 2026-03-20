@@ -1,8 +1,25 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react'; // Se agregaron los hooks
 import { X, Settings, Save } from 'lucide-react';
 
 const AccionFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   if (!isOpen) return null;
+
+  // 1. Estado local para manejar el input
+  const [form, setForm] = useState({ nombre: '' });
+
+  // 2. Efecto para cargar los datos si es modo edición
+  useEffect(() => {
+    if (isOpen) {
+      setForm({
+        nombre: initialData?.nombre || ''
+      });
+    }
+  }, [isOpen, initialData]);
+
+  // 3. Manejador de cambios en el input
+  const handleChange = (e) => {
+    setForm({ nombre: e.target.value });
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
@@ -26,7 +43,9 @@ const AccionFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData })
               <label className="text-xs font-bold text-gray-400 uppercase ml-2 tracking-widest">Nombre de la Acción</label>
               <input 
                 type="text" 
-                defaultValue={initialData?.nombre || ''}
+                name="nombre"
+                value={form.nombre} // Componente controlado
+                onChange={handleChange} // Actualiza el estado al escribir
                 className="w-full bg-gray-50 border border-gray-200 py-4 px-6 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-bold mt-2"
                 placeholder="Ej. Mantenimiento de Elevadores"
               />
@@ -34,8 +53,8 @@ const AccionFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData })
           </div>
 
           <button
-            onClick={onSave}
-            className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
+            onClick={() => onSave(form)} // Ahora envía los datos recolectados
+            className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {mode === 'edit' ? 'Actualizar Acción' : 'Guardar Acción'} <Save size={18} />
           </button>

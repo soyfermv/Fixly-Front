@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react'; // Se agregó useEffect
 import { X, ClipboardList, Save } from 'lucide-react';
 import { CONCEPTOS_DATA, LOTES_DATA, USUARIOS_DATA, STATUS_DATA, FRACCIONAMIENTOS_DATA } from '../../data/mockData';
 
@@ -8,16 +8,33 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
     const isEdit = mode === 'edit';
 
     const [form, setForm] = useState({
-        id_conceptoPago:    initialData?.id_conceptoPago    || '',
-        id_lote:            initialData?.id_lote            || '',
-        id_usuario:         initialData?.id_usuario         || '',
-        monto:              initialData?.monto              || '',
-        monto_recargo:      initialData?.monto_recargo      || 0,
-        fecha_emision:      initialData?.fecha_emision      || '',
-        fecha_vencimiento:  initialData?.fecha_vencimiento  || '',
-        id_status:          initialData?.id_status          || '',
-        id_fraccionamiento: initialData?.id_fraccionamiento || '',
+        id_conceptoPago:    '',
+        id_lote:            '',
+        id_usuario:         '',
+        monto:              '',
+        monto_recargo:      0,
+        fecha_emision:      '',
+        fecha_vencimiento:  '',
+        id_status:          '',
+        id_fraccionamiento: '',
     });
+
+    // Sincronizar el estado al abrir el modal o cambiar los datos iniciales
+    useEffect(() => {
+        if (isOpen) {
+            setForm({
+                id_conceptoPago:    initialData?.id_conceptoPago    || '',
+                id_lote:            initialData?.id_lote            || '',
+                id_usuario:         initialData?.id_usuario         || '',
+                monto:              initialData?.monto              || '',
+                monto_recargo:      initialData?.monto_recargo      || 0,
+                fecha_emision:      initialData?.fecha_emision      || '',
+                fecha_vencimiento:  initialData?.fecha_vencimiento  || '',
+                id_status:          initialData?.id_status          || '',
+                id_fraccionamiento: initialData?.id_fraccionamiento || '',
+            });
+        }
+    }, [isOpen, initialData]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -37,7 +54,6 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
 
                 <div className="flex flex-col gap-6">
 
-                    {/* Título */}
                     <div className="flex items-center gap-3">
                         <div className="bg-[#1632A6] text-white p-2 rounded-xl">
                             <ClipboardList size={20} />
@@ -67,7 +83,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                                 <select name="id_lote" value={form.id_lote} onChange={handleChange} className={`${inputClass} cursor-pointer`}>
                                     <option value="">Seleccionar lote...</option>
                                     {LOTES_DATA.map(l => (
-                                        <option key={l.id} value={l.id}>{l.nombre}</option>
+                                        <option key={l.id} value={l.id}>{l.lote}</option>
                                     ))}
                                 </select>
                             </div>
@@ -98,7 +114,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                         <div className="flex gap-4">
                             <div className="flex-1">
                                 <label className={labelClass}>Fecha emisión</label>
-                                <input type="datetime-local" name="fecha_emision" value={form.fecha_emision} onChange={handleChange} className={inputClass} />
+                                <input type="date" name="fecha_emision" value={form.fecha_emision} onChange={handleChange} className={inputClass} />
                             </div>
                             <div className="flex-1">
                                 <label className={labelClass}>Fecha vencimiento</label>

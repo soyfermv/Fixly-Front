@@ -2,9 +2,10 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { User, Mail, Lock, Building, Eye, EyeOff } from "lucide-react";
 import Logo from "../../assets/logo/logo.png";
-import { registroService } from "../../services/authService"; // ✅
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
+import { registroService } from "../../services/authServiceTemp"
+
 
 const Registro = () => {
   const navigate = useNavigate();
