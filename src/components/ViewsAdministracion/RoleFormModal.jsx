@@ -2,17 +2,25 @@ import React, { useState, useEffect } from 'react';
 import { X, UserCog, Save } from 'lucide-react';
 
 const RoleFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-  const [formData, setFormData] = useState({ nombre: '' });
+  const [formData, setFormData] = useState({ nombre: '', descripcion: '' });
 
   useEffect(() => {
     if (initialData) {
-      setFormData({ nombre: initialData.nombre });
+      setFormData({
+        nombre:      initialData.nombre      || '',
+        descripcion: initialData.descripcion || '',
+      });
     } else {
-      setFormData({ nombre: '' });
+      setFormData({ nombre: '', descripcion: '' });
     }
   }, [initialData]);
 
   if (!isOpen) return null;
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
@@ -39,9 +47,21 @@ const RoleFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
               <input 
                 name="nombre"
                 value={formData.nombre}
-                onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
+                onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
                 placeholder="Ej. Administrador"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Descripción</label>
+              <textarea
+                name="descripcion"
+                value={formData.descripcion}
+                onChange={handleChange}
+                rows={3}
+                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 resize-none"
+                placeholder="Ej. Acceso total al sistema"
               />
             </div>
           </div>
