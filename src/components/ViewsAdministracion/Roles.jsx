@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { ROLES_DATA } from '../../data/mockData';
 import { UserCog, Pencil, Trash2, ShieldCheck, Search } from 'lucide-react';
 import RoleFormModal from './RoleFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import RolePermisosModal from './RolePermisosModal';
 import Pagination from '../Paginacion';
+import { getRoles, createRol, updateRol, deleteRol } from '../../services/authServiceTemp';
 
 const Roles = () => {
-const [roles, setRoles] = useState(ROLES_DATA);
+  const [roles, setRoles] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isPermisosOpen, setIsPermisosOpen] = useState(false);
@@ -19,31 +20,58 @@ const [roles, setRoles] = useState(ROLES_DATA);
   const indexOfLast = currentPage * rolesPerPage;
   const indexOfFirst = indexOfLast - rolesPerPage;
   const currentRoles = roles.slice(indexOfFirst, indexOfLast);
-  const totalPages = Math.ceil(roles.length / rolesPerPage);
+  const totalPages   = Math.ceil(roles.length / rolesPerPage);
+
+  // cargar roles
+  const fetchRoles = async () => {
+    try {
+      setLoading(true);
+      const { data } = await getRoles();
+      setRoles(data);
+    } catch (error) {
+      console.error('Error al cargar roles:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchRoles();
+  }, []);
 
   const handlePageSizeChange = (newSize) => { 
     setRolesPerPage(newSize); 
     setCurrentPage(1); 
     localStorage.setItem('roles_perPage', newSize); 
   };
-  
-  const handleSave = (formData) => {
-  if (modalMode === 'add') {
-    const nuevoId = Math.max(...roles.map(r => r.id)) + 1;
-    setRoles(prev => [...prev, { id: nuevoId, ...formData }]);
-  } else {
-    setRoles(prev => prev.map(r => r.id === selectedRole.id ? { ...r, ...formData } : r));
-  }
-  setIsFormOpen(false);
+
+  const handleSave = async (formData) => {
+    try {
+      if (modalMode === 'add') {
+        await createRol(formData);
+      } else {
+        await updateRol(selectedRole.id, formData);
+      }
+      await fetchRoles();
+      setIsFormOpen(false);
+    } catch (error) {
+      console.error('Error al guardar rol:', error);
+    }
   };
 
-  const handleConfirmDelete = () => {
-  setRoles(prev => prev.filter(r => r.id !== selectedRole.id));
-  setIsDeleteOpen(false);
+  const handleConfirmDelete = async () => {
+    try {
+      await deleteRol(selectedRole.id);
+      await fetchRoles();
+      setIsDeleteOpen(false);
+    } catch (error) {
+      console.error('Error al eliminar rol:', error);
+    }
   };
-  const handleOpenAdd = () => { setModalMode('add'); setSelectedRole(null); setIsFormOpen(true); };
-  const handleOpenEdit = (rol) => { setModalMode('edit'); setSelectedRole(rol); setIsFormOpen(true); };
-  const handleOpenDelete = (rol) => { setSelectedRole(rol); setIsDeleteOpen(true); };
+
+  const handleOpenAdd      = ()    => { setModalMode('add');  setSelectedRole(null); setIsFormOpen(true); };
+  const handleOpenEdit     = (rol) => { setModalMode('edit'); setSelectedRole(rol);  setIsFormOpen(true); };
+  const handleOpenDelete   = (rol) => { setSelectedRole(rol); setIsDeleteOpen(true); };
   const handleOpenPermisos = (rol) => { setSelectedRole(rol); setIsPermisosOpen(true); };
 
   return (
@@ -85,32 +113,46 @@ const [roles, setRoles] = useState(ROLES_DATA);
               </tr>
             </thead>
             <tbody>
-              {currentRoles.map((rol) => (
-                <tr key={rol.id} className="bg-gray-50 group">
-                  <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap rounded-l-2xl">
-                    <span className="bg-gray-100 text-gray-700 px-6 py-2 rounded-full font-medium text-sm whitespace-nowrap inline-block">
-                      {rol.nombre}
-                    </span>
-                  </td>
-                  <td className="rounded-r-2xl">
-                    <div className="flex justify-center gap-3">
-                      <button 
-                        onClick={() => handleOpenPermisos(rol)} 
-                        className="w-12 h-12 flex items-center justify-center rounded-xl bg-blue-100 hover:bg-blue-500 hover:text-white text-blue-600 transition-all shadow-sm" 
-                        title="Asignar permisos"
-                      >
-                        <ShieldCheck size={16} />
-                      </button>
-                      <button onClick={() => handleOpenEdit(rol)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm">
-                        <Pencil size={16} />
-                      </button>
-                      <button onClick={() => handleOpenDelete(rol)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm">
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
+              {loading ? (
+                <tr>
+                  <td colSpan={2} className="py-10 text-gray-400 text-center">
+                    Cargando roles...
                   </td>
                 </tr>
-              ))}
+              ) : currentRoles.length === 0 ? (
+                <tr>
+                  <td colSpan={2} className="py-10 text-gray-400 text-center">
+                    No hay roles registrados
+                  </td>
+                </tr>
+              ) : (
+                currentRoles.map((rol) => (
+                  <tr key={rol.id} className="bg-gray-50 group">
+                    <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap rounded-l-2xl">
+                      <span className="bg-gray-100 text-gray-700 px-6 py-2 rounded-full font-medium text-sm whitespace-nowrap inline-block">
+                        {rol.nombre}
+                      </span>
+                    </td>
+                    <td className="rounded-r-2xl">
+                      <div className="flex justify-center gap-3">
+                        <button 
+                          onClick={() => handleOpenPermisos(rol)} 
+                          className="w-12 h-12 flex items-center justify-center rounded-xl bg-blue-100 hover:bg-blue-500 hover:text-white text-blue-600 transition-all shadow-sm"
+                          title="Asignar permisos"
+                        >
+                          <ShieldCheck size={16} />
+                        </button>
+                        <button onClick={() => handleOpenEdit(rol)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm">
+                          <Pencil size={16} />
+                        </button>
+                        <button onClick={() => handleOpenDelete(rol)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm">
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

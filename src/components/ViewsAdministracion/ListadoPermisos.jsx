@@ -1,33 +1,61 @@
-import React, { useState } from 'react';
-import { PERMISOS_DATA } from '../../data/mockData';
+import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Search, Trash2 } from 'lucide-react';
 import Pagination from '../Paginacion';
 import PermisoFormModal from './PermisosFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
-// Aplanar todos los permisos de todos los módulos en un solo arreglo
-const todosLosPermisos = PERMISOS_DATA.flatMap(grupo =>
-  grupo.permisos.map(p => ({ ...p, modulo: grupo.modulo }))
-);
+import { getPermisos, createPermiso, deletePermiso } from '../../services/authServiceTemp';
+import { getModulos } from '../../services/authServiceTemp';
 
 const moduloColors = {
-  'Usuarios': 'bg-blue-100 text-blue-700',
-  'Residentes': 'bg-green-100 text-green-700',
-  'Lotes': 'bg-orange-100 text-orange-700',
-  'Pagos': 'bg-emerald-100 text-emerald-700',
-  'Reportes': 'bg-rose-100 text-rose-700',
-  'Roles': 'bg-purple-100 text-purple-700',
-  'Avisos': 'bg-yellow-100 text-yellow-700',
-  'Status-pagos': 'bg-sky-100 text-sky-700',
+  'Usuarios':    'bg-blue-100 text-blue-700',
+  'Residentes':  'bg-green-100 text-green-700',
+  'Lotes':       'bg-orange-100 text-orange-700',
+  'Pagos':       'bg-emerald-100 text-emerald-700',
+  'Reportes':    'bg-rose-100 text-rose-700',
+  'Roles':       'bg-purple-100 text-purple-700',
+  'Avisos':      'bg-yellow-100 text-yellow-700',
+  'Permisos':    'bg-sky-100 text-sky-700',
+  'cargos':       'bg-cyan-100 text-cyan-700',
 };
 
 const ListadoPermisos = () => {
-  const [permisos, setPermisos] = useState(todosLosPermisos);
-  const [search, setSearch] = useState('');
+  const [permisos, setPermisos]         = useState([]);
+  const [modulos, setModulos]           = useState([]);
+  const [loading, setLoading]           = useState(true);
+  const [search, setSearch]             = useState('');
   const [moduloFiltro, setModuloFiltro] = useState('Todos');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage]   = useState(1);
+  const [isFormOpen, setIsFormOpen]     = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [selectedPermiso, setSelectedPermiso] = useState(null);
   const [permisosPerPage, setPermisosPerPage] = useState(
     () => Number(localStorage.getItem('permisos_perPage')) || 10
   );
+
+  // cargar permisos y módulos
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [{ data: permisosData }, { data: modulosData }] = await Promise.all([
+          getPermisos(),
+          getModulos(),
+        ]);
+        setPermisos(permisosData);
+        setModulos(modulosData);
+      } catch (error) {
+        console.error('Error al cargar datos:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  // obtener nombre del módulo por id
+  const getNombreModulo = (id_modulo) => {
+    return modulos.find(m => m.id === id_modulo)?.nombre ?? 'Sin módulo';
+  };
 
   const handlePageSizeChange = (newSize) => {
     setPermisosPerPage(newSize);
@@ -35,39 +63,44 @@ const ListadoPermisos = () => {
     localStorage.setItem('permisos_perPage', newSize);
   };
 
-  const handleSave = (formData) => {
-    const nuevoId = Math.max(...permisos.map(p => p.id)) + 1;
-    setPermisos(prev => [...prev, { id: nuevoId, ...formData }]);
-    setIsFormOpen(false);
+  const handleSave = async (formData) => {
+    try {
+      const { data } = await createPermiso(formData);
+      setPermisos(prev => [...prev, data]);
+      setIsFormOpen(false);
+    } catch (error) {
+      console.error('Error al crear permiso:', error);
+    }
   };
 
-  const handleConfirmDelete = () => {
-    setPermisos(prev => prev.filter(p => p.id !== selectedPermiso.id));
-    const newTotal = permisos.length - 1;
-    const newTotalPages = Math.ceil(newTotal / permisosPerPage);
-    if (currentPage > newTotalPages) setCurrentPage(Math.max(newTotalPages, 1));
-    setIsDeleteOpen(false);
+  const handleConfirmDelete = async () => {
+    try {
+      await deletePermiso(selectedPermiso.id);
+      setPermisos(prev => prev.filter(p => p.id !== selectedPermiso.id));
+      const newTotal      = permisos.length - 1;
+      const newTotalPages = Math.ceil(newTotal / permisosPerPage);
+      if (currentPage > newTotalPages) setCurrentPage(Math.max(newTotalPages, 1));
+      setIsDeleteOpen(false);
+    } catch (error) {
+      console.error('Error al eliminar permiso:', error);
+    }
   };
-  // Filtrar por búsqueda y módulo
+
+  // filtrar por búsqueda y módulo
   const filtrados = permisos.filter(p => {
-    const coincideBusqueda =
+    const nombreModulo    = getNombreModulo(p.id_modulo);
+    const coincideBusqueda = 
       p.nombre.toLowerCase().includes(search.toLowerCase()) ||
       p.clave.toLowerCase().includes(search.toLowerCase());
-    const coincideModulo = moduloFiltro === 'Todos' || p.modulo === moduloFiltro;
+    const coincideModulo  = moduloFiltro === 'Todos' || nombreModulo === moduloFiltro;
     return coincideBusqueda && coincideModulo;
   });
 
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [selectedPermiso, setSelectedPermiso] = useState(null);
-
-
-  const indexOfLast = currentPage * permisosPerPage;
-  const indexOfFirst = indexOfLast - permisosPerPage;
-  const currentPermisos = filtrados.slice(indexOfFirst, indexOfLast);
-  const totalPages = Math.ceil(filtrados.length / permisosPerPage);
-
-  const modulos = ['Todos', ...PERMISOS_DATA.map(g => g.modulo)];
+  const indexOfLast      = currentPage * permisosPerPage;
+  const indexOfFirst     = indexOfLast - permisosPerPage;
+  const currentPermisos  = filtrados.slice(indexOfFirst, indexOfLast);
+  const totalPages       = Math.ceil(filtrados.length / permisosPerPage);
+  const opcionesModulos  = ['Todos', ...modulos.map(m => m.nombre)];
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
@@ -80,7 +113,7 @@ const ListadoPermisos = () => {
             onChange={e => { setModuloFiltro(e.target.value); setCurrentPage(1); }}
             className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base"
           >
-            {modulos.map(m => <option key={m} value={m}>{m}</option>)}
+            {opcionesModulos.map(m => <option key={m} value={m}>{m}</option>)}
           </select>
 
           <div className="relative flex-grow w-full md:w-auto">
@@ -119,32 +152,40 @@ const ListadoPermisos = () => {
               </tr>
             </thead>
             <tbody>
-              {currentPermisos.length > 0 ? currentPermisos.map((permiso) => (
-                <tr key={permiso.id} className="bg-gray-50">
-                  <td className="py-3 md:py-4 px-6 text-center font-semibold text-gray-700 whitespace-nowrap">
-                    {permiso.nombre}
-                  </td>
-                  <td className="py-3 md:py-4 px-6 text-center">
-                    <span className="font-mono text-xs bg-gray-100 text-gray-500 px-3 py-1.5 rounded-lg">
-                      {permiso.clave}
-                    </span>
-                  </td>
-                  <td className="py-3 md:py-4 px-6 text-center rounded-r-2xl">
-                    <span className={`px-4 py-1.5 rounded-full font-semibold text-xs whitespace-nowrap ${moduloColors[permiso.modulo] ?? 'bg-gray-100 text-gray-600'}`}>
-                      {permiso.modulo}
-                    </span>
-                  </td>
-                  <td className="py-3 md:py-4 px-6 text-center rounded-r-2xl">
-                    <button
-                      onClick={() => { setSelectedPermiso(permiso); setIsDeleteOpen(true); }}
-                      className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm mx-auto"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
-
+              {loading ? (
+                <tr>
+                  <td colSpan={4} className="py-12 text-gray-400 text-sm">Cargando permisos...</td>
                 </tr>
-              )) : (
+              ) : currentPermisos.length > 0 ? (
+                currentPermisos.map((permiso) => {
+                  const nombreModulo = getNombreModulo(permiso.id_modulo);
+                  return (
+                    <tr key={permiso.id} className="bg-gray-50">
+                      <td className="py-3 md:py-4 px-6 text-center font-semibold text-gray-700 whitespace-nowrap">
+                        {permiso.nombre}
+                      </td>
+                      <td className="py-3 md:py-4 px-6 text-center">
+                        <span className="font-mono text-xs bg-gray-100 text-gray-500 px-3 py-1.5 rounded-lg">
+                          {permiso.clave}
+                        </span>
+                      </td>
+                      <td className="py-3 md:py-4 px-6 text-center">
+                        <span className={`px-4 py-1.5 rounded-full font-semibold text-xs whitespace-nowrap ${moduloColors[nombreModulo] ?? 'bg-gray-100 text-gray-600'}`}>
+                          {nombreModulo}
+                        </span>
+                      </td>
+                      <td className="py-3 md:py-4 px-6 text-center rounded-r-2xl">
+                        <button
+                          onClick={() => { setSelectedPermiso(permiso); setIsDeleteOpen(true); }}
+                          className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm mx-auto"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
                 <tr>
                   <td colSpan={4} className="py-12 text-gray-400 text-sm">
                     No se encontraron permisos
