@@ -12,3 +12,18 @@ export const logoutService   = ()      => api.post("/auth/logout");
 //Fraccionamiento
 export const getFraccionamiento  = ()     => api.get("/fraccionamiento");
 export const updateFraccionamiento = (data) => api.put("/fraccionamiento", data);
+
+// Roles
+export const getRoles   = ()         => api.get("/roles");
+export const createRol  = (data)     => api.post("/roles", data);
+export const updateRol  = (id, data) => api.put(`/roles/${id}`, data);
+export const deleteRol  = (id)       => api.delete(`/roles/${id}`);
+
+//modulo
+export const getModulos   = ()         => api.get("/modulos");
+
+//permisos
+export const getPermisos   = ()         => api.get("/permisos");
+export const createPermiso  = (data)     => api.post("/permisos", data);
+export const updatePermiso  = (id, data) => api.put(`/permisos/${id}`, data);
+export const deletePermiso  = (id)       => api.delete(`/permisos/${id}`);

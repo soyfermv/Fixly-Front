@@ -1,15 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { X, ShieldCheck, Save } from 'lucide-react';
-import { PERMISOS_DATA } from '../../data/mockData';
-
-const modulos = PERMISOS_DATA.map(g => g.modulo);
+import { getModulos } from '../../services/authServiceTemp';
 
 const PermisoFormModal = ({ isOpen, onClose, onSave }) => {
-  const [form, setForm] = useState({ nombre: '', clave: '', modulo: '' });
-  const [errors, setErrors] = useState({});
+  const [form, setForm]       = useState({ nombre: '', clave: '', id_modulo: '' });
+  const [errors, setErrors]   = useState({});
+  const [modulos, setModulos] = useState([]);
+
+  // cargar módulos del backend
+  useEffect(() => {
+    const fetchModulos = async () => {
+      try {
+        const { data } = await getModulos();
+        setModulos(data);
+      } catch (error) {
+        console.error('Error al cargar módulos:', error);
+      }
+    };
+    if (isOpen) fetchModulos();
+  }, [isOpen]);
 
   useEffect(() => {
-    if (isOpen) { setForm({ nombre: '', clave: '', modulo: '' }); setErrors({}); }
+    if (isOpen) {
+      setForm({ nombre: '', clave: '', id_modulo: '' });
+      setErrors({});
+    }
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -20,30 +35,32 @@ const PermisoFormModal = ({ isOpen, onClose, onSave }) => {
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
-  // Generar clave automáticamente desde módulo + nombre
+  // genera clave automática usando el nombre del módulo seleccionado
   const handleNombreChange = (e) => {
     const nombre = e.target.value;
-    const claveAuto = form.modulo
-      ? `${form.modulo.toLowerCase()}.${nombre.toLowerCase().replace(/\s+/g, '_')}`
+    const moduloSeleccionado = modulos.find(m => m.id === parseInt(form.id_modulo));
+    const claveAuto = moduloSeleccionado
+      ? `${moduloSeleccionado.nombre.toLowerCase()}.${nombre.toLowerCase().replace(/\s+/g, '_')}`
       : '';
     setForm(prev => ({ ...prev, nombre, clave: claveAuto }));
     if (errors.nombre) setErrors(prev => ({ ...prev, nombre: '' }));
   };
 
   const handleModuloChange = (e) => {
-    const modulo = e.target.value;
-    const claveAuto = form.nombre
-      ? `${modulo.toLowerCase()}.${form.nombre.toLowerCase().replace(/\s+/g, '_')}`
+    const id_modulo = e.target.value;
+    const moduloSeleccionado = modulos.find(m => m.id === parseInt(id_modulo));
+    const claveAuto = form.nombre && moduloSeleccionado
+      ? `${moduloSeleccionado.nombre.toLowerCase()}.${form.nombre.toLowerCase().replace(/\s+/g, '_')}`
       : '';
-    setForm(prev => ({ ...prev, modulo, clave: claveAuto }));
-    if (errors.modulo) setErrors(prev => ({ ...prev, modulo: '' }));
+    setForm(prev => ({ ...prev, id_modulo, clave: claveAuto }));
+    if (errors.id_modulo) setErrors(prev => ({ ...prev, id_modulo: '' }));
   };
 
   const validate = () => {
     const newErrors = {};
-    if (!form.nombre.trim()) newErrors.nombre = 'El nombre es requerido';
-    if (!form.modulo)        newErrors.modulo = 'Selecciona un módulo';
-    if (!form.clave.trim())  newErrors.clave  = 'La clave es requerida';
+    if (!form.nombre.trim()) newErrors.nombre    = 'El nombre es requerido';
+    if (!form.id_modulo)     newErrors.id_modulo = 'Selecciona un módulo';
+    if (!form.clave.trim())  newErrors.clave     = 'La clave es requerida';
     return newErrors;
   };
 
@@ -80,15 +97,17 @@ const PermisoFormModal = ({ isOpen, onClose, onSave }) => {
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Módulo</label>
               <select
-                name="modulo"
-                value={form.modulo}
+                name="id_modulo"
+                value={form.id_modulo}
                 onChange={handleModuloChange}
-                className={`${inputClass('modulo')} appearance-none cursor-pointer`}
+                className={`${inputClass('id_modulo')} appearance-none cursor-pointer`}
               >
                 <option value="" disabled>Selecciona un módulo</option>
-                {modulos.map(m => <option key={m} value={m}>{m}</option>)}
+                {modulos.map(m => (
+                  <option key={m.id} value={m.id}>{m.nombre}</option>
+                ))}
               </select>
-              {errors.modulo && <p className="text-xs text-rose-500 mt-1 ml-2">{errors.modulo}</p>}
+              {errors.id_modulo && <p className="text-xs text-rose-500 mt-1 ml-2">{errors.id_modulo}</p>}
             </div>
 
             {/* Nombre */}
@@ -105,7 +124,7 @@ const PermisoFormModal = ({ isOpen, onClose, onSave }) => {
               {errors.nombre && <p className="text-xs text-rose-500 mt-1 ml-2">{errors.nombre}</p>}
             </div>
 
-            {/* Clave — se genera automáticamente pero es editable */}
+            {/* Clave */}
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">
                 Clave
