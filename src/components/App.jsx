@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AppLayout from "./AppLayout";
+import PrivateRoute from "./PrivateRoute";
+import PlanRoute from "./PlanRoute";
 
 import ListadoUsuario from "./ViewsAdministracion/ListadoUsuario";
 import Roles from "./ViewsAdministracion/Roles";
@@ -21,35 +23,61 @@ import CargoPago from "./ViewsFinanzas/CargoPago";
 import Fraccionamiento from "./ViewsFraccionamiento/FormularioFraccionamiento";
 import VerificarCorreo from "./Login/VerificarCorreo";
 import CorreoVerificado from "./Login/CorreoVerificado";
-
+import SeleccionarPlan from "./ViewPlanes/SeleccionarPlan";
+import PagoSuscripcion from "./ViewPlanes/PagoSuscripcion";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="login" element={<Login />} />
-        <Route path="registro" element={<Registro />} />
-        <Route path="/verificar-correo" element={<VerificarCorreo />} />
+
+        {/*  Rutas públicas (sin sesión) */}
+        <Route path="/login"             element={<Login />} />
+        <Route path="/registro"          element={<Registro />} />
+        <Route path="/verificar-correo"  element={<VerificarCorreo />} />
         <Route path="/correo-verificado" element={<CorreoVerificado />} />
-        <Route path="/" element={<AppLayout />}>
+
+        {/* Rutas con sesión pero sin plan obligatorio */}
+        <Route path="/seleccionar-plan" element={
+          <PrivateRoute>
+            <SeleccionarPlan />
+          </PrivateRoute>
+        } />
+
+        <Route path="/pago-suscripcion" element={
+          <PrivateRoute>
+            <PagoSuscripcion />
+          </PrivateRoute>
+        } />
+
+        {/*  Rutas protegidas (sesión + plan activo) */}
+        <Route path="/" element={
+          <PlanRoute>
+            <AppLayout />
+          </PlanRoute>
+        }>
           <Route index element={<Navigate to="home" replace />} />
-          <Route path="home" element={<Home />} />
-          <Route path="usuarios" element={<ListadoUsuario />} />
-          <Route path="roles" element={<Roles />} />
-          <Route path="permisos" element={<ListadoPermisos />} />
-          <Route path="avisos" element={<Avisos />} />
-          <Route path="bitacora" element={<Bitacora />} />
-          <Route path="pagos" element={<ListadoPagos />} />
-          <Route path="concepto/pagos" element={<ConceptoPagos />} />
-          <Route path="cargo/pago" element={<CargoPago />} />
-          <Route path="reportes" element={<Reportes />} />
-          <Route path="status" element={<ListadoStatus />} />
-          <Route path="acciones" element={<AccionesPago />} />
-          <Route path="fraccionamiento" element={<Fraccionamiento />} />
-          <Route path="reportes/seguimiento" element={<SeguimientoReporte />} />
-          <Route path="residentes" element={<ListadoResidentes />} />
-          <Route path="lotes" element={<ListadoLotes />} />
+          <Route path="home"                  element={<Home />} />
+          <Route path="usuarios"              element={<ListadoUsuario />} />
+          <Route path="roles"                 element={<Roles />} />
+          <Route path="permisos"              element={<ListadoPermisos />} />
+          <Route path="avisos"                element={<Avisos />} />
+          <Route path="bitacora"              element={<Bitacora />} />
+          <Route path="pagos"                 element={<ListadoPagos />} />
+          <Route path="concepto/pagos"        element={<ConceptoPagos />} />
+          <Route path="cargo/pago"            element={<CargoPago />} />
+          <Route path="reportes"              element={<Reportes />} />
+          <Route path="reportes/seguimiento"  element={<SeguimientoReporte />} />
+          <Route path="status"                element={<ListadoStatus />} />
+          <Route path="acciones"              element={<AccionesPago />} />
+          <Route path="fraccionamiento"       element={<Fraccionamiento />} />
+          <Route path="residentes"            element={<ListadoResidentes />} />
+          <Route path="lotes"                 element={<ListadoLotes />} />
         </Route>
+
+        {/* Cualquier ruta desconocida → login  */}
+        <Route path="*" element={<Navigate to="/login" replace />} />
+
       </Routes>
     </BrowserRouter>
   );

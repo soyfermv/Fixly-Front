@@ -1,23 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { Save, Building2, Pencil } from "lucide-react";
-import { getFraccionamiento, updateFraccionamiento } from "../../services/authServiceTemp";
+import { getFraccionamiento, updateFraccionamiento, getPlanes } from "../../services/authServiceTemp";
 
 const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
   const [form, setForm] = useState({
-    nombre:            "",
-    calle:             "",
-    num_exterior:      "",
-    estado:            "",
-    municipio:         "",
-    colonia:           "",
-    codigo_postal:     "",
+    nombre: "",
+    calle: "",
+    num_exterior: "",
+    estado: "",
+    municipio: "",
+    colonia: "",
+    codigo_postal: "",
     telefono_contacto: "",
-    email_contacto:    "",
-    id_plan:           "",
-    activo:            true,
+    email_contacto: "",
+    id_plan: "",
+    activo: true,
   });
 
+  const [planes, setPlanes] = useState([]);
   const [editando, setEditando] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mensaje, setMensaje] = useState("");
@@ -25,18 +26,22 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
   useEffect(() => {
     getFraccionamiento()
       .then(res => setForm({
-        nombre:            res.data.nombre            || "",
-        calle:             res.data.calle             || "",
-        num_exterior:      res.data.num_exterior      || "",
-        estado:            res.data.estado            || "",
-        municipio:         res.data.municipio         || "",
-        colonia:           res.data.colonia           || "",
-        codigo_postal:     res.data.codigo_postal     || "",
+        nombre: res.data.nombre || "",
+        calle: res.data.calle || "",
+        num_exterior: res.data.num_exterior || "",
+        estado: res.data.estado || "",
+        municipio: res.data.municipio || "",
+        colonia: res.data.colonia || "",
+        codigo_postal: res.data.codigo_postal || "",
         telefono_contacto: res.data.telefono_contacto || "",
-        email_contacto:    res.data.email_contacto    || "",
-        id_plan:           res.data.id_plan           || "",
-        activo:            res.data.activo            ?? true,
+        email_contacto: res.data.email_contacto || "",
+        id_plan: res.data.id_plan || "",
+        activo: res.data.activo ?? true,
       }))
+      .catch(err => console.error(err));
+
+    getPlanes()
+      .then(res => setPlanes(res.data))
       .catch(err => console.error(err));
   }, []);
 
@@ -84,8 +89,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
             <Building2 size={20} />
           </div>
           <div>
-            <p className="text-xs text-gray-400 mb-0.5">Información del fraccionamiento</p>
-            <h2 className="text-base font-semibold text-gray-700 leading-tight">
+            <p className="text-xs text-gray-600 mb-0.5">En este apartado deberás completar los datos de tu fraccionamiento y gestionar tu plan.</p>            <h2 className="text-base font-semibold text-gray-700 leading-tight">
               {form.nombre || "Fraccionamiento"}
             </h2>
             <span className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded-md mt-1
@@ -195,9 +199,11 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
               <select name="id_plan" value={form.id_plan} onChange={handleChange}
                 disabled={!editando} className={inputClass(!editando)}>
                 <option value="">Seleccionar plan...</option>
-                <option value="1">Plan Básico</option>
-                <option value="2">Plan Estándar</option>
-                <option value="3">Plan Premium</option>
+                {planes.map(plan => (
+                  <option key={plan.id} value={plan.id}>
+                    {plan.nombre}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="flex items-center gap-3 mt-5">

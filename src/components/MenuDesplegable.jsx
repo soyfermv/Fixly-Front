@@ -96,9 +96,9 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             activeMenu={activeMenu}
             toggleMenu={toggleMenu}
             items={[
+              { label: "Datos del fraccionamiento", path: "/fraccionamiento" },
               { label: "Residentes", path: "/residentes" },
               { label: "Lotes", path: "/lotes" },
-
             ]}
             onNavigate={handleNavigation}
             menuItemClass={menuItemClass}
