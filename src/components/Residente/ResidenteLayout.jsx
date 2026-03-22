@@ -40,6 +40,7 @@ const ResidenteLayout = () => {
   }, [location.pathname]);
 
  const navItems = [
+  { icon: Home,          label: "Inicio",   menuKey: "inicioResi",   path: "/residente/home" },
   { icon: ClipboardList, label: "Mis reportes", menuKey: "reportes" },
   { icon: CreditCard,    label: "Mis pagos",    menuKey: "pagos" },
   { icon: User,          label: "Mi perfil",    menuKey: "perfil" },
@@ -211,7 +212,6 @@ const ResidenteLayout = () => {
             );
           })}
         </nav>
-
       </div>
     </div>
   );

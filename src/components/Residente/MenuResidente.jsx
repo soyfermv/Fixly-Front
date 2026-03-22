@@ -1,7 +1,9 @@
 import Logo from "../../assets/logo/logo.png";
-import { X, ChevronDown, ClipboardList, CreditCard, User } from "lucide-react";
+// Renombramos Home a HomeIcon para evitar conflicto con tu página Home
+import { X, ChevronDown, ClipboardList, CreditCard, User, Home as HomeIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import Home from "../../pages/Home/Home";
 
 export default function MenuResidente({ onClose, defaultActive }) {
   const navigate = useNavigate();
@@ -29,13 +31,11 @@ export default function MenuResidente({ onClose, defaultActive }) {
 
   return (
     <div className="fixed inset-0 z-50 flex">
-
       {/* Overlay */}
       <div className="flex-1 bg-black/40" onClick={onClose} />
 
       {/* Sidebar */}
       <div className="w-72 bg-[#1e3a6e] text-white p-6 overflow-y-auto flex flex-col">
-
         {/* Botón cerrar */}
         <div className="flex justify-end">
           <button
@@ -57,12 +57,25 @@ export default function MenuResidente({ onClose, defaultActive }) {
             }}
             className="w-20 mb-4 cursor-pointer"
           />
-          {/* ✅ Línea corregida con w-full */}
           <div className="w-full h-[2px] bg-gray-400 rounded" />
         </div>
 
         {/* Menú items */}
         <div className="mt-10 space-y-6 flex-1">
+          
+          {/* NUEVO ITEM: Inicio (con formato normal) */}
+          <MenuItem
+            title="Inicio"
+            icon={HomeIcon}
+            menuKey="inicio"
+            activeMenu={activeMenu}
+            toggleMenu={toggleMenu}
+            items={[
+              { label: "Ir al inicio", path: "/residente/home" },
+            ]}
+            onNavigate={handleNavigation}
+            menuItemClass={menuItemClass}
+          />
 
           <MenuItem
             title="Mis reportes"
@@ -102,15 +115,13 @@ export default function MenuResidente({ onClose, defaultActive }) {
             onNavigate={handleNavigation}
             menuItemClass={menuItemClass}
           />
-
         </div>
 
-        {/* ✅ Footer fuera del MenuItem, al fondo del sidebar */}
+        {/* Footer */}
         <div className="mt-8 pt-4 border-t border-white/20">
           <p className="text-xs text-white/40 text-center">Vista de residente</p>
           <p className="text-xs text-white/30 text-center mt-1">Fixly © 2026</p>
         </div>
-
       </div>
     </div>
   );
@@ -129,7 +140,6 @@ function MenuItem({
 }) {
   return (
     <div className="relative">
-
       <div
         onClick={() => toggleMenu(menuKey)}
         className={menuItemClass(menuKey)}
@@ -165,7 +175,6 @@ function MenuItem({
           </div>
         </div>
       )}
-
     </div>
   );
 }

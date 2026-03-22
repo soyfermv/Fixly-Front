@@ -29,6 +29,10 @@ import PagoSuscripcion from "./ViewPlanes/PagoSuscripcion";
 // Residente
 import ResidenteLayout from "./Residente/ResidenteLayout";
 import HomeResidente from "./Residente/View/HomeResidente";
+import ReportesResidente from "./Residente/View/Reportes/ReportesResidente";
+import PagosResidente from "./Residente/View/Pagos/PagosResidente";
+import PerfilResidente from "./Residente/View/Perfil/PerfilResidente";
+
 
 function App() {
   return (
@@ -86,6 +90,9 @@ function App() {
         }>
           <Route index element={<Navigate to="home" replace />} />
           <Route path="home" element={<HomeResidente />} />
+          <Route path="reportes" element={<ReportesResidente />} />
+          <Route path="pagos" element={<PagosResidente />} />
+          <Route path="perfil" element={<PerfilResidente />} />
         </Route>
 
         {/* ── Ruta desconocida → login ──────────────────────────────── */}
