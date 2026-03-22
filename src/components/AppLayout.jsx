@@ -7,9 +7,9 @@ import IconFinanzas from "../assets/Carpeta-icons/icon-finanzas.png";
 import IconFraccionamientos from "../assets/Carpeta-icons/icon-fraccionamiento.png";
 import IconOperacion from "../assets/Carpeta-icons/icon-operacion.png";
 import IconReportes from "../assets/Carpeta-icons/icon-reportes.png";
-import IconPerfil from "../assets/Carpeta-icons/perfil_imagen.png";
 import MenuDesplegable from "./MenuDesplegable";
 import { logoutService } from "../services/authServiceTemp";
+import { getInicialNombre } from "../helpers/helpers";
 
 const DashboardLayout = () => {
   const navigate = useNavigate();
@@ -20,7 +20,6 @@ const DashboardLayout = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   useEffect(() => {
-    // Carga el usuario desde localStorage al entrar
     const usuarioGuardado = localStorage.getItem("usuario");
     if (usuarioGuardado) {
       setUser(JSON.parse(usuarioGuardado));
@@ -64,6 +63,7 @@ const DashboardLayout = () => {
       case "/status": return "Proceso de pagos";
       case "/reportes": return "Informes";
       case "/reportes/seguimiento": return "Reportes Seguimiento";
+      case "/fraccionamiento": return "Datos del Fraccionamiento";
       default: return "Inicio";
     }
   };
@@ -83,25 +83,19 @@ const DashboardLayout = () => {
     return getTitulo().toUpperCase();
   };
 
-  const handleLogout = async () => {
-    try {
-      await logoutService();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      localStorage.removeItem("token");
-      localStorage.removeItem("usuario");
-      localStorage.removeItem("email");
-      setIsProfileOpen(false);
-      setUser(null);
-      navigate("/login");
-    }
+  const handleLogout = () => {
+    logoutService().catch(() => { });
+    localStorage.removeItem("token");
+    localStorage.removeItem("usuario");
+    localStorage.removeItem("email");
+    setIsProfileOpen(false);
+    setUser(null);
+    navigate("/login");
   };
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans overflow-hidden">
 
-      {/* OVERLAY MOBILE */}
       {isOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm"
@@ -109,14 +103,12 @@ const DashboardLayout = () => {
         />
       )}
 
-      {/* SIDEBAR */}
       <aside className={`
         fixed inset-y-0 left-0 z-50 transform transition-all duration-300 ease-in-out
         lg:relative lg:translate-x-0
         ${isOpen ? "translate-x-0 w-64 md:w-72" : "-translate-x-full lg:translate-x-0 w-0 lg:w-20"}
         bg-[#403E3D] text-white flex flex-col shadow-2xl
       `}>
-
         {isOpen ? (
           <MenuDesplegable
             onClose={() => setIsOpen(false)}
@@ -130,14 +122,12 @@ const DashboardLayout = () => {
             >
               <Menu className="w-6 h-6" />
             </button>
-
             <img
               src={Logo}
               alt="Fixly"
               onClick={() => navigate("/home")}
               className="w-12 mb-10 object-contain cursor-pointer"
             />
-
             <nav className="flex flex-col gap-8 items-center flex-1">
               {[
                 { icon: IconAdmin, key: "admin" },
@@ -164,12 +154,8 @@ const DashboardLayout = () => {
         )}
       </aside>
 
-      {/* CONTENIDO */}
       <div className="flex flex-col flex-1 h-screen overflow-hidden">
-
-        {/* TOPBAR */}
         <header className="h-16 md:h-20 bg-white px-4 md:px-8 flex justify-between items-center shadow-sm">
-
           <div className="flex items-center gap-4">
             <button
               className="lg:hidden p-2 hover:bg-gray-100 rounded-lg"
@@ -177,7 +163,6 @@ const DashboardLayout = () => {
             >
               <Menu className="w-6 h-6 text-gray-700" />
             </button>
-
             <h1 className="hidden sm:block font-bold text-gray-400 text-sm md:text-base">
               <span className="text-[#1632A6] uppercase">{getBreadcrumb()}</span>
             </h1>
@@ -189,11 +174,10 @@ const DashboardLayout = () => {
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className="flex items-center gap-3 bg-gray-50 hover:bg-gray-100 p-1.5 pr-4 rounded-full cursor-pointer"
               >
-                <img
-                  src={IconPerfil}
-                  alt="avatar"
-                  className="w-10 h-10 rounded-full object-cover"
-                />
+                {/* Avatar topbar */}
+                <div className="w-10 h-10 text-sm flex items-center justify-center rounded-full bg-[#1632A6] text-white font-bold">
+                  {getInicialNombre(user?.nombre)}
+                </div>
                 <span className="hidden sm:inline font-bold text-gray-700 text-sm">
                   {user?.nombre} {user?.apellido_paterno}
                 </span>
@@ -202,11 +186,10 @@ const DashboardLayout = () => {
               {isProfileOpen && (
                 <div className="absolute top-full right-0 mt-3 w-64 bg-white rounded-2xl shadow-2xl z-50">
                   <div className="p-6 text-center bg-gray-50 rounded-t-2xl">
-                    <img
-                      src={IconPerfil}
-                      className="w-16 h-16 rounded-full mx-auto mb-3 border-4 border-white shadow-md"
-                      alt="avatar"
-                    />
+                    {/* Avatar dropdown */}
+                    <div className="w-16 h-16 text-2xl flex items-center justify-center rounded-full bg-[#1632A6] text-white font-bold mx-auto mb-3 border-4 border-white shadow-md">
+                      {getInicialNombre(user?.nombre)}
+                    </div>
                     <h3 className="font-bold text-gray-800">
                       {user?.nombre} {user?.apellido_paterno} {user?.apellido_materno}
                     </h3>
@@ -214,7 +197,6 @@ const DashboardLayout = () => {
                       {user?.email}
                     </p>
                   </div>
-
                   <div className="p-4">
                     <button
                       onClick={handleLogout}
@@ -229,13 +211,11 @@ const DashboardLayout = () => {
           </div>
         </header>
 
-        {/* MAIN */}
         <main className="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-100">
           <div className="max-w-[1600px] mx-auto min-h-full">
             <Outlet />
           </div>
         </main>
-
       </div>
     </div>
   );
