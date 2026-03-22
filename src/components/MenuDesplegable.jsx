@@ -16,7 +16,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
     setActiveMenu(defaultActive);
   }, [defaultActive]);
 
-  // Toggle tipo acordeón
   const toggleMenu = (menu) => {
     setActiveMenu((prev) => (prev === menu ? null : menu));
   };
@@ -38,13 +37,10 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
     <div className="fixed inset-0 z-50 flex">
 
       {/* Overlay */}
-      <div
-        className="flex-1 bg-black/40"
-        onClick={onClose}
-      />
+      <div className="flex-1 bg-black/40" onClick={onClose} />
 
       {/* Sidebar */}
-      <div className="w-72 bg-[#403E3D] text-white p-6 overflow-y-auto">
+      <div className="w-72 bg-[#403E3D] text-white p-6 overflow-y-auto flex flex-col">
 
         {/* Botón cerrar */}
         <div className="flex justify-end">
@@ -67,10 +63,11 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             }}
             className="w-20 mb-4 cursor-pointer"
           />
-          <div className="w-75 h-[2px] bg-gray-400 rounded"></div>
+          <div className="w-65 h-[2px] bg-gray-400 rounded"></div>
         </div>
 
-        <div className="mt-10 space-y-6">
+        {/* Menú items */}
+        <div className="mt-10 space-y-6 flex-1">
 
           <MenuItem
             title="Administración"
@@ -147,6 +144,13 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
           />
 
         </div>
+
+        {/* Footer */}
+        <div className="mt-10 pt-10 border-t border-gray-500">
+          <p className="text-xs text-gray-400 text-center">Vista de administrador</p>
+          <p className="text-xs text-gray-500 text-center mt-1">Fixly © 2026</p>
+        </div>
+
       </div>
     </div>
   );
@@ -166,7 +170,6 @@ function MenuItem({
   return (
     <div className="relative">
 
-      {/* CLICK para abrir */}
       <div
         onClick={() => toggleMenu(menuKey)}
         className={menuItemClass(menuKey)}
