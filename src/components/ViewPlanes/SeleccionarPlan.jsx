@@ -43,6 +43,14 @@ const SeleccionarPlan = () => {
         setLoading(true);
         try {
             await updateFraccionamiento({ id_plan: planSeleccionado });
+
+            // Actualizar el fraccionamiento en localStorage con el plan elegido
+            const fraccionamientoActual = JSON.parse(localStorage.getItem("fraccionamiento") || "{}");
+            localStorage.setItem("fraccionamiento", JSON.stringify({
+                ...fraccionamientoActual,
+                id_plan: planSeleccionado
+            }));
+
             navigate("/home");
         } catch (err) {
             console.error(err);
@@ -50,15 +58,7 @@ const SeleccionarPlan = () => {
             setLoading(false);
         }
     };
-
-    const CheckIcon = () => (
-        <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
-            style={{ background: "#e6f1fb" }}>
-            <svg width="10" height="10" viewBox="0 0 10 10">
-                <path d="M2 5l2.5 2.5L8 3" stroke="#1632A6" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-            </svg>
-        </div>
-    );
+   
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-[#1f2c3a] to-[#0f1a25] flex flex-col items-center justify-center px-4 py-12">
