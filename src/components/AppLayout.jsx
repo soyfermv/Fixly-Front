@@ -196,6 +196,10 @@ const DashboardLayout = () => {
                     <p className="text-xs text-gray-500 mt-1">
                       {user?.email}
                     </p>
+                    {/* Badge del rol */}
+                    <span className="inline-block mt-2 text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">
+                      {user?.rol || "Administrador"}
+                    </span>
                   </div>
                   <div className="p-4">
                     <button
