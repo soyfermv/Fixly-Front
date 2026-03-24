@@ -1,32 +1,59 @@
-import React, { useState, useEffect } from 'react';import { X, UserPlus, Save } from 'lucide-react';
-import { ROLES_DATA } from '../../data/mockData';
+import React, { useState, useEffect } from 'react';
+import { X, UserPlus, Save } from 'lucide-react';
+import { getRoles } from '../../services/authServiceTemp'; // 👈 roles reales
 
 const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   if (!isOpen) return null;
-  const [form, setForm] = useState({ nombre: '', email: '', rol: '', celular: '' });
 
-    useEffect(() => {
-      if (isOpen) {
-        setForm({
-          nombre:  initialData?.nombre  || '',
-          email:   initialData?.email   || '',
-          rol:     initialData?.rol     || '',
-          celular: initialData?.celular || '',
-        });
-      }
-    }, [isOpen, initialData]);
+  const [form, setForm] = useState({
+    nombre:           '',
+    apellido_paterno: '',
+    apellido_materno: '',
+    email:            '',
+    password:         '',
+    id_rol:           '',
+    telefono:         '',
+  });
+  const [roles, setRoles] = useState([]);
+
+  // Cargar roles de la API
+  useEffect(() => {
+    getRoles().then(res => setRoles(res.data)).catch(console.error);
+  }, []);
+
+  // Llenar form al editar
+  useEffect(() => {
+    if (isOpen) {
+      setForm({
+        nombre:           initialData?.nombre           || '',
+        apellido_paterno: initialData?.apellido_paterno || '',
+        apellido_materno: initialData?.apellido_materno || '',
+        email:            initialData?.email            || '',
+        password:         '',                               // nunca pre-llenar password
+        id_rol:           initialData?.id_rol           || '',
+        telefono:         initialData?.telefono         || '',
+      });
+    }
+  }, [isOpen, initialData]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm(prev => ({ ...prev, [name]: value }));
   };
+
   const isEdit = mode === 'edit';
+
+  // Al editar, omitir password si viene vacío
+  const handleSubmit = () => {
+    const data = { ...form };
+    if (isEdit && !data.password) delete data.password;
+    onSave(data);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-      <div className="bg-white rounded-[2rem] p-8 relative w-[95%] max-w-md shadow-2xl border border-gray-100">
-        
-        {/* Botón cerrar */}
+      <div className="bg-white rounded-[2rem] p-8 relative w-[95%] max-w-md shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+
         <button onClick={onClose} className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 transition text-gray-400">
           <X size={20} />
         </button>
@@ -41,64 +68,70 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
             </h3>
           </div>
 
-          {/* Formulario */}
           <div className="space-y-4">
+
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Nombre Completo</label>
-              <input 
-                type="text" 
-                name='nombre'
-                value={form.nombre}
-                onChange={handleChange}
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Nombre</label>
+              <input type="text" name="nombre" value={form.nombre} onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                placeholder="Ej. Juan Pérez"
-              />
+                placeholder="Ej. Juan" />
             </div>
+
+            <div className="flex gap-3">
+              <div className="flex-1">
+                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Apellido paterno</label>
+                <input type="text" name="apellido_paterno" value={form.apellido_paterno} onChange={handleChange}
+                  className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
+                  placeholder="Pérez" />
+              </div>
+              <div className="flex-1">
+                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Apellido materno</label>
+                <input type="text" name="apellido_materno" value={form.apellido_materno} onChange={handleChange}
+                  className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
+                  placeholder="García" />
+              </div>
+            </div>
+
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Correo Electrónico</label>
-              <input 
-                type="email" 
-                name='email'
-                value={form.email}
-                onChange={handleChange}
-                defaultValue={initialData?.email || ''}
+              <input type="email" name="email" value={form.email} onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                placeholder="Ej. usuario@fixly.mx"
-              />
+                placeholder="usuario@ejemplo.mx" />
             </div>
+
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">
+                {isEdit ? 'Nueva contraseña (dejar vacío para no cambiar)' : 'Contraseña'}
+              </label>
+              <input type="password" name="password" value={form.password} onChange={handleChange}
+                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
+                placeholder="Mínimo 8 caracteres" />
+            </div>
+
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Rol del Sistema</label>
-              <select 
-                name='rol'
-                onChange={handleChange}
-                value={form.rol}
-                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 appearance-none cursor-pointer"
-              >
+              <select name="id_rol" value={form.id_rol} onChange={handleChange}
+                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 appearance-none cursor-pointer">
                 <option value="" disabled>Selecciona un rol</option>
-                {ROLES_DATA.map((rol) => (
-                  <option key={rol.id} value={rol.nombre}>
+                {roles.map((rol) => (
+                  <option key={rol.id} value={rol.id}> {/* 👈 value = id, no nombre */}
                     {rol.nombre}
                   </option>
                 ))}
               </select>
             </div>
+
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Número Celular</label>
-              <input
-                name='celular' 
-                type="text" 
-                value={form.celular}
-                onChange={handleChange}
+              <input type="text" name="telefono" value={form.telefono} onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                placeholder="Ej. 999 000 0000"
-              />
+                placeholder="Ej. 999 000 0000" />
             </div>
+
           </div>
 
-          <button
-            onClick={() => onSave(form)}
-            className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
-          >
+          <button onClick={handleSubmit}
+            className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2">
             {isEdit ? 'Actualizar Cambios' : 'Guardar Usuario'} <Save size={18} />
           </button>
         </div>
