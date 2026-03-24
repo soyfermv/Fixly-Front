@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { USUARIOS_DATA } from '../../data/mockData';
-import { UserPlus, Search, Pencil, Trash2, Mail, ShieldCheck } from 'lucide-react';
+import { getUsuarios, createUsuario, updateUsuario, deleteUsuario } from '../../services/authServiceTemp'; 
+import { UserPlus, Search, Pencil, Trash2, Mail } from 'lucide-react';
 import UsuarioFormModal from './UsuarioFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import Pagination from '../Paginacion';
 
 const ListadoUsuario = () => {
-const [usuarios, setUsuarios] = useState(USUARIOS_DATA);
+  const [usuarios, setUsuarios] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -14,32 +15,70 @@ const [usuarios, setUsuarios] = useState(USUARIOS_DATA);
   const [currentPage, setCurrentPage] = useState(1);
   const [usersPerPage, setUsersPerPage] = useState(() => Number(localStorage.getItem('usuarios_perPage')) || 5);
 
-  const indexOfLast = currentPage * usersPerPage;
+  // 👇 Cargar usuarios al montar
+  useEffect(() => {
+    fetchUsuarios();
+  }, []);
+
+  const fetchUsuarios = async () => {
+    try {
+      setLoading(true);
+      const res = await getUsuarios();
+      setUsuarios(res.data);
+    } catch (error) {
+      console.error('Error al cargar usuarios:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const indexOfLast  = currentPage * usersPerPage;
   const indexOfFirst = indexOfLast - usersPerPage;
   const currentUsers = usuarios.slice(indexOfFirst, indexOfLast);
-  const totalPages = Math.ceil(usuarios.length / usersPerPage);
+  const totalPages   = Math.ceil(usuarios.length / usersPerPage);
 
-  const handlePageSizeChange = (newSize) => { 
-    setUsersPerPage(newSize); 
-    setCurrentPage(1); 
-    localStorage.setItem('usuarios_perPage', newSize); 
+  const handlePageSizeChange = (newSize) => {
+    setUsersPerPage(newSize);
+    setCurrentPage(1);
+    localStorage.setItem('usuarios_perPage', newSize);
   };
-  const handleSave = (formData) => {
-  if (modalMode === 'add') {
-    const nuevoId = Math.max(...usuarios.map(u => u.id)) + 1;
-    setUsuarios(prev => [...prev, { id: nuevoId, ...formData }]);
-  } else {
-    setUsuarios(prev => prev.map(u => u.id === selectedUser.id ? { ...u, ...formData } : u));
-  }
-  setIsFormOpen(false);
-};
-  const handleConfirmDelete = () => {
-  setUsuarios(prev => prev.filter(u => u.id !== selectedUser.id));
-  setIsDeleteOpen(false);
-  }
-  const handleOpenAdd = () => { setModalMode('add'); setSelectedUser(null); setIsFormOpen(true); };
-  const handleOpenEdit = (user) => { setModalMode('edit'); setSelectedUser(user); setIsFormOpen(true); };
+
+  // 👇 Crear o editar contra la API
+  const handleSave = async (formData) => {
+    try {
+      if (modalMode === 'add') {
+        await createUsuario(formData);
+      } else {
+        await updateUsuario(selectedUser.id, formData);
+      }
+      await fetchUsuarios(); // recargar lista actualizada
+      setIsFormOpen(false);
+    } catch (error) {
+      console.error('Error al guardar usuario:', error);
+    }
+  };
+
+  // 👇 Eliminar contra la API
+  const handleConfirmDelete = async () => {
+    try {
+      await deleteUsuario(selectedUser.id);
+      await fetchUsuarios();
+      setIsDeleteOpen(false);
+    } catch (error) {
+      console.error('Error al eliminar usuario:', error);
+    }
+  };
+
+  const handleOpenAdd    = ()     => { setModalMode('add');  setSelectedUser(null); setIsFormOpen(true); };
+  const handleOpenEdit   = (user) => { setModalMode('edit'); setSelectedUser(user); setIsFormOpen(true); };
   const handleOpenDelete = (user) => { setSelectedUser(user); setIsDeleteOpen(true); };
+
+  // 👇 Mientras carga
+  if (loading) return (
+    <div className="w-full p-6 flex justify-center items-center min-h-screen bg-gray-100">
+      <p className="text-gray-400 text-lg">Cargando usuarios...</p>
+    </div>
+  );
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
@@ -54,8 +93,8 @@ const [usuarios, setUsuarios] = useState(USUARIOS_DATA);
           </div>
           <button className="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-colors text-sm md:text-base w-full md:w-auto">Filtrar</button>
           <button onClick={handleOpenAdd} className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base w-full md:w-auto">
-          <span className="whitespace-nowrap">Agregar usuario</span><UserPlus size={18} />
-        </button>
+            <span className="whitespace-nowrap">Agregar usuario</span><UserPlus size={18} />
+          </button>
         </div>
 
         <div className="overflow-x-auto scrollbar-hide">
@@ -73,30 +112,27 @@ const [usuarios, setUsuarios] = useState(USUARIOS_DATA);
               {currentUsers.map((user) => (
                 <tr key={user.id} className="bg-gray-50 group">
                   <td className="py-3 px-6 font-semibold text-gray-700 text-center rounded-l-2xl whitespace-nowrap">
-                    {user.nombre}
+                    {user.nombre} {user.apellido_paterno}  {/* 👈 ajustar al campo real */}
                   </td>
-                  
                   <td className="py-3 px-6 font-medium text-gray-600 text-center whitespace-nowrap">
                     <div className="flex items-center justify-center gap-2">
                       <Mail size={14} className="text-gray-400" />
                       {user.email}
                     </div>
                   </td>
-                  <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap rounded-l-2xl">
+                  <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap">
                     <span className="bg-gray-100 text-gray-700 px-6 py-2 rounded-full font-medium text-sm whitespace-nowrap inline-block">
-                      {user.rol}
+                      {user.rol?.nombre ?? user.id_rol}  {/* 👈 si el back hace with('rol') */}
                     </span>
                   </td>
-
                   <td className="py-3 px-6 text-center whitespace-nowrap">
-                    <a href={`tel:${user.celular}`} className="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-500 px-3 py-1.5 rounded-xl transition-all">
+                    <a href={`tel:${user.telefono}`} className="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-500 px-3 py-1.5 rounded-xl transition-all">
                       <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                       </svg>
-                      <span className="text-sm font-medium tabular-nums">{user.celular}</span>
+                      <span className="text-sm font-medium tabular-nums">{user.telefono}</span>
                     </a>
                   </td>
-
                   <td className="rounded-r-2xl">
                     <div className="flex justify-center gap-3">
                       <button onClick={() => handleOpenEdit(user)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm">
@@ -112,10 +148,11 @@ const [usuarios, setUsuarios] = useState(USUARIOS_DATA);
             </tbody>
           </table>
         </div>
+
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={usuarios.length} pageSize={usersPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
       </div>
 
-      <UsuarioFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedUser} onSave={handleSave}/>
+      <UsuarioFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedUser} onSave={handleSave} />
       <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedUser?.nombre} onConfirm={handleConfirmDelete} />
     </div>
   );
