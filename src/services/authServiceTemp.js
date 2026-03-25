@@ -84,7 +84,6 @@ export const deleteReporte = (id) => api.delete(`/reportes/${id}`);
 export const getSeguimientos = (id_reporte) => api.get(`/seguimiento-reporte?id_reporte=${id_reporte}`);
 export const createSeguimiento = (data) => api.post("/seguimiento-reporte", data);
 // data = { id_reporte, comentario, estatus, imagen? }
-export const deleteAviso = (id)       => api.delete(`/avisos/${id}`);
 
 //Lotes-usuarios
 export const getLotesUsuarios  = ()       => api.get('/lotes-usuarios');
