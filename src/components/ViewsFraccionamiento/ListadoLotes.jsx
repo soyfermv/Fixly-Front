@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { getLotes, createLote, updateLote, deleteLote } from '../../services/authServiceTemp';
 import LoteFormModal from './LoteFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
-import { Plus, Pencil, Trash2, Search } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, UserPlus } from 'lucide-react';
 import Pagination from '../Paginacion';
+import AsignarPropietarioModal from './AsignarPropiedadModal';
 
 const ListadoLotes = () => {
   const [lotes, setLotes] = useState([]);
@@ -14,10 +15,12 @@ const ListadoLotes = () => {
   const [modalMode, setModalMode] = useState('add');
   const [currentPage, setCurrentPage] = useState(1);
   const [lotesPerPage, setLotesPerPage] = useState(() => Number(localStorage.getItem('lotes_perPage')) || 5);
+  const [isPropietarioOpen, setIsPropietarioOpen] = useState(false);
 
   useEffect(() => {
     fetchLotes();
   }, []);
+  const handleOpenPropietario = (lote) => { setSelectedLote(lote); setIsPropietarioOpen(true); };
 
   const fetchLotes = async () => {
     try {
@@ -124,7 +127,7 @@ const ListadoLotes = () => {
               {currentLotes.map((lote) => (
                 <tr key={lote.id} className="bg-gray-50">
                   <td className="py-5 px-6 font-semibold text-gray-700 text-center rounded-l-2xl whitespace-nowrap">
-                    Mza {lote.manzana} — Lote {lote.numero}
+                    {lote.manzana} — Lote {lote.numero}
                   </td>
                   <td className="py-5 px-6 text-center whitespace-nowrap">
                     {lote.tiene_adeudo
@@ -141,11 +144,14 @@ const ListadoLotes = () => {
                   </td>
                   <td className="py-5 px-6 font-medium text-gray-600 text-center whitespace-nowrap">
                     {lote.propietario
-                      ? `${lote.propietario.nombre} ${lote.propietario.apellido_paterno}`
+                      ? `${lote.propietario?.usuario?.nombre} ${lote.propietario?.usuario?.apellido_paterno}`
                       : 'Sin propietario'}
                   </td>
                   <td className="py-5 px-6 rounded-r-2xl">
                     <div className="flex justify-center gap-3">
+                    <button onClick={() => handleOpenPropietario(lote)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-blue-100 hover:bg-blue-500 hover:text-white text-blue-600 transition-all shadow-sm" title="Asignar propietario">
+                    <UserPlus size={16} />
+                  </button>
                       <button onClick={() => handleOpenEdit(lote)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm">
                         <Pencil size={16} />
                       </button>
@@ -162,7 +168,7 @@ const ListadoLotes = () => {
 
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={lotes.length} pageSize={lotesPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
       </div>
-
+      <AsignarPropietarioModal isOpen={isPropietarioOpen} onClose={() => setIsPropietarioOpen(false)} lote={selectedLote} onSave={() => { setIsPropietarioOpen(false); fetchLotes(); }}/>
       <LoteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedLote} onSave={handleSave} />
       <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={`Lote ${selectedLote?.numero} Mza ${selectedLote?.manzana}`} onConfirm={handleConfirmDelete} />
     </div>
