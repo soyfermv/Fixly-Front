@@ -48,15 +48,20 @@ const ResidenteLayout = () => {
 
   const isActive = (menuKey) => selectedMenu === menuKey;
 
-  const handleLogout = () => {
-    logoutService().catch(() => {});
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario");
-    localStorage.removeItem("fraccionamiento");
-    setIsProfileOpen(false);
-    setUser(null);
-    navigate("/login");
-  };
+   const handleLogout = async () => {
+   try {
+     await logoutService(); 
+   } catch (error) {
+     console.error('Error al cerrar sesión:', error);
+   } finally {
+     localStorage.removeItem("token");
+     localStorage.removeItem("usuario");
+     localStorage.removeItem("email");
+     setIsProfileOpen(false);
+     setUser(null);
+     navigate("/login");
+   }
+ };
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans overflow-hidden">
