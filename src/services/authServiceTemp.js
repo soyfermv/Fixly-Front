@@ -1,60 +1,76 @@
 import api from "./Api";
 
 // Login - Registro
-export const loginService    = (form) => api.post("/auth/login", form);
+export const loginService = (form) => api.post("/auth/login", form);
 export const registroService = (form) => api.post("/auth/registro", form);
-export const logoutService   = ()     => api.post("/auth/logout");
+export const logoutService = () => api.post("/auth/logout");
 
 // Fraccionamiento
-export const getFraccionamiento    = ()     => api.get("/fraccionamiento");
+export const getFraccionamiento = () => api.get("/fraccionamiento");
 export const updateFraccionamiento = (data) => api.put("/fraccionamiento", data);
 
 // Roles
-export const getRoles  = ()         => api.get("/roles");
-export const createRol = (data)     => api.post("/roles", data);
+export const getRoles = () => api.get("/roles");
+export const createRol = (data) => api.post("/roles", data);
 export const updateRol = (id, data) => api.put(`/roles/${id}`, data);
-export const deleteRol = (id)       => api.delete(`/roles/${id}`);
+export const deleteRol = (id) => api.delete(`/roles/${id}`);
 
 // Módulos
 export const getModulos = () => api.get("/modulos");
 
 // Permisos
-export const getPermisos    = ()         => api.get("/permisos");
-export const createPermiso  = (data)     => api.post("/permisos", data);
-export const updatePermiso  = (id, data) => api.put(`/permisos/${id}`, data);
-export const deletePermiso  = (id)       => api.delete(`/permisos/${id}`);
+export const getPermisos = () => api.get("/permisos");
+export const createPermiso = (data) => api.post("/permisos", data);
+export const updatePermiso = (id, data) => api.put(`/permisos/${id}`, data);
+export const deletePermiso = (id) => api.delete(`/permisos/${id}`);
 
 // Planes
 export const getPlanes = () => api.get("/planes");
 
 // Estatus de lotes
-export const getEstatusLote    = ()         => api.get("/estatus-lote");
-export const createEstatusLote = (data)     => api.post("/estatus-lote", data);
+export const getEstatusLote = () => api.get("/estatus-lote");
+export const createEstatusLote = (data) => api.post("/estatus-lote", data);
 export const updateEstatusLote = (id, data) => api.put(`/estatus-lote/${id}`, data);
-export const deleteEstatusLote = (id)       => api.delete(`/estatus-lote/${id}`);
+export const deleteEstatusLote = (id) => api.delete(`/estatus-lote/${id}`);
 
 // Acciones
-export const getAcciones   = ()         => api.get("/acciones");
-export const createAccion  = (data)     => api.post("/acciones", data);
-export const updateAccion  = (id, data) => api.put(`/acciones/${id}`, data);
-export const deleteAccion  = (id)       => api.delete(`/acciones/${id}`);
+export const getAcciones = () => api.get("/acciones");
+export const createAccion = (data) => api.post("/acciones", data);
+export const updateAccion = (id, data) => api.put(`/acciones/${id}`, data);
+export const deleteAccion = (id) => api.delete(`/acciones/${id}`);
 
 // Usuarios
-export const getUsuarios   = ()         => api.get("/usuarios");
-export const getUsuario    = (id)       => api.get(`/usuarios/${id}`);
-export const createUsuario = (data)     => api.post("/usuarios", data);
+export const getUsuarios = () => api.get("/usuarios");
+export const getUsuario = (id) => api.get(`/usuarios/${id}`);
+export const createUsuario = (data) => api.post("/usuarios", data);
 export const updateUsuario = (id, data) => api.put(`/usuarios/${id}`, data);
-export const deleteUsuario = (id)       => api.delete(`/usuarios/${id}`);
+export const deleteUsuario = (id) => api.delete(`/usuarios/${id}`);
 
-// Lotes 
-export const getLotes   = ()         => api.get("/lotes");
-export const getLote    = (id)       => api.get(`/lotes/${id}`);
-export const createLote = (data)     => api.post("/lotes", data);
+// Lotes
+export const getLotes = () => api.get("/lotes");
+export const getLote = (id) => api.get(`/lotes/${id}`);
+export const createLote = (data) => api.post("/lotes", data);
 export const updateLote = (id, data) => api.put(`/lotes/${id}`, data);
-export const deleteLote = (id)       => api.delete(`/lotes/${id}`);
+export const deleteLote = (id) => api.delete(`/lotes/${id}`);
 
 // Avisos
-export const getAvisos   = ()         => api.get("/avisos");
-export const createAviso = (data)     => api.post("/avisos", data);
+export const getAvisos = () => api.get("/avisos");
+export const createAviso = (data) => api.post("/avisos", data);
 export const updateAviso = (id, data) => api.put(`/avisos/${id}`, data);
-export const deleteAviso = (id)       => api.delete(`/avisos/${id}`);
+export const deleteAviso = (id) => api.delete(`/avisos/${id}`);
+
+// Reportes
+export const getReportes = () => api.get("/reportes");
+export const getReporte = (id) => api.get(`/reportes/${id}`);
+export const createReporte = (data) =>
+    api.post("/reportes", data, {
+        headers: {
+            "Content-Type": "multipart/form-data"
+        }
+    }); export const updateReporte = (id, data) => api.put(`/reportes/${id}`, data);
+export const deleteReporte = (id) => api.delete(`/reportes/${id}`);
+
+// 👇 NUEVO — Seguimiento de reportes
+export const getSeguimientos = (id_reporte) => api.get(`/seguimiento-reporte?id_reporte=${id_reporte}`);
+export const createSeguimiento = (data) => api.post("/seguimiento-reporte", data);
+// data = { id_reporte, comentario, estatus, imagen? }
