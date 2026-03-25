@@ -9,6 +9,9 @@ export const logoutService   = ()     => api.post("/auth/logout");
 export const getFraccionamiento    = ()     => api.get("/fraccionamiento");
 export const updateFraccionamiento = (data) => api.put("/fraccionamiento", data);
 
+//codigo postal
+export const getCodigosPostales = (cp) => api.get(`/codigo-postal/${cp}`);
+
 // Roles
 export const getRoles  = ()         => api.get("/roles");
 export const createRol = (data)     => api.post("/roles", data);
@@ -45,6 +48,13 @@ export const getUsuario    = (id)       => api.get(`/usuarios/${id}`);
 export const createUsuario = (data)     => api.post("/usuarios", data);
 export const updateUsuario = (id, data) => api.put(`/usuarios/${id}`, data);
 export const deleteUsuario = (id)       => api.delete(`/usuarios/${id}`);
+// Residentes
+export const getResidentes   = ()         => api.get("/residentes");
+export const getResidente    = (id)       => api.get(`/residentes/${id}`);
+export const createResidente = (data)     => api.post("/residentes", data);
+export const updateResidente = (id, data) => api.put(`/residentes/${id}`, data);
+export const deleteResidente = (id)       => api.delete(`/residentes/${id}`);
+export const getTipoResidente =(id) => api.get("/tipo_residente");
 
 // Lotes 
 export const getLotes   = ()         => api.get("/lotes");
@@ -58,3 +68,9 @@ export const getAvisos   = ()         => api.get("/avisos");
 export const createAviso = (data)     => api.post("/avisos", data);
 export const updateAviso = (id, data) => api.put(`/avisos/${id}`, data);
 export const deleteAviso = (id)       => api.delete(`/avisos/${id}`);
+
+//Lotes-usuarios
+export const getLotesUsuarios  = ()       => api.get('/lotes-usuarios');
+export const createLoteUsuario = (data)   => api.post('/lotes-usuarios', data);
+export const deleteLoteUsuario = (id)     => api.delete(`/lotes-usuarios/${id}`);
+export const getTiposResidente = ()       => api.get('/tipos-residente');
