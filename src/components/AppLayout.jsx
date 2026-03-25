@@ -44,29 +44,31 @@ const DashboardLayout = () => {
     }
   }, [location.pathname]);
 
-  const getTitulo = () => {
-    switch (location.pathname) {
-      case "/registro": return "Registro";
-      case "/login": return "Login";
-      case "/lotes": return "Lotes";
-      case "/residentes": return "Residentes";
-      case "/home": return "Home";
-      case "/usuarios": return "Usuarios";
-      case "/roles": return "Roles";
-      case "/permisos": return "Permisos";
-      case "/bitacora": return "Bitácora";
-      case "/avisos": return "Avisos";
-      case "/pagos": return "Pagos";
-      case "/concepto/pagos": return "Concepto Pagos";
-      case "/cargo/pago": return "Cargo Pagos";
-      case "/acciones": return "Servicios del Fraccionamiento";
-      case "/status": return "Proceso de pagos";
-      case "/reportes": return "Informes";
-      case "/reportes/seguimiento": return "Reportes Seguimiento";
-      case "/fraccionamiento": return "Datos del Fraccionamiento";
-      default: return "Inicio";
-    }
-  };
+ const getTitulo = () => {
+  const path = location.pathname;
+
+  if (path.startsWith("/reportes/seguimiento")) return "Reportes Seguimiento";
+  if (path.startsWith("/reportes")) return "Reportes";
+
+  if (path === "/registro") return "Registro";
+  if (path === "/login") return "Login";
+  if (path === "/lotes") return "Lotes";
+  if (path === "/residentes") return "Residentes";
+  if (path === "/home") return "Home";
+  if (path === "/usuarios") return "Usuarios";
+  if (path === "/roles") return "Roles";
+  if (path === "/permisos") return "Permisos";
+  if (path === "/bitacora") return "Bitácora";
+  if (path === "/avisos") return "Avisos";
+  if (path === "/pagos") return "Pagos";
+  if (path === "/concepto/pagos") return "Concepto Pagos";
+  if (path === "/cargo/pago") return "Cargo Pagos";
+  if (path === "/acciones") return "Servicios del Fraccionamiento";
+  if (path === "/status") return "Proceso de pagos";
+  if (path === "/fraccionamiento") return "Datos del Fraccionamiento";
+
+  return "Inicio";
+};
 
   const getBreadcrumb = () => {
     const path = location.pathname;
@@ -83,15 +85,20 @@ const DashboardLayout = () => {
     return getTitulo().toUpperCase();
   };
 
-  const handleLogout = () => {
-    logoutService().catch(() => { });
+  const handleLogout = async () => {
+  try {
+    await logoutService(); 
+  } catch (error) {
+    console.error('Error al cerrar sesión:', error);
+  } finally {
     localStorage.removeItem("token");
     localStorage.removeItem("usuario");
     localStorage.removeItem("email");
     setIsProfileOpen(false);
     setUser(null);
     navigate("/login");
-  };
+  }
+};
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans overflow-hidden">
