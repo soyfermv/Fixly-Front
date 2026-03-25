@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect,useRef } from "react";
 import { Save, Building2, Pencil } from "lucide-react";
 import { getFraccionamiento, updateFraccionamiento, getPlanes } from "../../services/authServiceTemp";
+import { getCodigosPostales } from "../../services/authServiceTemp";
 
 const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
   const [form, setForm] = useState({
+    
     nombre: "",
     calle: "",
     num_exterior: "",
@@ -17,11 +19,14 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
     id_plan: "",
     activo: true,
   });
-
+const timeoutRef = useRef(null);
   const [planes, setPlanes] = useState([]);
   const [editando, setEditando] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mensaje, setMensaje] = useState("");
+
+  const [colonias, setColonias] = useState([]);
+  const [loadingCP, setLoadingCP] = useState(false);
 
   useEffect(() => {
     getFraccionamiento()
@@ -47,7 +52,47 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm({ ...form, [name]: type === "checkbox" ? checked : value });
+    const newValue = type === "checkbox" ? checked : value;
+    setForm({ ...form, [name]: newValue });
+
+    if (name === "codigo_postal") {
+  if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+  timeoutRef.current = setTimeout(() => {
+    buscarCodigoPostal(value);
+  }, 500);
+}
+  };
+
+  const buscarCodigoPostal = async (cp) => {
+    if (cp.length !== 5) { 
+  setColonias([]); 
+  setForm(prev => ({
+    ...prev,
+    estado: "",
+    municipio: "",
+    colonia: ""
+  }));
+  return; 
+    }
+    setLoadingCP(true);
+    try {
+      const res = await getCodigosPostales(cp);
+      const data = res.data;
+
+      setColonias(data.colonias ?? []);
+      setForm(prev => ({
+        ...prev,
+        estado:    data.estado    ?? prev.estado,
+        municipio: data.municipio ?? prev.municipio,
+        colonia:   data.colonias?.[0] ?? prev.colonia,
+      }));
+    } catch (err) {
+      console.error("CP no encontrado:", err);
+      setColonias([]);
+    } finally {
+      setLoadingCP(false);
+    }
   };
 
   const handleSave = async () => {
@@ -145,29 +190,40 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className={labelClass}>Colonia</label>
-                <input type="text" name="colonia" value={form.colonia} onChange={handleChange}
-                  disabled={!editando} placeholder="Colonia"
-                  className={inputClass(!editando)} />
+                {colonias.length > 0 ? (
+                  <select name="colonia" value={form.colonia} onChange={handleChange}
+                    disabled={!editando} className={inputClass(!editando)}>
+                    {colonias.map((c, i) => <option key={i} value={c}>{c}</option>)}
+                  </select>
+                ) : (
+                  <input type="text" name="colonia" value={form.colonia} onChange={handleChange}
+                    disabled={!editando} placeholder="Colonia" className={inputClass(!editando)} />
+                )}
               </div>
               <div>
                 <label className={labelClass}>Código postal</label>
-                <input type="text" name="codigo_postal" value={form.codigo_postal} onChange={handleChange}
-                  disabled={!editando} placeholder="97000"
-                  className={inputClass(!editando)} />
+                <div className="relative">
+                  <input type="text" name="codigo_postal" value={form.codigo_postal}
+                    onChange={handleChange} disabled={!editando} placeholder="97000"
+                    maxLength={5} className={inputClass(!editando)} />
+                  {loadingCP && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 mt-0.5">
+                      <div className="w-4 h-4 border-2 border-[#1632A6] border-t-transparent rounded-full animate-spin" />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className={labelClass}>Municipio</label>
                 <input type="text" name="municipio" value={form.municipio} onChange={handleChange}
-                  disabled={!editando} placeholder="Municipio"
-                  className={inputClass(!editando)} />
+                  disabled={!editando} placeholder="Municipio" className={inputClass(!editando)} />
               </div>
               <div>
                 <label className={labelClass}>Estado</label>
                 <input type="text" name="estado" value={form.estado} onChange={handleChange}
-                  disabled={!editando} placeholder="Estado"
-                  className={inputClass(!editando)} />
+                  disabled={!editando} placeholder="Estado" className={inputClass(!editando)} />
               </div>
             </div>
           </div>
