@@ -1,13 +1,19 @@
-import React, { useState } from 'react';
-import { CONCEPTOS_DATA, USUARIOS_DATA } from '../../data/mockData'; 
-import { Plus, Eye, Pencil, Trash2, Search } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Plus, Pencil, Trash2, Search, Loader2 } from 'lucide-react';
 import ConceptoFormModal from './ConceptoFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import Pagination from '../Paginacion';
+// Importamos los servicios reales
+import {
+  getConceptosPago,
+  createConceptoPago,
+  updateConceptoPago,
+  deleteConceptoPago,
+} from '../../services/authServiceTemp';
 
 const ConceptoPagos = () => {
-  // Se habilitó setConceptos para manejar las actualizaciones del estado
-  const [conceptos, setConceptos] = useState(CONCEPTOS_DATA);
+  const [conceptos, setConceptos] = useState([]); // Iniciamos vacío
+  const [loading, setLoading] = useState(false);
   const [conceptoSeleccionado, setConceptoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -17,7 +23,24 @@ const ConceptoPagos = () => {
     () => Number(localStorage.getItem('conceptos_perPage')) || 5
   );
 
-  const indexOfLast  = currentPage * conceptosPerPage;
+  // 1. Cargar datos del servidor al montar
+  useEffect(() => {
+    fetchConceptos();
+  }, []);
+
+  const fetchConceptos = async () => {
+    setLoading(true);
+    try {
+      const res = await getConceptosPago();
+      setConceptos(res.data);
+    } catch (error) {
+      console.error('Error al cargar conceptos:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const indexOfLast = currentPage * conceptosPerPage;
   const indexOfFirst = indexOfLast - conceptosPerPage;
   const currentConceptos = conceptos.slice(indexOfFirst, indexOfLast);
   const totalPages = Math.ceil(conceptos.length / conceptosPerPage);
@@ -28,43 +51,48 @@ const ConceptoPagos = () => {
     localStorage.setItem('conceptos_perPage', newSize);
   };
 
-  // Lógica para Guardar y Editar
-  const handleSave = (formData) => {
-    if (modalMode === 'add') {
-      const nuevoId = conceptos.length > 0 ? Math.max(...conceptos.map(c => c.id)) + 1 : 1;
-      setConceptos(prev => [...prev, { id: nuevoId, ...formData }]);
-    } else {
-      setConceptos(prev => prev.map(c => c.id === conceptoSeleccionado.id ? { ...c, ...formData } : c));
+  // 2. Lógica para Guardar y Editar en el Servidor
+  const handleSave = async (formData) => {
+    try {
+      if (modalMode === 'add') {
+        await createConceptoPago(formData);
+      } else {
+        await updateConceptoPago(conceptoSeleccionado.id, formData);
+      }
+      await fetchConceptos(); // Refrescar lista
+      setIsFormOpen(false);
+    } catch (error) {
+      console.error('Error al guardar concepto:', error);
     }
-    setIsFormOpen(false);
   };
 
-  // Lógica para Eliminar
-  const handleConfirmDelete = () => {
-    setConceptos(prev => prev.filter(c => c.id !== conceptoSeleccionado.id));
-    setIsDeleteOpen(false);
+  // 3. Lógica para Eliminar en el Servidor
+  const handleConfirmDelete = async () => {
+    try {
+      if (conceptoSeleccionado) {
+        await deleteConceptoPago(conceptoSeleccionado.id);
+        await fetchConceptos();
+      }
+      setIsDeleteOpen(false);
+    } catch (error) {
+      console.error('Error al eliminar concepto:', error);
+    }
   };
 
-  const handleOpenAdd = () => {
-    setModalMode('add');
-    setConceptoSeleccionado(null);
-    setIsFormOpen(true);
-  };
-
-  const handleOpenEdit = (concepto) => {
-    setModalMode('edit');
-    setConceptoSeleccionado(concepto);
-    setIsFormOpen(true);
-  };
-
-  const handleOpenDelete = (concepto) => {
-    setConceptoSeleccionado(concepto);
-    setIsDeleteOpen(true);
-  };
+  const handleOpenAdd = () => { setModalMode('add'); setConceptoSeleccionado(null); setIsFormOpen(true); };
+  const handleOpenEdit = (concepto) => { setModalMode('edit'); setConceptoSeleccionado(concepto); setIsFormOpen(true); };
+  const handleOpenDelete = (concepto) => { setConceptoSeleccionado(concepto); setIsDeleteOpen(true); };
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative">
+        
+        {/* Indicador de carga */}
+        {loading && (
+          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10 flex items-center justify-center rounded-[2rem]">
+            <Loader2 className="animate-spin text-[#1632A6]" size={40} />
+          </div>
+        )}
 
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
@@ -111,7 +139,6 @@ const ConceptoPagos = () => {
             <tbody>
               {currentConceptos.map((concepto) => (
                 <tr key={concepto.id} className="bg-gray-50 transition-colors">
-
                   <td className="py-5 px-6 font-semibold text-gray-700 whitespace-nowrap rounded-l-2xl">
                     {concepto.nombre}
                   </td>
@@ -154,24 +181,12 @@ const ConceptoPagos = () => {
                     {concepto.dias_gracia} días
                   </td>
 
-
                   <td className="py-5 px-6 rounded-r-2xl whitespace-nowrap">
                     <div className="flex justify-center gap-3">      
-                      <button
-                        onClick={() => handleOpenEdit(concepto)}
-                        className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm"
-                      >
-                        <Pencil size={16} />
-                      </button>
-                      <button
-                        onClick={() => handleOpenDelete(concepto)}
-                        className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"
-                      >
-                        <Trash2 size={16} />
-                      </button>
+                      <button onClick={() => handleOpenEdit(concepto)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm"><Pencil size={16} /></button>
+                      <button onClick={() => handleOpenDelete(concepto)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"><Trash2 size={16} /></button>
                     </div>
                   </td>
-
                 </tr>
               ))}
             </tbody>
@@ -186,10 +201,8 @@ const ConceptoPagos = () => {
           onPageChange={setCurrentPage}
           onPageSizeChange={handlePageSizeChange}
         />
-
       </div>
 
-      {/* Se vincularon handleSave y handleConfirmDelete */}
       <ConceptoFormModal
         isOpen={isFormOpen}
         onClose={() => setIsFormOpen(false)}
@@ -204,7 +217,6 @@ const ConceptoPagos = () => {
         userName={`el concepto "${conceptoSeleccionado?.nombre}"`}
         onConfirm={handleConfirmDelete}
       />
-
     </div>
   );
 };
