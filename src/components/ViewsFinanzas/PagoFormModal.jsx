@@ -1,50 +1,84 @@
-import React, { useState, useEffect } from 'react'; // Se agregaron hooks
-import { X, DollarSign, Save } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, DollarSign, Save, Loader2 } from 'lucide-react';
+// Importamos el servicio para traer los cargos
+import { getCargos } from '../../services/authServiceTemp';
 
 const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-    if (!isOpen) return null;
-
-    // 1. Estado local para capturar todos los campos del pago
+    const [cargosPendientes, setCargosPendientes] = useState([]);
+    const [loadingCargos, setLoadingCargos] = useState(false);
+    
+    // Estado local adaptado a la base de datos
     const [form, setForm] = useState({
-        usuario: '',
-        email: '',
-        fraccionamiento: '',
-        lote: '',
-        concepto: '',
+        id_cargo: '',
         monto: '',
-        metodo: '',
-        statusId: '2' // Por defecto "Por pagar"
+        metodo_pago: '',
+        referencia: '',
+        // Campos de solo lectura para mostrar info al usuario
+        usuario_info: '',
+        concepto_info: ''
     });
 
-    // 2. Sincronizar el formulario al editar o abrir
+    // 1. Cargar cargos pendientes al abrir el modal
     useEffect(() => {
         if (isOpen) {
-            setForm({
-                usuario: initialData?.usuario || '',
-                email: initialData?.email || '',
-                fraccionamiento: initialData?.fraccionamiento || '',
-                lote: initialData?.lote || '',
-                concepto: initialData?.concepto || '',
-                monto: initialData?.monto || '',
-                metodo: initialData?.metodo || '',
-                statusId: initialData?.statusId?.toString() || '2'
-            });
+            fetchCargos();
+            if (mode === 'edit' && initialData) {
+                setForm({
+                    id_cargo: initialData.id_cargo || '',
+                    monto: initialData.monto || '',
+                    metodo_pago: initialData.metodo_pago || '',
+                    referencia: initialData.referencia || '',
+                    usuario_info: initialData.usuario?.nombre || '',
+                    concepto_info: initialData.cargo?.concepto_pago?.nombre || ''
+                });
+            } else {
+                setForm({ id_cargo: '', monto: '', metodo_pago: '', referencia: '', usuario_info: '', concepto_info: '' });
+            }
         }
-    }, [isOpen, initialData]);
+    }, [isOpen, initialData, mode]);
 
-    // 3. Manejador de cambios genérico
+    const fetchCargos = async () => {
+        setLoadingCargos(true);
+        try {
+            const res = await getCargos();
+            // Solo mostramos los cargos que aún no están pagados
+            const pendientes = res.data.filter(c => c.estatus !== 'pagado');
+            setCargosPendientes(pendientes);
+        } catch (error) {
+            console.error("Error al cargar cargos:", error);
+        } finally {
+            setLoadingCargos(false);
+        }
+    };
+
+    // 2. Al seleccionar un cargo, auto-llenamos el monto y la info
+    const handleCargoChange = (e) => {
+        const id = e.target.value;
+        const cargoSelected = cargosPendientes.find(c => c.id === parseInt(id));
+        
+        if (cargoSelected) {
+            setForm({
+                ...form,
+                id_cargo: id,
+                monto: parseFloat(cargoSelected.monto) + parseFloat(cargoSelected.monto_recargo || 0),
+                usuario_info: `${cargoSelected.usuario?.nombre} - ${cargoSelected.lote?.numero}`,
+                concepto_info: cargoSelected.concepto_pago?.nombre
+            });
+        } else {
+            setForm({ ...form, id_cargo: '', monto: '', usuario_info: '', concepto_info: '' });
+        }
+    };
+
     const handleChange = (e) => {
         const { name, value } = e.target;
         setForm(prev => ({ ...prev, [name]: value }));
     };
 
-    const isEdit = mode === 'edit';
+    if (!isOpen) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
             <div className="bg-white rounded-[2rem] p-8 relative w-[95%] max-w-md shadow-2xl border border-gray-100">
-                
-                {/* Botón cerrar */}
                 <button onClick={onClose} className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 transition text-gray-400">
                     <X size={20} />
                 </button>
@@ -55,129 +89,90 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                             <DollarSign size={20} />
                         </div>
                         <h3 className="text-2xl font-bold text-gray-800 tracking-tight uppercase">
-                            {isEdit ? 'Editar Pago' : 'Nuevo Pago'}
+                            {mode === 'edit' ? 'Editar Pago' : 'Registrar Pago'}
                         </h3>
                     </div>
 
-                    {/* Formulario Controlado */}
                     <div className="space-y-4">
-                        {/* Titular */}
+                        {/* Selección de Cargo (Solo en modo Agregar) */}
                         <div>
-                            <label className="text-xs font-bold text-gray-400 uppercase ml-2">Titular del pago</label>
-                            <input 
-                                type="text"
-                                name="usuario"
-                                value={form.usuario}
-                                onChange={handleChange}
-                                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                                placeholder="Ej. Juan Pérez"
-                            />
-                        </div>
-
-                        {/* Correo */}
-                        <div>
-                            <label className="text-xs font-bold text-gray-400 uppercase ml-2">Correo Electrónico</label>
-                            <input 
-                                type="text"
-                                name="email"
-                                value={form.email}
-                                onChange={handleChange}
-                                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                                placeholder="Ej. juan.p@correo.com"
-                            />
-                        </div>
-
-                        {/* Fraccionamiento y Lote */}
-                        <div className="flex gap-4">
-                            <div className="flex-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Fraccionamiento</label>
+                            <label className="text-xs font-bold text-gray-400 uppercase ml-2">Deuda / Cargo Pendiente</label>
+                            {loadingCargos ? (
+                                <div className="flex items-center gap-2 mt-2 ml-2"><Loader2 className="animate-spin text-blue-600" size={16} /><span className="text-sm text-gray-500">Cargando cargos...</span></div>
+                            ) : (
                                 <select 
-                                    name="fraccionamiento"
-                                    value={form.fraccionamiento}
-                                    onChange={handleChange}
-                                    className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
+                                    name="id_cargo"
+                                    value={form.id_cargo}
+                                    onChange={handleCargoChange}
+                                    disabled={mode === 'edit'}
+                                    className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer disabled:opacity-50"
                                 >
-                                    <option value="">Seleccionar...</option>
-                                    <option value="Villareal">Villareal</option>
-                                    <option value="Palmeras">Palmeras</option>
+                                    <option value="">Selecciona una deuda...</option>
+                                    {cargosPendientes.map(c => (
+                                        <option key={c.id} value={c.id}>
+                                            {c.concepto_pago?.nombre} - {c.usuario?.nombre} ({c.lote?.numero})
+                                        </option>
+                                    ))}
                                 </select>
-                            </div>
-                            <div className="flex-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Lote</label>
-                                <input 
-                                    type="text"
-                                    name="lote"
-                                    value={form.lote}
-                                    onChange={handleChange}
-                                    className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                                    placeholder="Lote 8-A"
-                                />
-                            </div>
+                            )}
                         </div>
 
-                        {/* Concepto y Monto */}
+                        {/* Información del Cargo Seleccionado */}
+                        {form.usuario_info && (
+                            <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100">
+                                <p className="text-xs font-bold text-blue-400 uppercase tracking-wider">Detalles del cobro</p>
+                                <p className="text-sm text-blue-800 font-semibold mt-1">{form.usuario_info}</p>
+                                <p className="text-xs text-blue-600">{form.concepto_info}</p>
+                            </div>
+                        )}
+
                         <div className="flex gap-4">
                             <div className="flex-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Concepto</label>
-                                <input 
-                                    type="text"
-                                    name="concepto"
-                                    value={form.concepto}
-                                    onChange={handleChange}
-                                    className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                                    placeholder="Ej. Mantenimiento general"
-                                />
-                            </div>
-                            <div className="flex-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Monto</label>
+                                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Monto Total</label>
                                 <input 
                                     type="number" 
                                     name="monto"
                                     value={form.monto}
                                     onChange={handleChange}
+                                    className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-bold mt-1"
+                                    placeholder="0.00"
+                                />
+                            </div>
+                            <div className="flex-1">
+                                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Referencia</label>
+                                <input 
+                                    type="text" 
+                                    name="referencia"
+                                    value={form.referencia}
+                                    onChange={handleChange}
                                     className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                                    placeholder="$0.00"
+                                    placeholder="# Transacción"
                                 />
                             </div>
                         </div>
 
-                        {/* Método y Status */}
-                        <div className="flex gap-4">
-                            <div className="flex-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Método</label>
-                                <select 
-                                    name="metodo"
-                                    value={form.metodo}
-                                    onChange={handleChange}
-                                    className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
-                                >
-                                    <option value="">Seleccionar...</option>
-                                    <option value="Efectivo">Efectivo</option>
-                                    <option value="Transferencia">Transferencia</option>
-                                    <option value="Tarjeta">Tarjeta</option>
-                                </select>
-                            </div>
-                            <div className="flex-1">
-                                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Status</label>
-                                <select 
-                                    name="statusId"
-                                    value={form.statusId}
-                                    onChange={handleChange}
-                                    className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
-                                >
-                                    <option value="1">Pagado</option>
-                                    <option value="2">Por pagar</option>
-                                    <option value="3">Siguiente pago</option>
-                                </select>
-                            </div>
+                        <div>
+                            <label className="text-xs font-bold text-gray-400 uppercase ml-2">Método de Pago</label>
+                            <select 
+                                name="metodo_pago"
+                                value={form.metodo_pago}
+                                onChange={handleChange}
+                                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1 cursor-pointer"
+                            >
+                                <option value="">Seleccionar...</option>
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Transferencia">Transferencia</option>
+                                <option value="Tarjeta">Tarjeta</option>
+                            </select>
                         </div>
                     </div>
 
                     <button
-                        onClick={() => onSave(form)} // Se envía el estado completo
-                        className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
+                        onClick={() => onSave(form)}
+                        disabled={!form.id_cargo || !form.metodo_pago}
+                        className="w-full bg-[#1632A6] hover:bg-[#1e40af] disabled:bg-gray-300 text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
                     >
-                        {isEdit ? 'Actualizar Pago' : 'Registrar Pago'} <Save size={18} />
+                        {mode === 'edit' ? 'Actualizar Pago' : 'Registrar Pago'} <Save size={18} />
                     </button>
                 </div>
             </div>
