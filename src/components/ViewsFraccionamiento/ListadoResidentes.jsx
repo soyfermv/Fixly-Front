@@ -1,16 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { RESIDENTES_DATA } from '../../data/mockData';
 import ResidenteFormModal from './ResidenteFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import { UserPlus, Search, Pencil, Trash2, Mail } from 'lucide-react';
 import Pagination from '../Paginacion';
+import { 
+  getResidentes,
+  createResidente,
+  updateResidente,
+  deleteResidente 
+} from "../../services/authServiceTemp";
 
 const ListadoResidentes = () => {
-const [residentes, setResidentes] = useState(RESIDENTES_DATA);
+
+  const [residentes, setResidentes] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [modalMode, setModalMode] = useState('add');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedResidente, setSelectedResidente] = useState(null);
+
   const [currentPage, setCurrentPage] = useState(1);
   const [residentesPerPage, setResidentesPerPage] = useState(() => Number(localStorage.getItem('residentes_perPage')) || 5);
 
@@ -19,28 +27,89 @@ const [residentes, setResidentes] = useState(RESIDENTES_DATA);
   const currentResidentes = residentes.slice(indexOfFirst, indexOfLast);
   const totalPages = Math.ceil(residentes.length / residentesPerPage);
 
-  const handlePageSizeChange = (newSize) => { setResidentesPerPage(newSize); setCurrentPage(1); localStorage.setItem('residentes_perPage', newSize); };
-  const handleOpenAdd = () => { setModalMode('add'); setSelectedResidente(null); setIsFormOpen(true); };
-  const handleOpenEdit = (res) => { setModalMode('edit'); setSelectedResidente(res); setIsFormOpen(true); };
-  const handleOpenDelete = (res) => { setSelectedResidente(res); setIsDeleteOpen(true); };
+  
+const fetchResidentes = async () => {
+  try {
+    const res = await getResidentes();
+    console.log("RESPUESTA COMPLETA:", res);
 
-  const handleSave = (formData) => {
-  if (modalMode === 'add') {
-    const nuevoId = Math.max(...residentes.map(r => r.id)) + 1;
-    setResidentes(prev => [...prev, { id: nuevoId, ...formData }]);
-  } else {
-    setResidentes(prev => prev.map(r => r.id === selectedResidente.id ? { ...r, ...formData } : r));
+    const data = Array.isArray(res.data) ? res.data : res.data.data ?? [];
+    console.log("DATA FINAL:", data);
+
+    setResidentes(data);
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setLoading(false);
   }
-  setIsFormOpen(false);
+};
+
+  useEffect(() => {
+    fetchResidentes();
+  }, []);
+
+  const handlePageSizeChange = (newSize) => {
+    setResidentesPerPage(newSize);
+    setCurrentPage(1);
+    localStorage.setItem('residentes_perPage', newSize);
   };
 
-const handleConfirmDelete = () => {
-  setResidentes(prev => prev.filter(r => r.id !== selectedResidente.id));
-  setIsDeleteOpen(false);
+  const handleOpenAdd = () => {
+    setModalMode('add');
+    setSelectedResidente(null);
+    setIsFormOpen(true);
   };
+
+  const handleOpenEdit = (res) => {
+    setModalMode('edit');
+    setSelectedResidente(res);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenDelete = (res) => {
+    setSelectedResidente(res);
+    setIsDeleteOpen(true);
+  };
+
+  // 🔥 SAVE CORREGIDO
+  const handleSave = async (data) => {
+    try {
+      if (modalMode === 'edit') {
+        await updateResidente(selectedResidente.id, {
+          ...data,
+          id_rol: 2
+        });
+      } else {
+        await createResidente({
+          ...data,
+          id_rol: 2 // 🔥 CLAVE
+        });
+      }
+
+      await fetchResidentes();
+      setIsFormOpen(false);
+
+    } catch (error) {
+      console.error("ERROR:", error.response?.data || error);
+    }
+  };
+
+  // 🔥 DELETE REAL
+  const handleConfirmDelete = async () => {
+    try {
+      await deleteResidente(selectedResidente.id);
+      await fetchResidentes();
+      setIsDeleteOpen(false);
+    } catch (error) {
+      console.error("Error al eliminar:", error);
+    }
+  };
+
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
       <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+
+        {/* HEADER */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-40 font-medium cursor-pointer text-sm md:text-base">
             <option>Todos</option><option>Palmeras</option><option>Villareal</option>
@@ -53,6 +122,7 @@ const handleConfirmDelete = () => {
           <button onClick={handleOpenAdd} className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base">
             Agregar residente <UserPlus size={18} />
           </button>
+
         </div>
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-3 text-center min-w-[900px]">
@@ -67,6 +137,7 @@ const handleConfirmDelete = () => {
                 <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Opciones</th>
               </tr>
             </thead>
+
             <tbody>
               {currentResidentes.map((res) => (
                 <tr key={res.id} className="bg-gray-50 group">
@@ -83,11 +154,11 @@ const handleConfirmDelete = () => {
                     </span>
                   </td>
                   <td className="py-2 md:py-5 px-6 whitespace-nowrap">
-                    <a href={`tel:${res.celular}`} className="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-500 px-3 py-1.5 rounded-xl transition-all">
+                    <a href={`tel:${res.telefono}`} className="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-500 px-3 py-1.5 rounded-xl transition-all">
                       <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                       </svg>
-                      <span className="text-sm font-medium tabular-nums">{res.celular}</span>
+                      <span className="text-sm font-medium tabular-nums">{res.telefono}</span>
                     </a>
                   </td>
                   <td className="py-2 md:py-5 px-6 whitespace-nowrap rounded-r-2xl">
