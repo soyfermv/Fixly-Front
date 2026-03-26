@@ -90,3 +90,23 @@ export const getLotesUsuarios  = ()       => api.get('/lotes-usuarios');
 export const createLoteUsuario = (data)   => api.post('/lotes-usuarios', data);
 export const deleteLoteUsuario = (id)     => api.delete(`/lotes-usuarios/${id}`);
 export const getTiposResidente = ()       => api.get('/tipos-residente');
+
+// Pagos
+export const getPagos = () => api.get("/pagos");
+export const getPago = (id) => api.get(`/pagos/${id}`);
+export const createPago = (data) => api.post("/pagos", data);
+export const updatePago = (id, data) => api.put(`/pagos/${id}`, data);
+export const deletePago = (id) => api.delete(`/pagos/${id}`);
+
+// Cargos
+export const getCargos = () => api.get("/cargos");
+export const getCargo = (id) => api.get(`/cargos/${id}`);
+export const createCargo = (data) => api.post("/cargos", data);
+export const updateCargo = (id, data) => api.put(`/cargos/${id}`, data);
+export const deleteCargo = (id) => api.delete(`/cargos/${id}`);
+
+// Conceptos de Pago
+export const getConceptosPago = () => api.get("/conceptos-pago");
+export const createConceptoPago = (data) => api.post("/conceptos-pago", data);
+export const updateConceptoPago = (id, data) => api.put(`/conceptos-pago/${id}`, data);
+export const deleteConceptoPago = (id) => api.delete(`/conceptos-pago/${id}`);
