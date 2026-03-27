@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { UserCog, Pencil, Trash2, ShieldCheck, Search } from 'lucide-react';
+import { UserCog, Pencil, Trash2, ShieldCheck, Search, Loader2 } from 'lucide-react';
 import RoleFormModal from './RoleFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import RolePermisosModal from './RolePermisosModal';
@@ -8,7 +8,8 @@ import { getRoles, createRol, updateRol, deleteRol } from '../../services/authSe
 
 const Roles = () => {
   const [roles, setRoles] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isPermisosOpen, setIsPermisosOpen] = useState(false);
@@ -22,10 +23,9 @@ const Roles = () => {
   const currentRoles = roles.slice(indexOfFirst, indexOfLast);
   const totalPages   = Math.ceil(roles.length / rolesPerPage);
 
-  // cargar roles
-  const fetchRoles = async () => {
+  const fetchRolesInicial = async () => {
+    setLoading(true);
     try {
-      setLoading(true);
       const { data } = await getRoles();
       setRoles(data);
     } catch (error) {
@@ -35,8 +35,17 @@ const Roles = () => {
     }
   };
 
+  const refrescarRoles = async () => {
+    try {
+      const { data } = await getRoles();
+      setRoles(data);
+    } catch (error) {
+      console.error('Error al refrescar:', error);
+    }
+  };
+
   useEffect(() => {
-    fetchRoles();
+    fetchRolesInicial();
   }, []);
 
   const handlePageSizeChange = (newSize) => { 
@@ -46,26 +55,32 @@ const Roles = () => {
   };
 
   const handleSave = async (formData) => {
+    setIsSaving(true);
     try {
       if (modalMode === 'add') {
         await createRol(formData);
       } else {
         await updateRol(selectedRole.id, formData);
       }
-      await fetchRoles();
+      await refrescarRoles();
       setIsFormOpen(false);
     } catch (error) {
       console.error('Error al guardar rol:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const handleConfirmDelete = async () => {
+    setIsSaving(true);
     try {
       await deleteRol(selectedRole.id);
-      await fetchRoles();
+      await refrescarRoles();
       setIsDeleteOpen(false);
     } catch (error) {
       console.error('Error al eliminar rol:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -76,7 +91,14 @@ const Roles = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative overflow-hidden">
+        
+        {loading && (
+          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-[60] flex items-center justify-center rounded-[2rem]">
+            <Loader2 className="animate-spin text-[#1632A6]" size={40} />
+          </div>
+        )}
+
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-40 font-medium cursor-pointer text-sm md:text-base">
             <option>Todos</option>
@@ -113,13 +135,7 @@ const Roles = () => {
               </tr>
             </thead>
             <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={2} className="py-10 text-gray-400 text-center">
-                    Cargando roles...
-                  </td>
-                </tr>
-              ) : currentRoles.length === 0 ? (
+              {roles.length === 0 && !loading ? (
                 <tr>
                   <td colSpan={2} className="py-10 text-gray-400 text-center">
                     No hay roles registrados
@@ -173,12 +189,14 @@ const Roles = () => {
         mode={modalMode} 
         initialData={selectedRole} 
         onSave={handleSave}
+        isLoading={isSaving}
       />
       <ConfirmDeleteModal 
         isOpen={isDeleteOpen} 
         onClose={() => setIsDeleteOpen(false)} 
         userName={selectedRole?.nombre} 
         onConfirm={handleConfirmDelete}
+        isLoading={isSaving}
       />
       <RolePermisosModal 
         isOpen={isPermisosOpen} 

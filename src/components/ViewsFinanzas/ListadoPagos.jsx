@@ -14,6 +14,7 @@ import {
 const ListadoPagos = () => {
   const [pagos, setPagos] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [pagoSeleccionado, setPagoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -38,18 +39,17 @@ const ListadoPagos = () => {
     }
   };
 
-  const indexOfLast = currentPage * pagosPerPage;
-  const indexOfFirst = indexOfLast - pagosPerPage;
-  const currentPagos = pagos.slice(indexOfFirst, indexOfLast);
-  const totalPages = Math.ceil(pagos.length / pagosPerPage);
-
-  const handlePageSizeChange = (newSize) => { 
-    setPagosPerPage(newSize); 
-    setCurrentPage(1); 
-    localStorage.setItem('pagos_perPage', newSize); 
+  const refrescarPagos = async () => {
+    try {
+      const res = await getPagos();
+      setPagos(res.data);
+    } catch (error) {
+      console.error('Error al refrescar:', error);
+    }
   };
 
   const handleSave = async (formData) => {
+    setIsSaving(true);
     try {
       if (modalMode === 'add') {
         await createPago({
@@ -61,23 +61,39 @@ const ListadoPagos = () => {
       } else {
         await updatePago(pagoSeleccionado.id, formData);
       }
-      await fetchPagos();
+      await refrescarPagos();
       setIsFormOpen(false);
     } catch (error) {
       console.error('Error al procesar pago:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const handleConfirmDelete = async () => {
+    setIsSaving(true);
     try {
       await deletePago(pagoSeleccionado.id);
-      await fetchPagos();
+      await refrescarPagos();
       setIsDeleteOpen(false);
     } catch (error) {
       console.error('Error al eliminar pago:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
   
+  const indexOfLast = currentPage * pagosPerPage;
+  const indexOfFirst = indexOfLast - pagosPerPage;
+  const currentPagos = pagos.slice(indexOfFirst, indexOfLast);
+  const totalPages = Math.ceil(pagos.length / pagosPerPage);
+
+  const handlePageSizeChange = (newSize) => { 
+    setPagosPerPage(newSize); 
+    setCurrentPage(1); 
+    localStorage.setItem('pagos_perPage', newSize); 
+  };
+
   const verDetalles = (pago) => { setPagoSeleccionado(pago); setShowModal(true); };
   const handleOpenAdd = () => { setModalMode('add'); setPagoSeleccionado(null); setIsFormOpen(true); };
   const handleOpenEdit = (pago) => { setModalMode('edit'); setPagoSeleccionado(pago); setIsFormOpen(true); };
@@ -95,12 +111,14 @@ const ListadoPagos = () => {
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
       <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative">
+        
         {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10 flex items-center justify-center rounded-[2rem]">
+          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-[60] flex items-center justify-center rounded-[2rem]">
             <Loader2 className="animate-spin text-[#1632A6]" size={40} />
           </div>
         )}
 
+        {/* Toolbar */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
             <option>Todos</option>
@@ -135,6 +153,7 @@ const ListadoPagos = () => {
           </div>
         </div>
 
+        {/* Tabla */}
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-4 text-center min-w-[1100px]">
             <thead>
@@ -203,6 +222,7 @@ const ListadoPagos = () => {
         />
       </div>
 
+      {/* MODALES */}
       {showModal && pagoSeleccionado && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-[2rem] p-8 relative w-[90%] md:w-[600px] shadow-2xl">
@@ -218,12 +238,14 @@ const ListadoPagos = () => {
         mode={modalMode} 
         initialData={pagoSeleccionado} 
         onSave={handleSave} 
+        isLoading={isSaving} 
       />
       <ConfirmDeleteModal 
         isOpen={isDeleteOpen} 
         onClose={() => setIsDeleteOpen(false)} 
         userName={`el pago #${pagoSeleccionado?.id}`} 
         onConfirm={handleConfirmDelete} 
+        isLoading={isSaving}
       />
     </div>
   );

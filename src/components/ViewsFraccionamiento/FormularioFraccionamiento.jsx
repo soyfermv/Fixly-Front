@@ -1,12 +1,10 @@
-import React, { useState, useEffect,useRef } from "react";
-import { Save, Building2, Pencil } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { Save, Building2, Pencil, Loader2 } from "lucide-react";
 import { getFraccionamiento, updateFraccionamiento, getPlanes } from "../../services/authServiceTemp";
 import { getCodigosPostales } from "../../services/authServiceTemp";
 
 const Fraccionamiento = ({ onGuardar, isModal = false }) => {
-
   const [form, setForm] = useState({
-    
     nombre: "",
     calle: "",
     num_exterior: "",
@@ -19,36 +17,49 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
     id_plan: "",
     activo: true,
   });
-const timeoutRef = useRef(null);
+
+  const timeoutRef = useRef(null);
   const [planes, setPlanes] = useState([]);
   const [editando, setEditando] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); // Para carga inicial
+  const [isSaving, setIsSaving] = useState(false); // Para el botón de guardar
   const [mensaje, setMensaje] = useState("");
 
   const [colonias, setColonias] = useState([]);
   const [loadingCP, setLoadingCP] = useState(false);
 
   useEffect(() => {
-    getFraccionamiento()
-      .then(res => setForm({
-        nombre: res.data.nombre || "",
-        calle: res.data.calle || "",
-        num_exterior: res.data.num_exterior || "",
-        estado: res.data.estado || "",
-        municipio: res.data.municipio || "",
-        colonia: res.data.colonia || "",
-        codigo_postal: res.data.codigo_postal || "",
-        telefono_contacto: res.data.telefono_contacto || "",
-        email_contacto: res.data.email_contacto || "",
-        id_plan: res.data.id_plan || "",
-        activo: res.data.activo ?? true,
-      }))
-      .catch(err => console.error(err));
-
-    getPlanes()
-      .then(res => setPlanes(res.data))
-      .catch(err => console.error(err));
+    fetchDatosIniciales();
   }, []);
+
+  const fetchDatosIniciales = async () => {
+    setLoading(true);
+    try {
+      const [resFracc, resPlanes] = await Promise.all([
+        getFraccionamiento(),
+        getPlanes()
+      ]);
+
+      setForm({
+        nombre: resFracc.data.nombre || "",
+        calle: resFracc.data.calle || "",
+        num_exterior: resFracc.data.num_exterior || "",
+        estado: resFracc.data.estado || "",
+        municipio: resFracc.data.municipio || "",
+        colonia: resFracc.data.colonia || "",
+        codigo_postal: resFracc.data.codigo_postal || "",
+        telefono_contacto: resFracc.data.telefono_contacto || "",
+        email_contacto: resFracc.data.email_contacto || "",
+        id_plan: resFracc.data.id_plan || "",
+        activo: resFracc.data.activo ?? true,
+      });
+      setPlanes(resPlanes.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -56,36 +67,34 @@ const timeoutRef = useRef(null);
     setForm({ ...form, [name]: newValue });
 
     if (name === "codigo_postal") {
-  if (timeoutRef.current) clearTimeout(timeoutRef.current);
-
-  timeoutRef.current = setTimeout(() => {
-    buscarCodigoPostal(value);
-  }, 500);
-}
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => {
+        buscarCodigoPostal(value);
+      }, 500);
+    }
   };
 
   const buscarCodigoPostal = async (cp) => {
-    if (cp.length !== 5) { 
-  setColonias([]); 
-  setForm(prev => ({
-    ...prev,
-    estado: "",
-    municipio: "",
-    colonia: ""
-  }));
-  return; 
+    if (cp.length !== 5) {
+      setColonias([]);
+      setForm(prev => ({
+        ...prev,
+        estado: "",
+        municipio: "",
+        colonia: ""
+      }));
+      return;
     }
     setLoadingCP(true);
     try {
       const res = await getCodigosPostales(cp);
       const data = res.data;
-
       setColonias(data.colonias ?? []);
       setForm(prev => ({
         ...prev,
-        estado:    data.estado    ?? prev.estado,
+        estado: data.estado ?? prev.estado,
         municipio: data.municipio ?? prev.municipio,
-        colonia:   data.colonias?.[0] ?? prev.colonia,
+        colonia: data.colonias?.[0] ?? prev.colonia,
       }));
     } catch (err) {
       console.error("CP no encontrado:", err);
@@ -96,7 +105,7 @@ const timeoutRef = useRef(null);
   };
 
   const handleSave = async () => {
-    setLoading(true);
+    setIsSaving(true);
     setMensaje("");
     try {
       await updateFraccionamiento(form);
@@ -106,7 +115,7 @@ const timeoutRef = useRef(null);
     } catch (err) {
       setMensaje("Error al guardar los cambios");
     } finally {
-      setLoading(false);
+      setIsSaving(false);
     }
   };
 
@@ -127,14 +136,14 @@ const timeoutRef = useRef(null);
 
   return (
     <div className="w-full p-6">
-
       {!isModal && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-5 mb-4 flex items-center gap-4">
           <div className="bg-[#1632A6] text-white p-3 rounded-xl">
             <Building2 size={20} />
           </div>
           <div>
-            <p className="text-xs text-gray-600 mb-0.5">En este apartado deberás completar los datos de tu fraccionamiento y gestionar tu plan.</p>            <h2 className="text-base font-semibold text-gray-700 leading-tight">
+            <p className="text-xs text-gray-600 mb-0.5">En este apartado deberás completar los datos de tu fraccionamiento y gestionar tu plan.</p>
+            <h2 className="text-base font-semibold text-gray-700 leading-tight">
               {form.nombre || "Fraccionamiento"}
             </h2>
             <span className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded-md mt-1
@@ -151,14 +160,21 @@ const timeoutRef = useRef(null);
       <div className="flex justify-end mb-4">
         <button
           onClick={() => setEditando(!editando)}
-          className="flex items-center gap-2 border border-[#1632A6] text-[#1632A6] px-4 py-2 rounded-full text-sm font-semibold hover:bg-[#1632A6] hover:text-white transition"
+          disabled={loading || isSaving}
+          className="flex items-center gap-2 border border-[#1632A6] text-[#1632A6] px-4 py-2 rounded-full text-sm font-semibold hover:bg-[#1632A6] hover:text-white transition disabled:opacity-50"
         >
           <Pencil size={14} />
           {editando ? "Cancelar" : "Editar"}
         </button>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-6">
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-6 relative overflow-hidden">
+        
+        {loading && (
+          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-[60] flex items-center justify-center rounded-2xl">
+            <Loader2 className="animate-spin text-[#1632A6]" size={40} />
+          </div>
+        )}
 
         <div className="mb-6">
           {sectionTitle("Identificación")}
@@ -281,9 +297,22 @@ const timeoutRef = useRef(null);
 
         {editando && (
           <div className="flex justify-end border-t border-gray-100 pt-5">
-            <button onClick={handleSave} disabled={loading}
-              className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-7 py-2.5 rounded-full text-sm font-semibold transition shadow-md disabled:opacity-70">
-              {loading ? "Guardando..." : <><Save size={16} /> Guardar cambios</>}
+            <button 
+              onClick={handleSave} 
+              disabled={isSaving}
+              className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-7 py-2.5 rounded-full text-sm font-semibold transition shadow-md disabled:opacity-70"
+            >
+              {isSaving ? (
+                <>
+                  <Loader2 className="animate-spin" size={16} />
+                  Guardando...
+                </>
+              ) : (
+                <>
+                  <Save size={16} /> 
+                  Guardar cambios
+                </>
+              )}
             </button>
           </div>
         )}
