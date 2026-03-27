@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ResidenteFormModal from './ResidenteFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
-import { UserPlus, Search, Pencil, Trash2, Mail } from 'lucide-react';
+import { UserPlus, Search, Pencil, Trash2, Mail, Loader2 } from 'lucide-react';
 import Pagination from '../Paginacion';
 import { 
   getResidentes,
@@ -11,9 +11,9 @@ import {
 } from "../../services/authServiceTemp";
 
 const ListadoResidentes = () => {
-
   const [residentes, setResidentes] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [modalMode, setModalMode] = useState('add');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -27,25 +27,31 @@ const ListadoResidentes = () => {
   const currentResidentes = residentes.slice(indexOfFirst, indexOfLast);
   const totalPages = Math.ceil(residentes.length / residentesPerPage);
 
-  
-const fetchResidentes = async () => {
-  try {
-    const res = await getResidentes();
-    console.log("RESPUESTA COMPLETA:", res);
+  const fetchResidentesInicial = async () => {
+    setLoading(true);
+    try {
+      const res = await getResidentes();
+      const data = Array.isArray(res.data) ? res.data : res.data.data ?? [];
+      setResidentes(data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const data = Array.isArray(res.data) ? res.data : res.data.data ?? [];
-    console.log("DATA FINAL:", data);
-
-    setResidentes(data);
-  } catch (error) {
-    console.error(error);
-  } finally {
-    setLoading(false);
-  }
-};
+  const refrescarResidentes = async () => {
+    try {
+      const res = await getResidentes();
+      const data = Array.isArray(res.data) ? res.data : res.data.data ?? [];
+      setResidentes(data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
-    fetchResidentes();
+    fetchResidentesInicial();
   }, []);
 
   const handlePageSizeChange = (newSize) => {
@@ -71,8 +77,8 @@ const fetchResidentes = async () => {
     setIsDeleteOpen(true);
   };
 
-  // 🔥 SAVE CORREGIDO
   const handleSave = async (data) => {
+    setIsSaving(true);
     try {
       if (modalMode === 'edit') {
         await updateResidente(selectedResidente.id, {
@@ -82,37 +88,46 @@ const fetchResidentes = async () => {
       } else {
         await createResidente({
           ...data,
-          id_rol: 2 // 🔥 CLAVE
+          id_rol: 2
         });
       }
-
-      await fetchResidentes();
+      await refrescarResidentes();
       setIsFormOpen(false);
-
     } catch (error) {
       console.error("ERROR:", error.response?.data || error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  // 🔥 DELETE REAL
   const handleConfirmDelete = async () => {
+    setIsSaving(true);
     try {
       await deleteResidente(selectedResidente.id);
-      await fetchResidentes();
+      await refrescarResidentes();
       setIsDeleteOpen(false);
     } catch (error) {
       console.error("Error al eliminar:", error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative overflow-hidden">
+        
+        {loading && (
+          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-[60] flex items-center justify-center rounded-[2rem]">
+            <Loader2 className="animate-spin text-[#1632A6]" size={40} />
+          </div>
+        )}
 
-        {/* HEADER */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-40 font-medium cursor-pointer text-sm md:text-base">
-            <option>Todos</option><option>Palmeras</option><option>Villareal</option>
+            <option>Todos</option>
+            <option>Palmeras</option>
+            <option>Villareal</option>
           </select>
           <div className="relative flex-grow w-full md:w-auto">
             <input type="text" className="w-full bg-gray-100 py-2 md:py-3 pl-10 pr-4 md:pr-6 rounded-2xl outline-none text-gray-600 placeholder-gray-400 text-sm md:text-base" placeholder="Buscar por nombre o lote..." />
@@ -122,8 +137,8 @@ const fetchResidentes = async () => {
           <button onClick={handleOpenAdd} className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base">
             Agregar residente <UserPlus size={18} />
           </button>
-
         </div>
+
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-3 text-center min-w-[900px]">
             <thead>
@@ -137,18 +152,19 @@ const fetchResidentes = async () => {
                 <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Opciones</th>
               </tr>
             </thead>
-
             <tbody>
               {currentResidentes.map((res) => (
                 <tr key={res.id} className="bg-gray-50 group">
                   <td className="py-2 md:py-5 px-6 font-semibold text-gray-700 whitespace-nowrap rounded-l-2xl">{res.nombre}</td>
-                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap"><div className="flex items-center justify-center gap-2">
+                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
+                    <div className="flex items-center justify-center gap-2">
                       <Mail size={14} className="text-gray-400" />
                       {res.email}
-                    </div></td>
+                    </div>
+                  </td>
                   <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.fraccionamiento}</td>
                   <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.vivienda}</td>
-                  <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap rounded-l-2xl">
+                  <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap">
                     <span className="bg-gray-100 text-gray-700 px-6 py-2 rounded-full font-medium text-sm whitespace-nowrap inline-block">
                       {res.tipousuario}
                     </span>
@@ -174,8 +190,8 @@ const fetchResidentes = async () => {
         </div>
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={residentes.length} pageSize={residentesPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
       </div>
-      <ResidenteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedResidente} onSave={handleSave}/>
-      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedResidente?.nombre} onConfirm={handleConfirmDelete}/>
+      <ResidenteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedResidente} onSave={handleSave} isLoading={isSaving} />
+      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedResidente?.nombre} onConfirm={handleConfirmDelete} isLoading={isSaving} />
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Search, Trash2 } from 'lucide-react';
+import { ShieldCheck, Search, Trash2, Loader2 } from 'lucide-react';
 import Pagination from '../Paginacion';
 import PermisoFormModal from './PermisosFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
@@ -7,21 +7,22 @@ import { getPermisos, createPermiso, deletePermiso } from '../../services/authSe
 import { getModulos } from '../../services/authServiceTemp';
 
 const moduloColors = {
-  'Usuarios':    'bg-blue-100 text-blue-700',
-  'Residentes':  'bg-green-100 text-green-700',
-  'Lotes':       'bg-orange-100 text-orange-700',
-  'Pagos':       'bg-emerald-100 text-emerald-700',
-  'Reportes':    'bg-rose-100 text-rose-700',
-  'Roles':       'bg-purple-100 text-purple-700',
-  'Avisos':      'bg-yellow-100 text-yellow-700',
-  'Permisos':    'bg-sky-100 text-sky-700',
+  'Usuarios':     'bg-blue-100 text-blue-700',
+  'Residentes':   'bg-green-100 text-green-700',
+  'Lotes':        'bg-orange-100 text-orange-700',
+  'Pagos':        'bg-emerald-100 text-emerald-700',
+  'Reportes':     'bg-rose-100 text-rose-700',
+  'Roles':        'bg-purple-100 text-purple-700',
+  'Avisos':       'bg-yellow-100 text-yellow-700',
+  'Permisos':     'bg-sky-100 text-sky-700',
   'cargos':       'bg-cyan-100 text-cyan-700',
 };
 
 const ListadoPermisos = () => {
   const [permisos, setPermisos]         = useState([]);
   const [modulos, setModulos]           = useState([]);
-  const [loading, setLoading]           = useState(true);
+  const [loading, setLoading]           = useState(false);
+  const [isSaving, setIsSaving]         = useState(false);
   const [search, setSearch]             = useState('');
   const [moduloFiltro, setModuloFiltro] = useState('Todos');
   const [currentPage, setCurrentPage]   = useState(1);
@@ -32,27 +33,37 @@ const ListadoPermisos = () => {
     () => Number(localStorage.getItem('permisos_perPage')) || 10
   );
 
-  // cargar permisos y módulos
+  const fetchDatosIniciales = async () => {
+    try {
+      setLoading(true);
+      const [{ data: permisosData }, { data: modulosData }] = await Promise.all([
+        getPermisos(),
+        getModulos(),
+      ]);
+      setPermisos(permisosData);
+      setModulos(modulosData);
+    } catch (error) {
+      console.error('Error al cargar datos:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const refrescarDatos = async () => {
+    try {
+      const [{ data: permisosData }] = await Promise.all([
+        getPermisos()
+      ]);
+      setPermisos(permisosData);
+    } catch (error) {
+      console.error('Error al refrescar:', error);
+    }
+  };
+
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [{ data: permisosData }, { data: modulosData }] = await Promise.all([
-          getPermisos(),
-          getModulos(),
-        ]);
-        setPermisos(permisosData);
-        setModulos(modulosData);
-      } catch (error) {
-        console.error('Error al cargar datos:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+    fetchDatosIniciales();
   }, []);
 
-  // obtener nombre del módulo por id
   const getNombreModulo = (id_modulo) => {
     return modulos.find(m => m.id === id_modulo)?.nombre ?? 'Sin módulo';
   };
@@ -64,29 +75,34 @@ const ListadoPermisos = () => {
   };
 
   const handleSave = async (formData) => {
+    setIsSaving(true);
     try {
-      const { data } = await createPermiso(formData);
-      setPermisos(prev => [...prev, data]);
+      await createPermiso(formData);
+      await refrescarDatos();
       setIsFormOpen(false);
     } catch (error) {
       console.error('Error al crear permiso:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const handleConfirmDelete = async () => {
+    setIsSaving(true);
     try {
       await deletePermiso(selectedPermiso.id);
-      setPermisos(prev => prev.filter(p => p.id !== selectedPermiso.id));
+      await refrescarDatos();
       const newTotal      = permisos.length - 1;
       const newTotalPages = Math.ceil(newTotal / permisosPerPage);
       if (currentPage > newTotalPages) setCurrentPage(Math.max(newTotalPages, 1));
       setIsDeleteOpen(false);
     } catch (error) {
       console.error('Error al eliminar permiso:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  // filtrar por búsqueda y módulo
   const filtrados = permisos.filter(p => {
     const nombreModulo    = getNombreModulo(p.id_modulo);
     const coincideBusqueda = 
@@ -96,17 +112,22 @@ const ListadoPermisos = () => {
     return coincideBusqueda && coincideModulo;
   });
 
-  const indexOfLast      = currentPage * permisosPerPage;
-  const indexOfFirst     = indexOfLast - permisosPerPage;
-  const currentPermisos  = filtrados.slice(indexOfFirst, indexOfLast);
-  const totalPages       = Math.ceil(filtrados.length / permisosPerPage);
-  const opcionesModulos  = ['Todos', ...modulos.map(m => m.nombre)];
+  const indexOfLast       = currentPage * permisosPerPage;
+  const indexOfFirst      = indexOfLast - permisosPerPage;
+  const currentPermisos   = filtrados.slice(indexOfFirst, indexOfLast);
+  const totalPages        = Math.ceil(filtrados.length / permisosPerPage);
+  const opcionesModulos   = ['Todos', ...modulos.map(m => m.nombre)];
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative overflow-hidden">
 
-        {/* Toolbar */}
+        {loading && (
+          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-[60] flex items-center justify-center rounded-[2rem]">
+            <Loader2 className="animate-spin text-[#1632A6]" size={40} />
+          </div>
+        )}
+
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select
             value={moduloFiltro}
@@ -127,7 +148,6 @@ const ListadoPermisos = () => {
             <Search className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
           </div>
 
-          {/* Contador */}
           <div className="flex items-center gap-2 bg-[#1632A6]/10 text-[#1632A6] px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap">
             <ShieldCheck size={16} />
             {filtrados.length} permiso{filtrados.length !== 1 ? 's' : ''}
@@ -140,7 +160,6 @@ const ListadoPermisos = () => {
           </button>
         </div>
 
-        {/* Tabla */}
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full table-auto border-separate border-spacing-y-3 text-center">
             <thead>
@@ -152,11 +171,7 @@ const ListadoPermisos = () => {
               </tr>
             </thead>
             <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={4} className="py-12 text-gray-400 text-sm">Cargando permisos...</td>
-                </tr>
-              ) : currentPermisos.length > 0 ? (
+              {currentPermisos.length > 0 ? (
                 currentPermisos.map((permiso) => {
                   const nombreModulo = getNombreModulo(permiso.id_modulo);
                   return (
@@ -199,12 +214,14 @@ const ListadoPermisos = () => {
           isOpen={isFormOpen}
           onClose={() => setIsFormOpen(false)}
           onSave={handleSave}
+          isLoading={isSaving}
         />
         <ConfirmDeleteModal
           isOpen={isDeleteOpen}
           onClose={() => setIsDeleteOpen(false)}
           userName={selectedPermiso?.nombre}
           onConfirm={handleConfirmDelete}
+          isLoading={isSaving}
         />
         <Pagination
           currentPage={currentPage}
@@ -216,7 +233,6 @@ const ListadoPermisos = () => {
         />
       </div>
     </div>
-
   );
 };
 

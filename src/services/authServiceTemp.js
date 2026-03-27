@@ -80,12 +80,12 @@ export const createReporte = (data) =>
     }); export const updateReporte = (id, data) => api.put(`/reportes/${id}`, data);
 export const deleteReporte = (id) => api.delete(`/reportes/${id}`);
 
-// 👇 NUEVO — Seguimiento de reportes
+// Seguimiento de reportes
 export const getSeguimientos = (id_reporte) => api.get(`/seguimiento-reporte?id_reporte=${id_reporte}`);
 export const createSeguimiento = (data) => api.post("/seguimiento-reporte", data);
 // data = { id_reporte, comentario, estatus, imagen? }
 
-//Lotes-usuarios
+// Lotes-usuarios
 export const getLotesUsuarios  = ()       => api.get('/lotes-usuarios');
 export const createLoteUsuario = (data)   => api.post('/lotes-usuarios', data);
 export const deleteLoteUsuario = (id)     => api.delete(`/lotes-usuarios/${id}`);
@@ -110,3 +110,6 @@ export const getConceptosPago = () => api.get("/conceptos-pago");
 export const createConceptoPago = (data) => api.post("/conceptos-pago", data);
 export const updateConceptoPago = (id, data) => api.put(`/conceptos-pago/${id}`, data);
 export const deleteConceptoPago = (id) => api.delete(`/conceptos-pago/${id}`);
+
+// Bitácora
+export const getBitacoras = () => api.get("/bitacoras");
