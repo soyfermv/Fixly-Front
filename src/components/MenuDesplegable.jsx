@@ -136,8 +136,6 @@ export default function MenuDesplegable({ onClose, defaultActive }) {
             toggleMenu={toggleMenu}
             items={[
               { label: "Pagos", path: "/pagos" },
-              { label: "Concepto Pagos", path: "/concepto/pagos" },
-              { label: "Cargo Pagos", path: "/cargo/pago" },
             ]}
             onNavigate={handleNavigation}
             menuItemClass={menuItemClass}

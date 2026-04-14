@@ -3,21 +3,116 @@ import { ShieldCheck, Search, Trash2, Loader2 } from 'lucide-react';
 import Pagination from '../Paginacion';
 import PermisoFormModal from './PermisosFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
-import { getPermisos, createPermiso, deletePermiso } from '../../services/authServiceTemp';
-import { getModulos } from '../../services/authServiceTemp';
+import { getPermisos, createPermiso, deletePermiso, getModulos } from '../../services/authServiceTemp';
 
-const moduloColors = {
-  'Usuarios':     'bg-blue-100 text-blue-700',
-  'Residentes':   'bg-green-100 text-green-700',
-  'Lotes':        'bg-orange-100 text-orange-700',
-  'Pagos':        'bg-emerald-100 text-emerald-700',
-  'Reportes':     'bg-rose-100 text-rose-700',
-  'Roles':        'bg-purple-100 text-purple-700',
-  'Avisos':       'bg-yellow-100 text-yellow-700',
-  'Permisos':     'bg-sky-100 text-sky-700',
-  'cargos':       'bg-cyan-100 text-cyan-700',
+/* ── Color por módulo (inline styles, sin Tailwind) ─────────────── */
+const MODULO_PALETTE = {
+  Usuarios:   { bg: '#EEEDFE', color: '#3C3489', dot: '#534AB7' },
+  Residentes: { bg: '#E1F5EE', color: '#085041', dot: '#1D9E75' },
+  Lotes:      { bg: '#FFF7ED', color: '#9A3412', dot: '#F97316' },
+  Pagos:      { bg: '#ECFDF5', color: '#065F46', dot: '#10B981' },
+  Reportes:   { bg: '#FEF2F2', color: '#991B1B', dot: '#EF4444' },
+  Roles:      { bg: '#F5F3FF', color: '#4C1D95', dot: '#8B5CF6' },
+  Avisos:     { bg: '#FEFCE8', color: '#854D0E', dot: '#EAB308' },
+  Permisos:   { bg: '#E0F2FE', color: '#0C4A6E', dot: '#0EA5E9' },
+  cargos:     { bg: '#ECFEFF', color: '#164E63', dot: '#06B6D4' },
 };
 
+const moduloStyle = (nombre) =>
+  MODULO_PALETTE[nombre] ?? { bg: '#F3F4F6', color: '#374151', dot: '#9CA3AF' };
+
+/* ── Estilos ─────────────────────────────────────────────────────── */
+const STYLES = `
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
+
+  .lp-wrap { font-family: 'DM Sans', sans-serif; background: #F5F6FA; min-height: 100vh; padding: 24px; }
+  .lp-card { background: #fff; border-radius: 20px; border: 1px solid #E8EAF0; padding: 28px 32px; }
+
+  .lp-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .lp-select {
+    appearance: none; background: #F5F6FA; border: 1px solid #E8EAF0;
+    border-radius: 10px; padding: 9px 36px 9px 14px; font-size: 13px;
+    color: #374151; cursor: pointer; font-family: inherit; outline: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 7L11 1' stroke='%239CA3AF' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  .lp-search-wrap { position: relative; flex: 1; min-width: 200px; }
+  .lp-search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9CA3AF; }
+  .lp-input {
+    width: 100%; background: #F5F6FA; border: 1px solid #E8EAF0;
+    border-radius: 10px; padding: 9px 14px 9px 38px; font-size: 13px;
+    color: #374151; font-family: inherit; outline: none; box-sizing: border-box;
+  }
+  .lp-input::placeholder { color: #9CA3AF; }
+  .lp-counter {
+    display: flex; align-items: center; gap: 6px;
+    background: #EEF0FF; color: #3730A3;
+    padding: 8px 14px; border-radius: 10px;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .lp-btn-add {
+    display: flex; align-items: center; gap: 8px;
+    background: #1632A6; color: #fff; border: none; border-radius: 10px;
+    padding: 9px 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+    font-family: inherit; white-space: nowrap; transition: background .15s;
+  }
+  .lp-btn-add:hover { background: #1e3fbf; }
+
+  /* grupos por módulo */
+  .lp-group { margin-bottom: 20px; }
+  .lp-group-header {
+    display: flex; align-items: center; gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #F0F1F5;
+    margin-bottom: 4px;
+  }
+  .lp-group-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .lp-group-name {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.07em; color: #9CA3AF;
+  }
+  .lp-group-count {
+    margin-left: auto; font-size: 11px; color: #C0C4CE;
+  }
+
+  /* filas de permisos */
+  .lp-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 8px 10px 20px;
+    border-bottom: 0.5px solid #F5F6FA;
+    transition: background .1s;
+  }
+  .lp-row:last-child { border-bottom: none; }
+  .lp-row:hover { background: #FAFBFF; border-radius: 8px; }
+
+  .lp-perm-name { flex: 1; font-size: 13px; font-weight: 500; color: #111827; }
+  .lp-perm-key {
+    font-family: 'DM Mono', 'Fira Mono', monospace;
+    font-size: 11px; color: #6B7280;
+    background: #F5F6FA; border: 1px solid #E8EAF0;
+    border-radius: 6px; padding: 3px 10px;
+    white-space: nowrap;
+  }
+  .lp-modulo-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px;
+    white-space: nowrap;
+  }
+  .lp-btn-del {
+    width: 28px; height: 28px; border-radius: 7px; border: none;
+    display: flex; align-items: center; justify-content: center;
+    background: #FEF2F2; color: #EF4444; cursor: pointer;
+    flex-shrink: 0; transition: all .15s;
+  }
+  .lp-btn-del:hover { background: #EF4444; color: #fff; }
+
+  .lp-empty { text-align: center; padding: 48px 0; color: #9CA3AF; font-size: 14px; }
+`;
+
+/* ══════════════════════════════════════════════════════════════════
+   COMPONENTE PRINCIPAL
+══════════════════════════════════════════════════════════════════ */
 const ListadoPermisos = () => {
   const [permisos, setPermisos]         = useState([]);
   const [modulos, setModulos]           = useState([]);
@@ -33,40 +128,12 @@ const ListadoPermisos = () => {
     () => Number(localStorage.getItem('permisos_perPage')) || 10
   );
 
-  const fetchDatosIniciales = async () => {
-    try {
-      setLoading(true);
-      const [{ data: permisosData }, { data: modulosData }] = await Promise.all([
-        getPermisos(),
-        getModulos(),
-      ]);
-      setPermisos(permisosData);
-      setModulos(modulosData);
-    } catch (error) {
-      console.error('Error al cargar datos:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const refrescarDatos = async () => {
-    try {
-      const [{ data: permisosData }] = await Promise.all([
-        getPermisos()
-      ]);
-      setPermisos(permisosData);
-    } catch (error) {
-      console.error('Error al refrescar:', error);
-    }
-  };
-
   useEffect(() => {
     fetchDatosIniciales();
   }, []);
 
-  const getNombreModulo = (id_modulo) => {
-    return modulos.find(m => m.id === id_modulo)?.nombre ?? 'Sin módulo';
-  };
+  const getNombreModulo = (id_modulo) =>
+    modulos.find(m => m.id === id_modulo)?.nombre ?? 'Sin módulo';
 
   const handlePageSizeChange = (newSize) => {
     setPermisosPerPage(newSize);
@@ -103,136 +170,140 @@ const ListadoPermisos = () => {
     }
   };
 
+  /* ── Filtrado ──────────────────────────────────────────────────── */
   const filtrados = permisos.filter(p => {
-    const nombreModulo    = getNombreModulo(p.id_modulo);
-    const coincideBusqueda = 
+    const nombreModulo     = getNombreModulo(p.id_modulo);
+    const coincideBusqueda =
       p.nombre.toLowerCase().includes(search.toLowerCase()) ||
       p.clave.toLowerCase().includes(search.toLowerCase());
-    const coincideModulo  = moduloFiltro === 'Todos' || nombreModulo === moduloFiltro;
+    const coincideModulo   = moduloFiltro === 'Todos' || nombreModulo === moduloFiltro;
     return coincideBusqueda && coincideModulo;
   });
 
-  const indexOfLast       = currentPage * permisosPerPage;
-  const indexOfFirst      = indexOfLast - permisosPerPage;
-  const currentPermisos   = filtrados.slice(indexOfFirst, indexOfLast);
-  const totalPages        = Math.ceil(filtrados.length / permisosPerPage);
-  const opcionesModulos   = ['Todos', ...modulos.map(m => m.nombre)];
+  const indexOfLast     = currentPage * permisosPerPage;
+  const indexOfFirst    = indexOfLast - permisosPerPage;
+  const currentPermisos = filtrados.slice(indexOfFirst, indexOfLast);
+  const totalPages      = Math.ceil(filtrados.length / permisosPerPage);
+  const opcionesModulos = ['Todos', ...modulos.map(m => m.nombre)];
+
+  /* ── Agrupar los permisos de la página actual por módulo ─────── */
+  const grupos = currentPermisos.reduce((acc, p) => {
+    const mod = getNombreModulo(p.id_modulo);
+    if (!acc[mod]) acc[mod] = [];
+    acc[mod].push(p);
+    return acc;
+  }, {});
+
+  const opcionesModulosFiltro = ['Todos', ...modulos.map(m => m.nombre)];
 
   return (
-    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative overflow-hidden">
+    <>
+      <style>{STYLES}</style>
 
-        {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-[60] flex items-center justify-center rounded-[2rem]">
-            <Loader2 className="animate-spin text-[#1632A6]" size={40} />
+      <div className="lp-wrap">
+        <div className="lp-card">
+
+          {/* ── Toolbar ──────────────────────────────────────── */}
+          <div className="lp-toolbar">
+            <select
+              className="lp-select"
+              value={moduloFiltro}
+              onChange={e => { setModuloFiltro(e.target.value); setCurrentPage(1); }}
+            >
+              {opcionesModulosFiltro.map(m => (
+                <option key={m} value={m}>{m}</option>
+              ))}
+            </select>
+
+            <div className="lp-search-wrap">
+              <Search size={15} />
+              <input
+                type="text"
+                className="lp-input"
+                placeholder="Buscar por nombre o clave…"
+                value={search}
+                onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
+
+            <div className="lp-counter">
+              <ShieldCheck size={14} />
+              {filtrados.length} permiso{filtrados.length !== 1 ? 's' : ''}
+            </div>
+
+            <button className="lp-btn-add" onClick={() => setIsFormOpen(true)}>
+              <ShieldCheck size={14} />
+              Agregar permiso
+            </button>
           </div>
-        )}
 
-        <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
-          <select
-            value={moduloFiltro}
-            onChange={e => { setModuloFiltro(e.target.value); setCurrentPage(1); }}
-            className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base"
-          >
-            {opcionesModulos.map(m => <option key={m} value={m}>{m}</option>)}
-          </select>
+          {/* ── Contenido ────────────────────────────────────── */}
+          {loading ? (
+            <div className="lp-empty">Cargando permisos…</div>
+          ) : currentPermisos.length === 0 ? (
+            <div className="lp-empty">No se encontraron permisos.</div>
+          ) : (
+            Object.entries(grupos).map(([modNombre, items]) => {
+              const st = moduloStyle(modNombre);
+              return (
+                <div key={modNombre} className="lp-group">
+                  {/* cabecera del grupo */}
+                  <div className="lp-group-header">
+                    <div className="lp-group-dot" style={{ background: st.dot }} />
+                    <span className="lp-group-name">{modNombre}</span>
+                    <span className="lp-group-count">{items.length} permiso{items.length !== 1 ? 's' : ''}</span>
+                  </div>
 
-          <div className="relative flex-grow w-full md:w-auto">
-            <input
-              type="text"
-              value={search}
-              onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
-              className="w-full bg-gray-100 py-2 md:py-3 pl-10 pr-4 md:pr-6 rounded-2xl outline-none text-gray-600 placeholder-gray-400 text-sm md:text-base"
-              placeholder="Buscar por nombre o clave..."
-            />
-            <Search className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-          </div>
+                  {/* filas */}
+                  {items.map(permiso => (
+                    <div key={permiso.id} className="lp-row">
+                      <span className="lp-perm-name">{permiso.nombre}</span>
+                      <span className="lp-perm-key">{permiso.clave}</span>
+                      <span
+                        className="lp-modulo-badge"
+                        style={{ background: st.bg, color: st.color }}
+                      >
+                        {modNombre}
+                      </span>
+                      <button
+                        className="lp-btn-del"
+                        onClick={() => { setSelectedPermiso(permiso); setIsDeleteOpen(true); }}
+                        title="Eliminar"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              );
+            })
+          )}
 
-          <div className="flex items-center gap-2 bg-[#1632A6]/10 text-[#1632A6] px-5 py-2.5 rounded-full text-sm font-bold whitespace-nowrap">
-            <ShieldCheck size={16} />
-            {filtrados.length} permiso{filtrados.length !== 1 ? 's' : ''}
-          </div>
-          <button
-            onClick={() => setIsFormOpen(true)}
-            className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 py-2.5 rounded-full font-semibold transition-all shadow-lg text-sm whitespace-nowrap"
-          >
-            <span>Agregar permiso</span><ShieldCheck size={16} />
-          </button>
+          {/* ── Paginación ───────────────────────────────────── */}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalRecords={filtrados.length}
+            pageSize={permisosPerPage}
+            onPageChange={setCurrentPage}
+            onPageSizeChange={handlePageSizeChange}
+          />
         </div>
-
-        <div className="overflow-x-auto scrollbar-hide">
-          <table className="w-full table-auto border-separate border-spacing-y-3 text-center">
-            <thead>
-              <tr className="text-gray-600 text-xs md:text-sm font-bold uppercase tracking-wider">
-                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Nombre</th>
-                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Clave</th>
-                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Módulo</th>
-                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Opciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {currentPermisos.length > 0 ? (
-                currentPermisos.map((permiso) => {
-                  const nombreModulo = getNombreModulo(permiso.id_modulo);
-                  return (
-                    <tr key={permiso.id} className="bg-gray-50">
-                      <td className="py-3 md:py-4 px-6 text-center font-semibold text-gray-700 whitespace-nowrap">
-                        {permiso.nombre}
-                      </td>
-                      <td className="py-3 md:py-4 px-6 text-center">
-                        <span className="font-mono text-xs bg-gray-100 text-gray-500 px-3 py-1.5 rounded-lg">
-                          {permiso.clave}
-                        </span>
-                      </td>
-                      <td className="py-3 md:py-4 px-6 text-center">
-                        <span className={`px-4 py-1.5 rounded-full font-semibold text-xs whitespace-nowrap ${moduloColors[nombreModulo] ?? 'bg-gray-100 text-gray-600'}`}>
-                          {nombreModulo}
-                        </span>
-                      </td>
-                      <td className="py-3 md:py-4 px-6 text-center rounded-r-2xl">
-                        <button
-                          onClick={() => { setSelectedPermiso(permiso); setIsDeleteOpen(true); }}
-                          className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm mx-auto"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={4} className="py-12 text-gray-400 text-sm">
-                    No se encontraron permisos
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        <PermisoFormModal
-          isOpen={isFormOpen}
-          onClose={() => setIsFormOpen(false)}
-          onSave={handleSave}
-          isLoading={isSaving}
-        />
-        <ConfirmDeleteModal
-          isOpen={isDeleteOpen}
-          onClose={() => setIsDeleteOpen(false)}
-          userName={selectedPermiso?.nombre}
-          onConfirm={handleConfirmDelete}
-          isLoading={isSaving}
-        />
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalRecords={filtrados.length}
-          pageSize={permisosPerPage}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={handlePageSizeChange}
-        />
       </div>
-    </div>
+
+      {/* ── Modales (sin cambios) ─────────────────────────── */}
+      <PermisoFormModal
+        isOpen={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
+        onSave={handleSave}
+      />
+      <ConfirmDeleteModal
+        isOpen={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        userName={selectedPermiso?.nombre}
+        onConfirm={handleConfirmDelete}
+      />
+    </>
   );
 };
 
