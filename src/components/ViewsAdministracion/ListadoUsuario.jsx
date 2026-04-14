@@ -58,7 +58,8 @@ const ListadoUsuario = () => {
 
   useEffect(() => { fetchUsuarios(); }, []);
 
-  const fetchUsuarios = async () => {
+  const fetchUsuariosInicial = async () => {
+    setLoading(true);
     try {
       setLoadingTable(true);
       const res = await getUsuarios();
@@ -70,18 +71,17 @@ const ListadoUsuario = () => {
     }
   };
 
-  const indexOfLast  = currentPage * usersPerPage;
-  const indexOfFirst = indexOfLast - usersPerPage;
-  const currentUsers = usuarios.slice(indexOfFirst, indexOfLast);
-  const totalPages   = Math.ceil(usuarios.length / usersPerPage);
-
-  const handlePageSizeChange = (newSize) => {
-    setUsersPerPage(newSize);
-    setCurrentPage(1);
-    localStorage.setItem('usuarios_perPage', newSize);
+  const refrescarUsuarios = async () => {
+    try {
+      const res = await getUsuarios();
+      setUsuarios(res.data);
+    } catch (error) {
+      console.error('Error al refrescar:', error);
+    }
   };
 
   const handleSave = async (formData) => {
+    setIsSaving(true);
     try {
       if (modalMode === 'add') {
         await createUsuario(formData);
@@ -97,9 +97,10 @@ const ListadoUsuario = () => {
   };
 
   const handleConfirmDelete = async () => {
+    setIsSaving(true);
     try {
       await deleteUsuario(selectedUser.id);
-      await fetchUsuarios();
+      await refrescarUsuarios();
       setIsDeleteOpen(false);
     } catch (error) {
       console.error('Error al eliminar usuario:', error);
@@ -107,9 +108,10 @@ const ListadoUsuario = () => {
     }
   };
 
-  const handleOpenAdd    = ()     => { setModalMode('add');  setSelectedUser(null); setIsFormOpen(true); };
-  const handleOpenEdit   = (user) => { setModalMode('edit'); setSelectedUser(user); setIsFormOpen(true); };
-  const handleOpenDelete = (user) => { setSelectedUser(user); setIsDeleteOpen(true); };
+  const indexOfLast  = currentPage * usersPerPage;
+  const indexOfFirst = indexOfLast - usersPerPage;
+  const currentUsers = usuarios.slice(indexOfFirst, indexOfLast);
+  const totalPages   = Math.ceil(usuarios.length / usersPerPage);
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
@@ -221,8 +223,8 @@ const ListadoUsuario = () => {
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={usuarios.length} pageSize={usersPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
       </div>
 
-      <UsuarioFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedUser} onSave={handleSave} />
-      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedUser?.nombre} onConfirm={handleConfirmDelete} />
+      <UsuarioFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedUser} onSave={handleSave} isLoading={isSaving} />
+      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedUser?.nombre} onConfirm={handleConfirmDelete} isLoading={isSaving} />
     </div>
   );
 };

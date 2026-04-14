@@ -164,6 +164,7 @@ const Roles = () => {
   };
 
   const handleSave = async (formData) => {
+    setIsSaving(true);
     try {
       if (modalMode === 'add') await createRol(formData);
       else await updateRol(selectedRole.id, formData);
@@ -171,16 +172,21 @@ const Roles = () => {
       setIsFormOpen(false);
     } catch (error) {
       console.error('Error al guardar rol:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const handleConfirmDelete = async () => {
+    setIsSaving(true);
     try {
       await deleteRol(selectedRole.id);
-      await fetchRoles();
+      await refrescarRoles();
       setIsDeleteOpen(false);
     } catch (error) {
       console.error('Error al eliminar rol:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -305,12 +311,14 @@ const Roles = () => {
         mode={modalMode}
         initialData={selectedRole}
         onSave={handleSave}
+        isLoading={isSaving}
       />
       <ConfirmDeleteModal
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
         userName={selectedRole?.nombre}
         onConfirm={handleConfirmDelete}
+        isLoading={isSaving}
       />
       <RolePermisosModal
         isOpen={isPermisosOpen}

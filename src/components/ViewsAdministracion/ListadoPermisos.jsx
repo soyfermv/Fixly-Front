@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Search, Trash2 } from 'lucide-react';
+import { ShieldCheck, Search, Trash2, Loader2 } from 'lucide-react';
 import Pagination from '../Paginacion';
 import PermisoFormModal from './PermisosFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
@@ -116,7 +116,8 @@ const STYLES = `
 const ListadoPermisos = () => {
   const [permisos, setPermisos]         = useState([]);
   const [modulos, setModulos]           = useState([]);
-  const [loading, setLoading]           = useState(true);
+  const [loading, setLoading]           = useState(false);
+  const [isSaving, setIsSaving]         = useState(false);
   const [search, setSearch]             = useState('');
   const [moduloFiltro, setModuloFiltro] = useState('Todos');
   const [currentPage, setCurrentPage]   = useState(1);
@@ -128,22 +129,7 @@ const ListadoPermisos = () => {
   );
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [{ data: permisosData }, { data: modulosData }] = await Promise.all([
-          getPermisos(),
-          getModulos(),
-        ]);
-        setPermisos(permisosData);
-        setModulos(modulosData);
-      } catch (error) {
-        console.error('Error al cargar datos:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+    fetchDatosIniciales();
   }, []);
 
   const getNombreModulo = (id_modulo) =>
@@ -156,25 +142,31 @@ const ListadoPermisos = () => {
   };
 
   const handleSave = async (formData) => {
+    setIsSaving(true);
     try {
-      const { data } = await createPermiso(formData);
-      setPermisos(prev => [...prev, data]);
+      await createPermiso(formData);
+      await refrescarDatos();
       setIsFormOpen(false);
     } catch (error) {
       console.error('Error al crear permiso:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const handleConfirmDelete = async () => {
+    setIsSaving(true);
     try {
       await deletePermiso(selectedPermiso.id);
-      setPermisos(prev => prev.filter(p => p.id !== selectedPermiso.id));
+      await refrescarDatos();
       const newTotal      = permisos.length - 1;
       const newTotalPages = Math.ceil(newTotal / permisosPerPage);
       if (currentPage > newTotalPages) setCurrentPage(Math.max(newTotalPages, 1));
       setIsDeleteOpen(false);
     } catch (error) {
       console.error('Error al eliminar permiso:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
 

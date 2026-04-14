@@ -184,6 +184,35 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
       .catch(err => console.error(err));
   }, []);
 
+  const fetchDatosIniciales = async () => {
+    setLoading(true);
+    try {
+      const [resFracc, resPlanes] = await Promise.all([
+        getFraccionamiento(),
+        getPlanes()
+      ]);
+
+      setForm({
+        nombre: resFracc.data.nombre || "",
+        calle: resFracc.data.calle || "",
+        num_exterior: resFracc.data.num_exterior || "",
+        estado: resFracc.data.estado || "",
+        municipio: resFracc.data.municipio || "",
+        colonia: resFracc.data.colonia || "",
+        codigo_postal: resFracc.data.codigo_postal || "",
+        telefono_contacto: resFracc.data.telefono_contacto || "",
+        email_contacto: resFracc.data.email_contacto || "",
+        id_plan: resFracc.data.id_plan || "",
+        activo: resFracc.data.activo ?? true,
+      });
+      setPlanes(resPlanes.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     const newValue = type === "checkbox" ? checked : value;
@@ -208,9 +237,9 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
       setColonias(data.colonias ?? []);
       setForm(prev => ({
         ...prev,
-        estado:    data.estado    ?? prev.estado,
+        estado: data.estado ?? prev.estado,
         municipio: data.municipio ?? prev.municipio,
-        colonia:   data.colonias?.[0] ?? prev.colonia,
+        colonia: data.colonias?.[0] ?? prev.colonia,
       }));
     } catch (err) {
       console.error("CP no encontrado:", err);
@@ -221,7 +250,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
   };
 
   const handleSave = async () => {
-    setLoading(true);
+    setIsSaving(true);
     setMensaje("");
     try {
       await updateFraccionamiento(form);
@@ -231,7 +260,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
     } catch (err) {
       setMensaje("Error al guardar los cambios");
     } finally {
-      setLoading(false);
+      setIsSaving(false);
     }
   };
 
