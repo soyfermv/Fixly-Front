@@ -330,6 +330,15 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
               <div className="fc-grid-3">
+                 {field(
+                  "Código postal",
+                  editando ? (
+                    <div className="fc-cp-wrap">
+                      {inp("codigo_postal", "97000", "text", { maxLength: 5 })}
+                      {loadingCP && <div className="fc-cp-spin" />}
+                    </div>
+                  ) : val(form.codigo_postal)
+                )}
                 {field(
                   "Calle",
                   editando ? inp("calle", "Ej. Av. Insurgentes") : val(form.calle)
@@ -351,15 +360,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
                     ) : inp("colonia", "Colonia")
                   ) : val(form.colonia)
                 )}
-                {field(
-                  "Código postal",
-                  editando ? (
-                    <div className="fc-cp-wrap">
-                      {inp("codigo_postal", "97000", "text", { maxLength: 5 })}
-                      {loadingCP && <div className="fc-cp-spin" />}
-                    </div>
-                  ) : val(form.codigo_postal)
-                )}
+               
               </div>
 
               <div className="fc-grid-2">

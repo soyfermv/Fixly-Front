@@ -28,9 +28,9 @@ const DashboardLayout = () => {
   }, []);
 
   const menuMap = {
-    admin:    ["/usuarios", "/roles", "/status", "/acciones", "/permisos"],
-    fracc:    ["/residentes", "/lotes"],
-    operacion:["/bitacora", "/avisos"],
+    admin: ["/usuarios", "/roles", "/status", "/acciones", "/permisos"],
+    fracc: ["/residentes", "/lotes"],
+    operacion: ["/bitacora", "/avisos"],
     reportes: ["/reportes"],
     finanzas: ["/pagos"],
   };
@@ -49,27 +49,31 @@ const DashboardLayout = () => {
     const path = location.pathname;
 
     if (path.startsWith("/reportes/seguimiento")) return "Reportes Seguimiento";
-    if (path.startsWith("/reportes"))             return "Reportes";
+    if (path.startsWith("/reportes")) return "Reportes";
+    if (path === "/concepto/pagos") {
+      const tab = searchParams.get('tab') || 'pagos';
 
-    if (path === "/pagos") {
-      const tab = searchParams.get('tab'); // 👈
-      if (tab === 'cargos')    return "Cargo pago";
-      if (tab === 'conceptos') return "Conceptos";
-      return "Pagos";
+      const titles = {
+        pagos: "Pagos",
+        cargos: "Cargo pago",
+        conceptos: "Conceptos"
+      };
+
+      return `Finanzas / ${titles[tab]}`;
     }
 
-    if (path === "/registro")        return "Registro";
-    if (path === "/login")           return "Login";
-    if (path === "/lotes")           return "Lotes";
-    if (path === "/residentes")      return "Residentes";
-    if (path === "/home")            return "Home";
-    if (path === "/usuarios")        return "Usuarios";
-    if (path === "/roles")           return "Roles";
-    if (path === "/permisos")        return "Permisos";
-    if (path === "/bitacora")        return "Bitácora";
-    if (path === "/avisos")          return "Avisos";
-    if (path === "/acciones")        return "Servicios del Fraccionamiento";
-    if (path === "/status")          return "Proceso de pagos";
+    if (path === "/registro") return "Registro";
+    if (path === "/login") return "Login";
+    if (path === "/lotes") return "Lotes";
+    if (path === "/residentes") return "Residentes";
+    if (path === "/home") return "Home";
+    if (path === "/usuarios") return "Usuarios";
+    if (path === "/roles") return "Roles";
+    if (path === "/permisos") return "Permisos";
+    if (path === "/bitacora") return "Bitácora";
+    if (path === "/avisos") return "Avisos";
+    if (path === "/acciones") return "Servicios del Fraccionamiento";
+    if (path === "/status") return "Proceso de pagos";
     if (path === "/fraccionamiento") return "Datos del Fraccionamiento";
 
     return "Inicio";
@@ -142,20 +146,19 @@ const DashboardLayout = () => {
             />
             <nav className="flex flex-col gap-8 items-center flex-1">
               {[
-                { icon: IconAdmin,           key: "admin" },
-                { icon: IconFraccionamientos,key: "fracc" },
-                { icon: IconOperacion,       key: "operacion" },
-                { icon: IconReportes,        key: "reportes" },
-                { icon: IconFinanzas,        key: "finanzas" }
+                { icon: IconAdmin, key: "admin" },
+                { icon: IconFraccionamientos, key: "fracc" },
+                { icon: IconOperacion, key: "operacion" },
+                { icon: IconReportes, key: "reportes" },
+                { icon: IconFinanzas, key: "finanzas" }
               ].map((item, idx) => (
                 <img
                   key={idx}
                   src={item.icon}
-                  className={`w-7 h-7 cursor-pointer transition-transform ${
-                    selectedMenu === item.key
-                      ? "scale-125 opacity-100"
-                      : "opacity-70 hover:scale-110 hover:opacity-100"
-                  }`}
+                  className={`w-7 h-7 cursor-pointer transition-transform ${selectedMenu === item.key
+                    ? "scale-125 opacity-100"
+                    : "opacity-70 hover:scale-110 hover:opacity-100"
+                    }`}
                   onClick={() => {
                     setSelectedMenu(item.key);
                     setIsOpen(true);
