@@ -1,12 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BITACORA_DATA } from '../../data/mockData';
-import { Download, Search } from 'lucide-react';
+import { Download, Search, Loader2 } from 'lucide-react';
 import Pagination from '../Paginacion';
 
 const Bitacora = () => {
-  const [logs] = useState(BITACORA_DATA);
+  const [logs, setLogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const [currentPage, setCurrentPage] = useState(1);
   const [logsPerPage, setLogsPerPage] = useState(() => Number(localStorage.getItem('bitacora_perPage')) || 5);
+
+  useEffect(() => {
+    // Simulación de carga
+    setLoading(true);
+    setTimeout(() => {
+      setLogs(BITACORA_DATA);
+      setLoading(false);
+    }, 800);
+  }, []);
 
   const indexOfLast = currentPage * logsPerPage;
   const indexOfFirst = indexOfLast - logsPerPage;
@@ -21,7 +32,16 @@ const Bitacora = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+      <div className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+
+        {/* 🔹 LOADING OVERLAY */}
+        {loading && (
+          <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center z-50 rounded-[2rem]">
+            <Loader2 className="animate-spin text-[#1632A6]" size={32} />
+            <span className="text-gray-500 font-medium">Cargando...</span>
+          </div>
+        )}
+
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-40 font-medium cursor-pointer text-sm md:text-base">
             <option>Todos</option>

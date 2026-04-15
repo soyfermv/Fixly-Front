@@ -221,18 +221,18 @@ const Roles = () => {
           </div>
 
           {/* ── Grid de tarjetas ─────────────────────────────── */}
-          <div className="relative">
-            {loadingTable && (
-              <div className="absolute inset-0 bg-white/70 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
-                <div className="flex flex-col items-center gap-3">
-                  <Loader2 className="w-8 h-8 animate-spin text-[#1632A6]" />
-                  <span className="text-sm font-medium text-gray-500">Cargando...</span>
-                </div>
+        <div className="relative min-h-[200px]">
+
+          {loadingTable && (
+            <div className="absolute inset-0 bg-white/70 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
+              <div className="flex flex-col items-center gap-3">
+                <Loader2 className="w-8 h-8 animate-spin text-[#1632A6]" />
+                <span className="text-sm font-medium text-gray-500">Cargando...</span>
               </div>
-            )}
             </div>
-          {currentRoles.length === 0 && loadingTable === false ? (
-            
+          )}
+
+          {currentRoles.length === 0 ? (
             <div className="rl-empty">No hay roles registrados.</div>
           ) : (
             <div className="rl-grid">
@@ -285,6 +285,8 @@ const Roles = () => {
               })}
             </div>
           )}
+
+        </div>
 
           {/* ── Paginación ───────────────────────────────────── */}
           <Pagination
