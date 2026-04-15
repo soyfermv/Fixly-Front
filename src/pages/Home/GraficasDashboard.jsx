@@ -121,7 +121,7 @@ function CustomTooltip({ active, payload, label, formatter }) {
 
 // ─── Componente principal ───────────────────────────────────────────
 export default function GraficasDashboard() {
-  const [anio, setAnio] = useState(2025);
+  const [anio, setAnio] = useState(2026);
 
   const [finanzas, setFinanzas] = useState([]);
   const [reportes, setReportes] = useState([]);
