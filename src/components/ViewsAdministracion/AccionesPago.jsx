@@ -12,8 +12,7 @@ import {
 
 const AccionesPago = () => {
   const [acciones, setAcciones] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+  const [loadingTable, setLoadingTable] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [accionSeleccionada, setAccionSeleccionada] = useState(null);
@@ -23,38 +22,32 @@ const AccionesPago = () => {
     () => Number(localStorage.getItem('acciones_perPage')) || 5
   );
 
-  const fetchAccionesInicial = async () => {
-    setLoading(true);
+  useEffect(() => {
+    fetchAcciones();
+  }, []);
+
+  useEffect(() => {
+    if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(totalPages);
+    }
+  }, [acciones]);
+
+  const fetchAcciones = async () => {
+    setLoadingTable(true);
     try {
       const res = await getAcciones();
       setAcciones(res.data);
     } catch (error) {
       console.error('Error al cargar acciones:', error);
     } finally {
-      setLoading(false);
+      setLoadingTable(false);
     }
   };
 
-  const refrescarAcciones = async () => {
-    try {
-      const res = await getAcciones();
-      setAcciones(res.data);
-    } catch (error) {
-      console.error('Error al refrescar:', error);
-    }
-  };
-
-  useEffect(() => {
-    fetchAccionesInicial();
-  }, []);
-
+  const indexOfLast = currentPage * accionesPerPage;
+  const indexOfFirst = indexOfLast - accionesPerPage;
+  const currentAcciones = acciones.slice(indexOfFirst, indexOfLast);
   const totalPages = Math.ceil(acciones.length / accionesPerPage);
-
-  useEffect(() => {
-    if (currentPage > totalPages && totalPages > 0) {
-      setCurrentPage(totalPages);
-    }
-  }, [acciones, totalPages]);
 
   const handlePageSizeChange = (newSize) => {
     setAccionesPerPage(newSize);
@@ -63,32 +56,26 @@ const AccionesPago = () => {
   };
 
   const handleSave = async (formData) => {
-    setIsSaving(true);
     try {
       if (modalMode === 'add') {
         await createAccion({ nombre: formData.nombre });
       } else {
         await updateAccion(accionSeleccionada.id, { nombre: formData.nombre });
       }
-      await refrescarAcciones();
+      await fetchAcciones();
       setIsFormOpen(false);
     } catch (error) {
       console.error('Error al guardar acción:', error);
-    } finally {
-      setIsSaving(false);
     }
   };
 
   const handleConfirmDelete = async () => {
-    setIsSaving(true);
     try {
       await deleteAccion(accionSeleccionada.id);
-      await refrescarAcciones();
+      await fetchAcciones();
       setIsDeleteOpen(false);
     } catch (error) {
       console.error('Error al eliminar acción:', error);
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -96,20 +83,9 @@ const AccionesPago = () => {
   const handleOpenEdit = (accion) => { setModalMode('edit'); setAccionSeleccionada(accion); setIsFormOpen(true); };
   const handleOpenDelete = (accion) => { setAccionSeleccionada(accion); setIsDeleteOpen(true); };
 
-  const indexOfLast = currentPage * accionesPerPage;
-  const indexOfFirst = indexOfLast - accionesPerPage;
-  const currentAcciones = acciones.slice(indexOfFirst, indexOfLast);
-
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative overflow-hidden">
-        
-        {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-[60] flex items-center justify-center rounded-[2rem]">
-            <Loader2 className="animate-spin text-[#1632A6]" size={40} />
-          </div>
-        )}
-
+      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-40 font-medium cursor-pointer text-sm md:text-base">
             <option>Todos</option>
@@ -133,7 +109,15 @@ const AccionesPago = () => {
           </button>
         </div>
 
-        <div className="overflow-x-auto scrollbar-hide">
+        <div className="relative overflow-x-auto scrollbar-hide">
+          {loadingTable && (
+            <div className="absolute inset-0 bg-white/70 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
+              <div className="flex flex-col items-center gap-3">
+                <Loader2 className="w-8 h-8 animate-spin text-[#1632A6]" />
+                <span className="text-sm font-medium text-gray-500">Cargando...</span>
+              </div>
+            </div>
+          )}
           <table className="w-full border-separate border-spacing-y-4 min-w-[600px]">
             <thead>
               <tr className="text-gray-600 text-xs md:text-sm font-bold uppercase tracking-wider">
@@ -177,14 +161,12 @@ const AccionesPago = () => {
         mode={modalMode}
         initialData={accionSeleccionada ? { nombre: accionSeleccionada.nombre } : null}
         onSave={handleSave}
-        isLoading={isSaving}
       />
       <ConfirmDeleteModal
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
         userName={`la acción: ${accionSeleccionada?.nombre}`}
         onConfirm={handleConfirmDelete}
-        isLoading={isSaving}
       />
     </div>
   );

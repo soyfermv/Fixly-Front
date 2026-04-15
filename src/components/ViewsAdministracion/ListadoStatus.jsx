@@ -5,38 +5,38 @@ import { getEstatusLote } from "../../services/authServiceTemp";
 
 const ListadoStatus = () => {
   const [statusList, setStatusList] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loadingTable, setLoadingTable] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [statusPerPage, setStatusPerPage] = useState(
     () => Number(localStorage.getItem("status_perPage")) || 5
   );
 
+  useEffect(() => {
+    fetchEstatus();
+  }, []);
+
+  useEffect(() => {
+    if (currentPage > totalPages && totalPages > 0) {
+      setCurrentPage(totalPages);
+    }
+  }, [statusList]);
+
   const fetchEstatus = async () => {
-    setLoading(true);
+    setLoadingTable(true);
     try {
       const res = await getEstatusLote();
       setStatusList(res.data);
     } catch (error) {
       console.error("Error al cargar estatus:", error);
     } finally {
-      setLoading(false);
+      setLoadingTable(false);
     }
   };
-
-  useEffect(() => {
-    fetchEstatus();
-  }, []);
 
   const indexOfLast = currentPage * statusPerPage;
   const indexOfFirst = indexOfLast - statusPerPage;
   const currentStatus = statusList.slice(indexOfFirst, indexOfLast);
   const totalPages = Math.ceil(statusList.length / statusPerPage);
-
-  useEffect(() => {
-    if (currentPage > totalPages && totalPages > 0) {
-      setCurrentPage(totalPages);
-    }
-  }, [statusList, totalPages]);
 
   const handlePageSizeChange = (newSize) => {
     setStatusPerPage(newSize);
@@ -46,13 +46,7 @@ const ListadoStatus = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
-      <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-xl border border-gray-100 relative overflow-hidden">
-        
-        {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-[60] flex items-center justify-center rounded-[2rem]">
-            <Loader2 className="w-10 h-10 animate-spin text-[#1632A6]" />
-          </div>
-        )}
+      <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-xl border border-gray-100">
 
         <div className="flex flex-col md:flex-row items-center gap-4 mb-10">
           <select className="bg-gray-100 text-gray-600 py-3 px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer">
@@ -71,7 +65,16 @@ const ListadoStatus = () => {
           </button>
         </div>
 
-        <div className="overflow-x-auto scrollbar-hide">
+        <div className="relative overflow-x-auto scrollbar-hide">
+          {loadingTable && (
+            <div className="absolute inset-0 bg-white/70 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
+              <div className="flex flex-col items-center gap-3">
+                <Loader2 className="w-8 h-8 animate-spin text-[#1632A6]" />
+                <span className="text-sm font-medium text-gray-500">Cargando...</span>
+              </div>
+            </div>
+          )}
+
           <table className="w-full border-separate border-spacing-y-4 text-center min-w-[400px]">
             <thead>
               <tr className="text-gray-600 text-xs md:text-sm font-bold uppercase tracking-wider">

@@ -3,6 +3,7 @@ import { Bell, Search, Info, Edit, Trash2, Plus, MapPin, Loader2 } from 'lucide-
 import AvisoFormModal from './AvisoFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 
+
 import {
   getAvisos,
   createAviso,
@@ -12,48 +13,36 @@ import {
 
 const Avisos = () => {
   const [avisos, setAvisos] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedAviso, setSelectedAviso] = useState(null);
   const [modalMode, setModalMode] = useState('add');
 
   useEffect(() => {
-    // 1. Carga inicial "fuerte" con loading
     obtenerAvisos();
   }, []);
 
-  // Función para carga inicial (con spinner gigante)
   const obtenerAvisos = async () => {
-    setLoading(true);
     try {
+      setLoading(true);
+
       const res = await getAvisos();
       const data = Array.isArray(res.data)
         ? res.data
         : res.data.data || res.data.avisos || [];
+
       setAvisos(data);
+
     } catch (error) {
-      console.error("Error al obtener avisos:", error);
       setAvisos([]);
     } finally {
       setLoading(false);
     }
   };
 
-  // 2. NUEVA: Función para refrescar "silenciosamente"
-  const refrescarAvisos = async () => {
-    try {
-      const res = await getAvisos();
-      const data = Array.isArray(res.data)
-        ? res.data
-        : res.data.data || res.data.avisos || [];
-      setAvisos(data);
-    } catch (error) {
-      console.error("Error al refrescar:", error);
-    }
-  };
-
-  // GUARDAR / EDITAR (Sin activar el loading de la vista principal)
+  //  GUARDAR / EDITAR
   const handleSave = async (formData) => {
     try {
       if (modalMode === 'add') {
@@ -61,25 +50,19 @@ const Avisos = () => {
       } else {
         await updateAviso(selectedAviso.id, formData);
       }
-      // Refrescamos en silencio
-      await refrescarAvisos();
+
+      obtenerAvisos();
       setIsFormOpen(false);
-    } catch (error) {
-      console.error("Error al guardar:", error);
-    }
-    // Eliminamos el setLoading(false) de aquí
+    } catch (error) {}
   };
 
-  // ELIMINAR (Sin activar el loading de la vista principal)
   const handleConfirmDelete = async () => {
     try {
       await deleteAviso(selectedAviso.id);
-      // Refrescamos en silencio
-      await refrescarAvisos();
+
+      obtenerAvisos();
       setIsDeleteOpen(false);
-    } catch (error) {
-      console.error("Error al eliminar:", error);
-    }
+    } catch (error) {}
   };
 
   const handleOpenAdd = () => {
@@ -101,16 +84,17 @@ const Avisos = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative overflow-hidden">
+      <div className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
 
-        {/* El overlay solo aparecerá cuando loading sea true (en obtenerAvisos inicial) */}
+        {/* 🔥 LOADING OVERLAY */}
         {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-[60] flex items-center justify-center rounded-[2rem]">
-            <Loader2 className="animate-spin text-[#1632A6]" size={40} />
+          <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center z-50 rounded-[2rem]">
+            <Loader2 className="animate-spin text-[#1632A6]" size={32} />
+            <span className="text-gray-500 font-medium">Cargando...</span>
           </div>
         )}
 
-        {/* HEADER (Sin cambios) */}
+        {/* HEADER */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-10">
           <select className="bg-gray-100 border-none text-gray-600 py-3 px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm">
             <option>Todos los avisos</option>
@@ -137,19 +121,24 @@ const Avisos = () => {
           </button>
         </div>
 
-        {/* GRID (Sin cambios) */}
+        {/* GRID */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           {avisos.length > 0 ? (
             avisos.map(aviso => (
               <div key={aviso.id} className="group relative">
                 <div className="p-6 md:p-8 rounded-[1.5rem] h-full shadow-sm border border-black/5 bg-blue-50 hover:scale-[1.01] transition">
+
                   <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+
                     <div className="flex items-start gap-3">
                       <div className="bg-[#1d3557] text-white p-1.5 rounded-full mt-1">
                         <Info size={14} />
                       </div>
                       <div>
-                        <h5 className="font-bold text-gray-800 text-lg">{aviso.titulo}</h5>
+                        <h5 className="font-bold text-gray-800 text-lg">
+                          {aviso.titulo}
+                        </h5>
+
                         <div className="flex items-center gap-1 mt-1 text-[#1632A6] text-[10px] uppercase font-bold">
                           <MapPin size={10} />
                           {aviso.fraccionamiento?.nombre || 'General'}
@@ -166,21 +155,36 @@ const Avisos = () => {
                       </span>
 
                       <div className="flex gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition">
-                        <button onClick={() => handleOpenEdit(aviso)} className="p-2.5 bg-emerald-400 text-white rounded-full hover:bg-emerald-500"><Edit size={14} /></button>
-                        <button onClick={() => handleOpenDelete(aviso)} className="p-2.5 bg-rose-400 text-white rounded-full hover:bg-rose-500"><Trash2 size={14} /></button>
+                        <button
+                          onClick={() => handleOpenEdit(aviso)}
+                          className="p-2.5 bg-emerald-400 text-white rounded-full hover:bg-emerald-500"
+                        >
+                          <Edit size={14} />
+                        </button>
+
+                        <button
+                          onClick={() => handleOpenDelete(aviso)}
+                          className="p-2.5 bg-rose-400 text-white rounded-full hover:bg-rose-500"
+                        >
+                          <Trash2 size={14} />
+                        </button>
                       </div>
                     </div>
                   </div>
-                  <p className="text-gray-600 mt-6 text-sm">{aviso.descripcion}</p>
+
+                  <p className="text-gray-600 mt-6 text-sm">
+                    {aviso.descripcion}
+                  </p>
                 </div>
               </div>
             ))
           ) : (
-            <p className="text-gray-500">No hay avisos disponibles</p>
+            !loading && <p className="text-gray-500">No hay avisos disponibles</p>
           )}
         </div>
       </div>
 
+      {/* MODALES */}
       <AvisoFormModal
         isOpen={isFormOpen}
         onClose={() => setIsFormOpen(false)}

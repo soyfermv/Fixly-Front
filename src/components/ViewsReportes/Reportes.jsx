@@ -15,12 +15,14 @@ import Pagination from "../Paginacion";
 const Reportes = () => {
   const [reportes, setReportes] = useState([]);
   const [lotes, setLotes] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedReporte, setSelectedReporte] = useState(null);
   const [modalMode, setModalMode] = useState("add");
+
   const [currentPage, setCurrentPage] = useState(1);
   const [reportesPerPage, setReportesPerPage] = useState(
     () => Number(localStorage.getItem("reportes_perPage")) || 5
@@ -30,9 +32,10 @@ const Reportes = () => {
     fetchAll();
   }, []);
 
+  // Carga reportes Y lotes en paralelo al montar
   const fetchAll = async () => {
-    setLoading(true);
     try {
+      setLoading(true);
       const [resReportes, resLotes] = await Promise.all([
         getReportes(),
         getLotes(),
@@ -47,36 +50,8 @@ const Reportes = () => {
   };
 
   const fetchReportes = async () => {
-    try {
-      const res = await getReportes();
-      setReportes(res.data);
-    } catch (error) {
-      console.error("Error al refrescar:", error);
-    }
-  };
-
-  const handleSave = async (formData) => {
-    try {
-      if (modalMode === "add") {
-        await createReporte(formData);
-      } else {
-        await updateReporte(selectedReporte.id, formData);
-      }
-      await fetchReportes(); 
-      setIsFormOpen(false);
-    } catch (error) {
-      console.error("Error al procesar:", error);
-    }
-  };
-
-  const handleConfirmDelete = async () => {
-    try {
-      await deleteReporte(selectedReporte.id);
-      await fetchReportes();
-      setIsDeleteOpen(false);
-    } catch (error) {
-      console.error("Error al eliminar:", error);
-    }
+    const res = await getReportes();
+    setReportes(res.data);
   };
 
   const indexOfLast = currentPage * reportesPerPage;
@@ -88,6 +63,30 @@ const Reportes = () => {
     setReportesPerPage(newSize);
     setCurrentPage(1);
     localStorage.setItem("reportes_perPage", newSize);
+  };
+
+  const handleSave = async (formData) => {
+    try {
+      if (modalMode === "add") {
+        await createReporte(formData);
+      } else {
+        await updateReporte(selectedReporte.id, formData);
+      }
+      await fetchReportes();
+      setIsFormOpen(false);
+    } catch (error) {
+      console.log("ERROR COMPLETO:", error.response);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await deleteReporte(selectedReporte.id);
+      await fetchReportes();
+      setIsDeleteOpen(false);
+    } catch (error) {
+      console.error("Error al eliminar reporte:", error);
+    }
   };
 
   const handleOpenAdd = () => { setModalMode("add"); setSelectedReporte(null); setIsFormOpen(true); };
@@ -107,12 +106,13 @@ const Reportes = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative">
-        
-        {/* El overlay solo saldrá en fetchAll (carga inicial de la página) */}
+      <div className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+
+        {/* 🔥 LOADING OVERLAY */}
         {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-[60] flex items-center justify-center rounded-[2rem]">
-            <Loader2 className="animate-spin text-[#1632A6]" size={40} />
+          <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center z-50 rounded-[2rem]">
+            <Loader2 className="animate-spin text-[#1632A6]" size={32} />
+            <span className="text-gray-500 font-medium">Cargando...</span>
           </div>
         )}
 
@@ -142,7 +142,7 @@ const Reportes = () => {
 
           <button
             onClick={handleOpenAdd}
-            className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base w-full md:w-auto"
+            className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold shadow-lg text-sm md:text-base w-full md:w-auto"
           >
             <span className="whitespace-nowrap">Agregar reporte</span>
             <FilePlus size={18} />
@@ -154,29 +154,41 @@ const Reportes = () => {
           <table className="w-full border-separate border-spacing-y-4 text-center min-w-[950px]">
             <thead>
               <tr className="text-gray-600 text-xs md:text-sm font-bold uppercase tracking-wider">
-                <th className="py-3 px-6 bg-gray-50 rounded-l-xl text-center whitespace-nowrap">Título</th>
-                <th className="py-3 px-6 bg-gray-50 text-center whitespace-nowrap">Lote</th>
-                <th className="py-3 px-6 bg-gray-50 text-center whitespace-nowrap">Reportado por</th>
-                <th className="py-3 px-6 bg-gray-50 text-center whitespace-nowrap">Estatus</th>
-                <th className="py-3 px-6 bg-gray-50 rounded-r-xl text-center whitespace-nowrap">Opciones</th>
+                <th className="py-3 px-6 bg-gray-50 rounded-l-xl">Título</th>
+                <th className="py-3 px-6 bg-gray-50">Lote</th>
+                <th className="py-3 px-6 bg-gray-50">Reportado por</th>
+                <th className="py-3 px-6 bg-gray-50">Estatus</th>
+                <th className="py-3 px-6 bg-gray-50 rounded-r-xl">Opciones</th>
               </tr>
             </thead>
             <tbody>
               {currentReportes.map((reporte) => (
-                <tr key={reporte.id} className="bg-gray-50 transition-colors">
-                  <td className="py-5 px-6 font-semibold text-gray-700 text-center rounded-l-2xl whitespace-nowrap">{reporte.titulo}</td>
-                  <td className="py-5 px-6 font-medium text-gray-600 text-center whitespace-nowrap">{reporte.lote ? `Mza ${reporte.lote.manzana} — Lote ${reporte.lote.numero}` : "—"}</td>
-                  <td className="py-5 px-6 font-medium text-gray-600 text-center whitespace-nowrap">{reporte.usuario ? `${reporte.usuario.nombre} ${reporte.usuario.apellido_paterno}` : "—"}</td>
-                  <td className="py-5 px-6 whitespace-nowrap text-center">
-                    <span className={`px-6 py-2 rounded-full font-medium text-sm whitespace-nowrap inline-block ${getStatusStyles(reporte.estatus)}`}>
+                <tr key={reporte.id} className="bg-gray-50">
+                  <td className="py-5 px-6 font-semibold text-gray-700 rounded-l-2xl">
+                    {reporte.titulo}
+                  </td>
+                  <td className="py-5 px-6 text-gray-600">
+                    {reporte.lote ? `Mza ${reporte.lote.manzana} — Lote ${reporte.lote.numero}` : "—"}
+                  </td>
+                  <td className="py-5 px-6 text-gray-600">
+                    {reporte.usuario ? `${reporte.usuario.nombre} ${reporte.usuario.apellido_paterno}` : "—"}
+                  </td>
+                  <td className="py-5 px-6">
+                    <span className={`px-6 py-2 rounded-full text-sm ${getStatusStyles(reporte.estatus)}`}>
                       {reporte.estatus}
                     </span>
                   </td>
-                  <td className="py-5 px-6 rounded-r-2xl whitespace-nowrap">
+                  <td className="py-5 px-6 rounded-r-2xl">
                     <div className="flex justify-center gap-3">
-                      <button onClick={() => navigate(`/reportes/seguimiento/${reporte.id}`)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-blue-100 hover:bg-blue-500 hover:text-white text-blue-600 transition-all shadow-sm"><Eye size={16} /></button>
-                      <button onClick={() => handleOpenEdit(reporte)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm"><Pencil size={16} /></button>
-                      <button onClick={() => handleOpenDelete(reporte)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"><Trash2 size={16} /></button>
+                      <button onClick={() => navigate(`/reportes/seguimiento/${reporte.id}`)} className="w-10 h-10 bg-blue-100 hover:bg-blue-500 hover:text-white text-blue-600 rounded-xl flex items-center justify-center">
+                        <Eye size={16} />
+                      </button>
+                      <button onClick={() => handleOpenEdit(reporte)} className="w-10 h-10 bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 rounded-xl flex items-center justify-center">
+                        <Pencil size={16} />
+                      </button>
+                      <button onClick={() => handleOpenDelete(reporte)} className="w-10 h-10 bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 rounded-xl flex items-center justify-center">
+                        <Trash2 size={16} />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -195,6 +207,7 @@ const Reportes = () => {
         />
       </div>
 
+      {/* 👇 lotes={lotes} — esto es lo que faltaba */}
       <ReporteFormModal
         isOpen={isFormOpen}
         onClose={() => setIsFormOpen(false)}

@@ -114,19 +114,46 @@ const STYLES = `
    COMPONENTE PRINCIPAL
 ══════════════════════════════════════════════════════════════════ */
 const ListadoPermisos = () => {
-  const [permisos, setPermisos]         = useState([]);
-  const [modulos, setModulos]           = useState([]);
-  const [loading, setLoading]           = useState(false);
-  const [isSaving, setIsSaving]         = useState(false);
-  const [search, setSearch]             = useState('');
+  const [permisos, setPermisos] = useState([]);
+  const [modulos, setModulos] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [search, setSearch] = useState('');
   const [moduloFiltro, setModuloFiltro] = useState('Todos');
-  const [currentPage, setCurrentPage]   = useState(1);
-  const [isFormOpen, setIsFormOpen]     = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedPermiso, setSelectedPermiso] = useState(null);
   const [permisosPerPage, setPermisosPerPage] = useState(
     () => Number(localStorage.getItem('permisos_perPage')) || 10
   );
+
+  const fetchDatosIniciales = async () => {
+    try {
+      setLoading(true);
+      const [{ data: permisosData }, { data: modulosData }] = await Promise.all([
+        getPermisos(),
+        getModulos(),
+      ]);
+      setPermisos(permisosData);
+      setModulos(modulosData);
+    } catch (error) {
+      console.error('Error al cargar datos:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const refrescarDatos = async () => {
+    try {
+      const [{ data: permisosData }] = await Promise.all([
+        getPermisos()
+      ]);
+      setPermisos(permisosData);
+    } catch (error) {
+      console.error('Error al refrescar:', error);
+    }
+  };
 
   useEffect(() => {
     fetchDatosIniciales();
@@ -159,7 +186,7 @@ const ListadoPermisos = () => {
     try {
       await deletePermiso(selectedPermiso.id);
       await refrescarDatos();
-      const newTotal      = permisos.length - 1;
+      const newTotal = permisos.length - 1;
       const newTotalPages = Math.ceil(newTotal / permisosPerPage);
       if (currentPage > newTotalPages) setCurrentPage(Math.max(newTotalPages, 1));
       setIsDeleteOpen(false);
@@ -172,19 +199,19 @@ const ListadoPermisos = () => {
 
   /* ── Filtrado ──────────────────────────────────────────────────── */
   const filtrados = permisos.filter(p => {
-    const nombreModulo     = getNombreModulo(p.id_modulo);
+    const nombreModulo = getNombreModulo(p.id_modulo);
     const coincideBusqueda =
       p.nombre.toLowerCase().includes(search.toLowerCase()) ||
       p.clave.toLowerCase().includes(search.toLowerCase());
-    const coincideModulo   = moduloFiltro === 'Todos' || nombreModulo === moduloFiltro;
+    const coincideModulo = moduloFiltro === 'Todos' || nombreModulo === moduloFiltro;
     return coincideBusqueda && coincideModulo;
   });
 
-  const indexOfLast     = currentPage * permisosPerPage;
-  const indexOfFirst    = indexOfLast - permisosPerPage;
+  const indexOfLast = currentPage * permisosPerPage;
+  const indexOfFirst = indexOfLast - permisosPerPage;
   const currentPermisos = filtrados.slice(indexOfFirst, indexOfLast);
-  const totalPages      = Math.ceil(filtrados.length / permisosPerPage);
-  const opcionesModulos = ['Todos', ...modulos.map(m => m.nombre)];
+  const totalPages = Math.ceil(filtrados.length / permisosPerPage);
+  const opcionesModulosFiltro = ['Todos', ...modulos.map(m => m.nombre)];
 
   /* ── Agrupar los permisos de la página actual por módulo ─────── */
   const grupos = currentPermisos.reduce((acc, p) => {
@@ -194,15 +221,12 @@ const ListadoPermisos = () => {
     return acc;
   }, {});
 
-  const opcionesModulosFiltro = ['Todos', ...modulos.map(m => m.nombre)];
-
   return (
     <>
       <style>{STYLES}</style>
 
       <div className="lp-wrap">
         <div className="lp-card">
-
           {/* ── Toolbar ──────────────────────────────────────── */}
           <div className="lp-toolbar">
             <select
@@ -238,9 +262,32 @@ const ListadoPermisos = () => {
           </div>
 
           {/* ── Contenido ────────────────────────────────────── */}
-          {loading ? (
-            <div className="lp-empty">Cargando permisos…</div>
-          ) : currentPermisos.length === 0 ? (
+        <div style={{ position: 'relative' }}>
+          
+          {loading && (
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'rgba(255,255,255,0.7)',
+                backdropFilter: 'blur(4px)',
+                zIndex: 10,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: '20px',
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <Loader2 size={28} className="animate-spin" style={{ color: '#1632A6' }} />
+                <span style={{ fontSize: 13, color: '#6B7280', fontWeight: 500 }}>
+                  Cargando...
+                </span>
+              </div>
+            </div>
+          )}
+
+          {currentPermisos.length === 0 ? (
             <div className="lp-empty">No se encontraron permisos.</div>
           ) : (
             Object.entries(grupos).map(([modNombre, items]) => {
@@ -278,6 +325,7 @@ const ListadoPermisos = () => {
               );
             })
           )}
+        </div>
 
           {/* ── Paginación ───────────────────────────────────── */}
           <Pagination
@@ -291,17 +339,19 @@ const ListadoPermisos = () => {
         </div>
       </div>
 
-      {/* ── Modales (sin cambios) ─────────────────────────── */}
+      {/* ── Modales ─────────────────────────────────────────── */}
       <PermisoFormModal
         isOpen={isFormOpen}
         onClose={() => setIsFormOpen(false)}
         onSave={handleSave}
+        isLoading={isSaving}
       />
       <ConfirmDeleteModal
         isOpen={isDeleteOpen}
         onClose={() => setIsDeleteOpen(false)}
         userName={selectedPermiso?.nombre}
         onConfirm={handleConfirmDelete}
+        isLoading={isSaving}
       />
     </>
   );
