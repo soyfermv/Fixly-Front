@@ -7,7 +7,7 @@ import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import Pagination from '../Paginacion';
 import CargoPago from './CargoPago';
 import ConceptoPagos from './Concepto_pago';
-import { getPagos } from '../../services/authServiceTemp';
+import { getPagos,createPago,updatePago,deletePago } from '../../services/authServiceTemp';
 
 const TABS = [
   { key: 'pagos',     label: 'Pagos' },
