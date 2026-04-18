@@ -113,3 +113,5 @@ export const deleteConceptoPago = (id) => api.delete(`/conceptos-pago/${id}`);
 
 // Dashboard
 export const getDashboard = (anio) => api.get(`/dashboard/${anio}`);
+//bitacora
+export const getBitacoras = () => api.get("/bitacoras");
