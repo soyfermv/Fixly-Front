@@ -47,28 +47,36 @@ const DashboardLayout = () => {
  const getTitulo = () => {
   const path = location.pathname;
 
-  if (path.startsWith("/reportes/seguimiento")) return "Reportes Seguimiento";
-  if (path.startsWith("/reportes")) return "Reportes";
+    if (path.startsWith("/reportes/seguimiento")) return "Reportes Seguimiento";
+    if (path.startsWith("/reportes")) return "Reportes";
+    if (path === "/concepto/pagos") {
+      const tab = searchParams.get('tab') || 'pagos';
 
-  if (path === "/registro") return "Registro";
-  if (path === "/login") return "Login";
-  if (path === "/lotes") return "Lotes";
-  if (path === "/residentes") return "Residentes";
-  if (path === "/home") return "Home";
-  if (path === "/usuarios") return "Usuarios";
-  if (path === "/roles") return "Roles";
-  if (path === "/permisos") return "Permisos";
-  if (path === "/bitacora") return "Bitácora";
-  if (path === "/avisos") return "Avisos";
-  if (path === "/pagos") return "Pagos";
-  if (path === "/concepto/pagos") return "Concepto Pagos";
-  if (path === "/cargo/pago") return "Cargo Pagos";
-  if (path === "/acciones") return "Servicios del Fraccionamiento";
-  if (path === "/status") return "Proceso de pagos";
-  if (path === "/fraccionamiento") return "Datos del Fraccionamiento";
+      const titles = {
+        pagos: "Pagos",
+        cargos: "Cargo pago",
+        conceptos: "Conceptos"
+      };
 
-  return "Inicio";
-};
+      return `Finanzas / ${titles[tab]}`;
+    }
+
+    if (path === "/registro") return "Registro";
+    if (path === "/login") return "Login";
+    if (path === "/lotes") return "Lotes";
+    if (path === "/residentes") return "Residentes";
+    if (path === "/home") return "Home";
+    if (path === "/usuarios") return "Usuarios";
+    if (path === "/roles") return "Roles";
+    if (path === "/permisos") return "Permisos";
+    if (path === "/bitacora") return "Bitácora";
+    if (path === "/avisos") return "Avisos";
+    if (path === "/acciones") return "Servicios del Fraccionamiento";
+    if (path === "/status") return "Proceso de pagos";
+    if (path === "/fraccionamiento") return "Datos del Fraccionamiento";
+
+    return "Inicio";
+  };
 
   const getBreadcrumb = () => {
     const path = location.pathname;
