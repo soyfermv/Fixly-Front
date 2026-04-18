@@ -110,3 +110,8 @@ export const getConceptosPago = () => api.get("/conceptos-pago");
 export const createConceptoPago = (data) => api.post("/conceptos-pago", data);
 export const updateConceptoPago = (id, data) => api.put(`/conceptos-pago/${id}`, data);
 export const deleteConceptoPago = (id) => api.delete(`/conceptos-pago/${id}`);
+
+// Dashboard
+export const getDashboard = (anio) => api.get(`/dashboard/${anio}`);
+//bitacora
+export const getBitacoras = () => api.get("/bitacoras");

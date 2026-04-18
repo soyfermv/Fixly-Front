@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom"; // 👈
 import { Menu } from "lucide-react";
 import Logo from "../assets/logo/logo.png";
 import IconAdmin from "../assets/Carpeta-icons/icon-admin.png";
@@ -14,6 +14,7 @@ import { getInicialNombre } from "../helpers/helpers";
 const DashboardLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams(); // 👈
   const [user, setUser] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState(null);
@@ -31,7 +32,7 @@ const DashboardLayout = () => {
     fracc: ["/residentes", "/lotes"],
     operacion: ["/bitacora", "/avisos"],
     reportes: ["/reportes"],
-    finanzas: ["/pagos", "/concepto/pagos", "/cargo/pago"],
+    finanzas: ["/pagos"],
   };
 
   useEffect(() => {
@@ -44,31 +45,39 @@ const DashboardLayout = () => {
     }
   }, [location.pathname]);
 
- const getTitulo = () => {
-  const path = location.pathname;
+  const getTitulo = () => {
+    const path = location.pathname;
 
-  if (path.startsWith("/reportes/seguimiento")) return "Reportes Seguimiento";
-  if (path.startsWith("/reportes")) return "Reportes";
+    if (path.startsWith("/reportes/seguimiento")) return "Reportes Seguimiento";
+    if (path.startsWith("/reportes")) return "Reportes";
+    if (path === "/concepto/pagos") {
+      const tab = searchParams.get('tab') || 'pagos';
 
-  if (path === "/registro") return "Registro";
-  if (path === "/login") return "Login";
-  if (path === "/lotes") return "Lotes";
-  if (path === "/residentes") return "Residentes";
-  if (path === "/home") return "Home";
-  if (path === "/usuarios") return "Usuarios";
-  if (path === "/roles") return "Roles";
-  if (path === "/permisos") return "Permisos";
-  if (path === "/bitacora") return "Bitácora";
-  if (path === "/avisos") return "Avisos";
-  if (path === "/pagos") return "Pagos";
-  if (path === "/concepto/pagos") return "Concepto Pagos";
-  if (path === "/cargo/pago") return "Cargo Pagos";
-  if (path === "/acciones") return "Servicios del Fraccionamiento";
-  if (path === "/status") return "Proceso de pagos";
-  if (path === "/fraccionamiento") return "Datos del Fraccionamiento";
+      const titles = {
+        pagos: "Pagos",
+        cargos: "Cargo pago",
+        conceptos: "Conceptos"
+      };
 
-  return "Inicio";
-};
+      return `Finanzas / ${titles[tab]}`;
+    }
+
+    if (path === "/registro") return "Registro";
+    if (path === "/login") return "Login";
+    if (path === "/lotes") return "Lotes";
+    if (path === "/residentes") return "Residentes";
+    if (path === "/home") return "Home";
+    if (path === "/usuarios") return "Usuarios";
+    if (path === "/roles") return "Roles";
+    if (path === "/permisos") return "Permisos";
+    if (path === "/bitacora") return "Bitácora";
+    if (path === "/avisos") return "Avisos";
+    if (path === "/acciones") return "Servicios del Fraccionamiento";
+    if (path === "/status") return "Proceso de pagos";
+    if (path === "/fraccionamiento") return "Datos del Fraccionamiento";
+
+    return "Inicio";
+  };
 
   const getBreadcrumb = () => {
     const path = location.pathname;
@@ -86,19 +95,19 @@ const DashboardLayout = () => {
   };
 
   const handleLogout = async () => {
-  try {
-    await logoutService(); 
-  } catch (error) {
-    console.error('Error al cerrar sesión:', error);
-  } finally {
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario");
-    localStorage.removeItem("email");
-    setIsProfileOpen(false);
-    setUser(null);
-    navigate("/login");
-  }
-};
+    try {
+      await logoutService();
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+    } finally {
+      localStorage.removeItem("token");
+      localStorage.removeItem("usuario");
+      localStorage.removeItem("email");
+      setIsProfileOpen(false);
+      setUser(null);
+      navigate("/login");
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans overflow-hidden">
@@ -181,7 +190,6 @@ const DashboardLayout = () => {
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className="flex items-center gap-3 bg-gray-50 hover:bg-gray-100 p-1.5 pr-4 rounded-full cursor-pointer"
               >
-                {/* Avatar topbar */}
                 <div className="w-10 h-10 text-sm flex items-center justify-center rounded-full bg-[#1632A6] text-white font-bold">
                   {getInicialNombre(user?.nombre)}
                 </div>
@@ -193,17 +201,13 @@ const DashboardLayout = () => {
               {isProfileOpen && (
                 <div className="absolute top-full right-0 mt-3 w-64 bg-white rounded-2xl shadow-2xl z-50">
                   <div className="p-6 text-center bg-gray-50 rounded-t-2xl">
-                    {/* Avatar dropdown */}
                     <div className="w-16 h-16 text-2xl flex items-center justify-center rounded-full bg-[#1632A6] text-white font-bold mx-auto mb-3 border-4 border-white shadow-md">
                       {getInicialNombre(user?.nombre)}
                     </div>
                     <h3 className="font-bold text-gray-800">
                       {user?.nombre} {user?.apellido_paterno} {user?.apellido_materno}
                     </h3>
-                    <p className="text-xs text-gray-500 mt-1">
-                      {user?.email}
-                    </p>
-                    {/* Badge del rol */}
+                    <p className="text-xs text-gray-500 mt-1">{user?.email}</p>
                     <span className="inline-block mt-2 text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">
                       {user?.rol || "Administrador"}
                     </span>
