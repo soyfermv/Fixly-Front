@@ -115,3 +115,9 @@ export const deleteConceptoPago = (id) => api.delete(`/conceptos-pago/${id}`);
 export const getDashboard = (anio) => api.get(`/dashboard/${anio}`);
 //bitacora
 export const getBitacoras = () => api.get("/bitacoras");
+
+// Tipo de Reporte
+export const getTiposReporte = () => api.get("/tipo-reporte");
+export const createTipoReporte = (data) => api.post("/tipo-reporte", data);
+export const updateTipoReporte = (id, data) => api.put(`/tipo-reporte/${id}`, data);
+export const deleteTipoReporte = (id) => api.delete(`/tipo-reporte/${id}`);

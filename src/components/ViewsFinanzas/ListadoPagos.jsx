@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Download, Plus, Eye, Pencil, Trash2, Search, Mail, Loader2 } from 'lucide-react';
-import PagoFormulario from './Pago_Descargaticket';
+import { Download, Plus, Pencil, Trash2, Search } from 'lucide-react';
 import PagoFormModal from './PagoFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import Pagination from '../Paginacion';
@@ -10,13 +9,28 @@ const ListadoPagos = () => {
 
   const [pagos, setPagos] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [showModal, setShowModal] = useState(false);
   const [pagoSeleccionado, setPagoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [modalMode, setModalMode] = useState('add');
   const [currentPage, setCurrentPage] = useState(1);
   const [pagosPerPage, setPagosPerPage] = useState(() => Number(localStorage.getItem('pagos_perPage')) || 5);
+
+  useEffect(() => {
+    fetchPagos();
+  }, []);
+
+  const fetchPagos = async () => {
+    setLoading(true);
+    try {
+      const res = await getPagos();
+      setPagos(res.data);
+    } catch (error) {
+      console.error('Error al cargar pagos:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const indexOfLast = currentPage * pagosPerPage;
   const indexOfFirst = indexOfLast - pagosPerPage;
@@ -29,53 +43,58 @@ const ListadoPagos = () => {
     localStorage.setItem('pagos_perPage', newSize);
   };
 
-  // Lógica corregida para Guardar y Editar
-  const handleSave = (formData) => {
-    // Convertimos statusId a número para que coincida con mockData y no salga "---"
-    const processedData = {
-      ...formData,
-      statusId: Number(formData.statusId)
-    };
-
-    if (modalMode === 'add') {
-      const nuevoId = pagos.length > 0 ? Math.max(...pagos.map(p => p.id)) + 1 : 1;
-      // Generamos la fecha actual automáticamente ya que el form no tiene ese campo
-      const fechaActual = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      
-      setPagos(prev => [{ id: nuevoId, fecha: fechaActual, ...processedData }, ...prev]);
-    } else {
-      setPagos(prev => prev.map(p => p.id === pagoSeleccionado.id ? { ...p, ...processedData } : p));
-    }
-    setIsFormOpen(false);
-  };
-
-  const handleConfirmDelete = () => {
-    setPagos(prev => prev.filter(p => p.id !== pagoSeleccionado.id));
-    setIsDeleteOpen(false);
-  };
-
-  const verDetalles = (pago) => { setPagoSeleccionado(pago); setShowModal(true); };
-  const handleOpenAdd = () => { setModalMode('add'); setPagoSeleccionado(null); setIsFormOpen(true); };
-  const handleOpenEdit = (pago) => { setModalMode('edit'); setPagoSeleccionado(pago); setIsFormOpen(true); };
-  const handleOpenDelete = (pago) => { setPagoSeleccionado(pago); setIsDeleteOpen(true); };
-
-  // Helper para obtener nombre (acepta ID o el objeto directamente para nuevos registros)
-  const getUsuarioNombre = (pago) => { 
-    if (pago.usuario) return pago.usuario; // Prioridad al nombre escrito en el form
-    const user = USUARIOS_DATA.find(u => u.id === pago.usuarioId); 
-    return user ? user.nombre : '---'; 
-  };
-  
-  const getPagoBadge = (statusId) => {
-    const status = STATUS_DATA.find(s => s.id === Number(statusId));
-    if (!status) return 'bg-gray-100 text-gray-700';
-    switch (status.pago) {
-      case 'Pagado': return 'bg-blue-100 text-blue-800';
-      case 'Por pagar': return 'bg-red-100 text-red-800';
-      case 'Siguiente pago': return 'bg-yellow-100 text-yellow-800';
-      default: return 'bg-gray-100 text-gray-700';
+  const handleSave = async (formData) => {
+    try {
+      if (modalMode === 'add') {
+        await createPago({
+          id_cargo:    formData.id_cargo,
+          monto:       formData.monto,
+          metodo_pago: formData.metodo_pago,
+          referencia:  formData.referencia
+        });
+      } else {
+        await updatePago(pagoSeleccionado.id, formData);
+      }
+      await fetchPagos();
+      setIsFormOpen(false);
+    } catch (error) {
+      console.error('Error al procesar pago:', error);
     }
   };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await deletePago(pagoSeleccionado.id);
+      await fetchPagos();
+      setIsDeleteOpen(false);
+    } catch (error) {
+      console.error('Error al eliminar pago:', error);
+    }
+  };
+
+  const handleOpenAdd    = () => { setModalMode('add');  setPagoSeleccionado(null);  setIsFormOpen(true); };
+  const handleOpenEdit   = (p) => { setModalMode('edit'); setPagoSeleccionado(p);    setIsFormOpen(true); };
+  const handleOpenDelete = (p) => { setPagoSeleccionado(p); setIsDeleteOpen(true); };
+
+  const getPagoBadge = (estatus) => {
+    switch (estatus?.toLowerCase()) {
+      case 'pagado':   return 'bg-blue-100 text-blue-800';
+      case 'pendiente': return 'bg-red-100 text-red-800';
+      case 'vencido':  return 'bg-yellow-100 text-yellow-800';
+      default:         return 'bg-gray-100 text-gray-700';
+    }
+  };
+
+  // 👇 Obtiene el concepto del cargo (periódico o por reporte)
+ const getConcepto = (pago) => {
+    return pago.cargo?.concepto_pago?.nombre ?? 'Comisión por reporte';
+};
+
+  if (loading) return (
+    <div className="flex items-center justify-center min-h-screen">
+      <p className="text-gray-400 font-medium">Cargando...</p>
+    </div>
+  );
 
   return (
     <div className="w-full bg-gray-100 min-h-screen">
@@ -84,10 +103,10 @@ const ListadoPagos = () => {
 
           <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
             <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
-              <option>Todos</option>
-              <option>Pagado</option>
-              <option>Por pagar</option>
-              <option>Siguiente pago</option>
+              <option value="">Todos</option>
+              <option value="pagado">Pagado</option>
+              <option value="pendiente">Por pagar</option>
+              <option value="vencido">Vencido</option>
             </select>
 
             <div className="relative flex-grow w-full md:w-auto">
@@ -127,22 +146,41 @@ const ListadoPagos = () => {
                   <th className="py-3 px-6 bg-gray-50 rounded-xl">Monto</th>
                   <th className="py-3 px-6 bg-gray-50 rounded-xl">Fecha</th>
                   <th className="py-3 px-6 bg-gray-50 rounded-xl">Método</th>
-                  <th className="py-3 px-6 bg-gray-50 rounded-xl">Status Pago</th>
+                  <th className="py-3 px-6 bg-gray-50 rounded-xl">Status</th>
                   <th className="py-3 px-6 bg-gray-50 rounded-xl">Opciones</th>
                 </tr>
               </thead>
               <tbody>
                 {currentPagos.map((pago) => (
                   <tr key={pago.id} className="bg-gray-50">
-                    <td>{pago.usuario?.nombre} {pago.usuario?.apellido_paterno}</td>
-                    <td>{pago.usuario?.email}</td>
-                    <td>{pago.cargo?.lote?.numero}</td>
-                    <td>{pago.cargo?.concepto_pago?.nombre}</td>
-                    <td>${pago.monto}</td>
-                    <td>{new Date(pago.fecha_pago).toLocaleDateString()}</td>
-                    <td>{pago.metodo_pago}</td>
-                    <td>{pago.estatus}</td>
-                    <td className="py-5 px-6">
+                    <td className="py-5 px-6 font-semibold text-gray-700 whitespace-nowrap">
+                      {pago.usuario?.nombre} {pago.usuario?.apellido_paterno}
+                    </td>
+                    <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
+                      {pago.usuario?.email}
+                    </td>
+                    <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
+                      {pago.cargo?.lote?.numero ?? '---'}
+                    </td>
+                    {/* 👇 corregido: concepto_pagoen camelCase */}
+                    <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
+                      {getConcepto(pago)}
+                    </td>
+                    <td className="py-5 px-6 font-semibold text-gray-700 whitespace-nowrap">
+                      ${Number(pago.monto).toFixed(2)}
+                    </td>
+                    <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
+                      {new Date(pago.fecha_pago).toLocaleDateString('es-MX')}
+                    </td>
+                    <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
+                      {pago.metodo_pago}
+                    </td>
+                    <td className="py-5 px-6 whitespace-nowrap">
+                      <span className={`px-4 py-1 rounded-full text-sm font-medium inline-block ${getPagoBadge(pago.estatus)}`}>
+                        {pago.estatus}
+                      </span>
+                    </td>
+                    <td className="py-5 px-6 whitespace-nowrap">
                       <div className="flex justify-center gap-3">
                         <button
                           onClick={() => handleOpenEdit(pago)}
@@ -150,14 +188,12 @@ const ListadoPagos = () => {
                         >
                           <Pencil size={16} />
                         </button>
-
                         <button
                           onClick={() => handleOpenDelete(pago)}
                           className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"
                         >
                           <Trash2 size={16} />
                         </button>
-
                       </div>
                     </td>
                   </tr>
@@ -174,6 +210,7 @@ const ListadoPagos = () => {
             onPageChange={setCurrentPage}
             onPageSizeChange={handlePageSizeChange}
           />
+
           <PagoFormModal
             isOpen={isFormOpen}
             onClose={() => setIsFormOpen(false)}

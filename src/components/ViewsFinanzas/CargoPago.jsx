@@ -1,13 +1,22 @@
-import React, { useState } from 'react';
-import { CARGOS_DATA, CONCEPTOS_DATA, LOTES_DATA, USUARIOS_DATA, STATUS_DATA, FRACCIONAMIENTOS_DATA } from '../../data/mockData';
-import { Plus, Eye, Pencil, Trash2, Search } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { getCargos, createCargo, updateCargo, deleteCargo } from '../../services/authServiceTemp';
+import { getConceptosPago } from '../../services/authServiceTemp';
+import { getLotes } from '../../services/authServiceTemp';
+import { getUsuarios } from '../../services/authServiceTemp';
+import { getFraccionamiento } from '../../services/authServiceTemp';
+import { Plus, Pencil, Trash2, Search } from 'lucide-react';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import CargoFormModal from './CargoFormModal';
 import Pagination from '../Paginacion';
 
 const CargoPago = () => {
-  // 1. CORRECCIÓN: Se agregó setCargos a la desestructuración
-  const [cargos, setCargos] = useState(CARGOS_DATA);
+  const [cargos, setCargos] = useState([]);
+  const [conceptos, setConceptos] = useState([]);
+  const [lotes, setLotes] = useState([]);
+  const [usuarios, setUsuarios] = useState([]);
+  const [fraccionamientos, setFraccionamientos] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const [cargoSeleccionado, setCargoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -17,7 +26,33 @@ const CargoPago = () => {
     () => Number(localStorage.getItem('cargos_perPage')) || 5
   );
 
-  const indexOfLast  = currentPage * cargosPerPage;
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [cargosRes, conceptosRes, lotesRes, usuariosRes, fracRes] = await Promise.all([
+          getCargos(),
+          getConceptosPago(),
+          getLotes(),
+          getUsuarios(),
+          getFraccionamiento(),
+        ]);
+
+        setCargos(cargosRes.data);
+        setConceptos(conceptosRes.data);
+        setLotes(lotesRes.data);
+        setUsuarios(usuariosRes.data);
+        setFraccionamientos(Array.isArray(fracRes.data) ? fracRes.data : [fracRes.data]);
+      } catch (error) {
+        console.error('Error cargando datos:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const indexOfLast = currentPage * cargosPerPage;
   const indexOfFirst = indexOfLast - cargosPerPage;
   const currentCargos = cargos.slice(indexOfFirst, indexOfLast);
   const totalPages = Math.ceil(cargos.length / cargosPerPage);
@@ -28,70 +63,105 @@ const CargoPago = () => {
     localStorage.setItem('cargos_perPage', newSize);
   };
 
-  const handleSave = (formData) => {
+  const handleSave = async (formData) => {
     const processedData = {
-      ...formData,
-      id_conceptoPago: Number(formData.id_conceptoPago),
+      id_concepto_pago:
+        formData.id_concepto_pago && formData.id_concepto_pago !== "" && formData.id_concepto_pago !== "0"
+          ? Number(formData.id_concepto_pago)
+          : null,
       id_lote: Number(formData.id_lote),
       id_usuario: Number(formData.id_usuario),
-      id_status: Number(formData.id_status),
       id_fraccionamiento: Number(formData.id_fraccionamiento),
       monto: Number(formData.monto),
-      monto_recargo: Number(formData.monto_recargo)
+      monto_recargo: Number(formData.monto_recargo || 0),
+      estatus: formData.estatus || 'pendiente',
+      fecha_emision: formData.fecha_emision,
+      fecha_vencimiento: formData.fecha_vencimiento,
     };
 
-    if (modalMode === 'add') {
-      // 2. CORRECCIÓN: Forzamos a que el ID sea siempre un número válido para evitar el error del NaN
-      const nuevoId = cargos.length > 0 
-        ? Math.max(...cargos.map(c => Number(c.id) || 0)) + 1 
-        : 1;
-
-      const fechaHoy = new Date().toISOString().split('T')[0];
-      
-      setCargos(prev => [{ 
-        id: nuevoId, 
-        fecha_emision: formData.fecha_emision || fechaHoy,
-        fecha_vencimiento: formData.fecha_vencimiento || fechaHoy,
-        ...processedData 
-      }, ...prev]);
-    } else {
-      setCargos(prev => prev.map(c => c.id === cargoSeleccionado.id ? { ...c, ...processedData } : c));
+    try {
+      if (modalMode === 'add') {
+        const res = await createCargo(processedData);
+        setCargos(prev => [res.data.cargo ?? res.data, ...prev]);
+      } else {
+        const res = await updateCargo(cargoSeleccionado.id, processedData);
+        setCargos(prev =>
+          prev.map(c => c.id === cargoSeleccionado.id ? res.data.cargo ?? res.data : c)
+        );
+      }
+    } catch (error) {
+      console.error('Error guardando cargo:', error.response?.data || error);
     }
+
     setIsFormOpen(false);
   };
 
-  // 3. CORRECCIÓN: Agregamos el encadenamiento opcional (?.) para evitar errores si el objeto es nulo
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (cargoSeleccionado) {
+      try {
+        await deleteCargo(cargoSeleccionado.id);
         setCargos(prev => prev.filter(c => c.id !== cargoSeleccionado.id));
+      } catch (error) {
+        console.error('Error eliminando cargo:', error);
+      }
     }
     setIsDeleteOpen(false);
   };
 
-  const handleOpenAdd    = () => { setModalMode('add');  setCargoSeleccionado(null);  setIsFormOpen(true); };
-  const handleOpenEdit   = (c) => { setModalMode('edit'); setCargoSeleccionado(c);    setIsFormOpen(true); };
+  const handleOpenAdd = () => { setModalMode('add'); setCargoSeleccionado(null); setIsFormOpen(true); };
+  const handleOpenEdit = (c) => { setModalMode('edit'); setCargoSeleccionado(c); setIsFormOpen(true); };
   const handleOpenDelete = (c) => { setCargoSeleccionado(c); setIsDeleteOpen(true); };
 
-  // JOINs simulados - CORRECCIÓN: ?.lote en lugar de ?.nombre para Lotes
-  const getConcepto = (id) => CONCEPTOS_DATA.find(c => c.id === Number(id))?.nombre || '---';
-  const getLote     = (id) => LOTES_DATA.find(l => l.id === Number(id))?.lote || '---';
-  const getUsuario  = (id) => { 
-    const u = USUARIOS_DATA.find(u => u.id === Number(id)); 
-    return u ? `${u.nombre} ${u.apellido_paterno || ''}` : '---'; 
+  // 👇 Si no tiene concepto es porque es un cargo por reporte
+  const getConcepto = (id) => {
+    if (!id) return 'Comisión por reporte';
+    return conceptos.find(c => c.id === Number(id))?.nombre || '---';
   };
-  const getStatus   = (id) => STATUS_DATA.find(s => s.id === Number(id))?.nombre || '---';
-  const getFracc    = (id) => FRACCIONAMIENTOS_DATA.find(f => f.id === Number(id))?.nombre || '---';
 
-  const getStatusBadge = (id) => {
-    const s = STATUS_DATA.find(s => s.id === Number(id));
-    if (!s) return 'bg-gray-100 text-gray-600';
-    switch (s.nombre) {
-      case 'Pagado':    return 'bg-blue-100 text-blue-800';
-      case 'Por pagar': return 'bg-red-100 text-red-800';
-      case 'Vencido':   return 'bg-orange-100 text-orange-800';
+  const getLote = (id) => {
+    const lote = lotes.find(l => l.id === Number(id));
+    return lote?.lote || lote?.numero || lote?.nombre || '---';
+  };
+
+  const getUsuario = (id) => {
+    const u = usuarios.find(u => u.id === Number(id));
+    return u ? `${u.nombre} ${u.apellido_paterno || ''}` : '---';
+  };
+
+  const getFracc = (id) => fraccionamientos.find(f => f.id === Number(id))?.nombre || '---';
+
+  // 👇 Formatea fechas correctamente
+  const formatFecha = (fecha) => {
+    if (!fecha) return '---';
+    return fecha.split('T')[0];
+  };
+
+  // 👇 Status badges corregidos con valores del backend
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case 'pagado':    return 'bg-green-100 text-green-800';
+      case 'pendiente': return 'bg-red-100 text-red-800';
+      case 'vencido':   return 'bg-orange-100 text-orange-800';
+      case 'cancelado': return 'bg-gray-100 text-gray-600';
       default:          return 'bg-gray-100 text-gray-600';
     }
   };
+
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case 'pagado':    return 'Pagado';
+      case 'pendiente': return 'Por pagar';
+      case 'vencido':   return 'Vencido';
+      case 'cancelado': return 'Cancelado';
+      default:          return status || '---';
+    }
+  };
+
+  if (loading) return (
+    <div className="flex items-center justify-center min-h-screen">
+      <p className="text-gray-400 font-medium">Cargando...</p>
+    </div>
+  );
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
@@ -100,9 +170,9 @@ const CargoPago = () => {
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
             <option value="">Todos</option>
-            <option value="1">Pagado</option>
-            <option value="2">Por pagar</option>
-            <option value="3">Vencido</option>
+            <option value="pagado">Pagado</option>
+            <option value="pendiente">Por pagar</option>
+            <option value="vencido">Vencido</option>
           </select>
 
           <div className="relative flex-grow w-full md:w-auto">
@@ -138,15 +208,17 @@ const CargoPago = () => {
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Fecha emisión</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Fecha vencimiento</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Fraccionamiento</th>
+                <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Origen</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Status</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Opciones</th>
               </tr>
             </thead>
+
             <tbody>
-              {currentCargos.map((cargo) => (
-                <tr key={cargo.id} className="bg-gray-50 transition-colors">
+              {currentCargos.map((cargo, idx) => (
+                <tr key={cargo.id ?? idx} className="bg-gray-50 transition-colors">
                   <td className="py-5 px-4 font-semibold text-gray-700 whitespace-nowrap">
-                    {getConcepto(cargo.id_conceptoPago)}
+                    {getConcepto(cargo.id_concepto_pago)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
                     {getLote(cargo.id_lote)}
@@ -161,17 +233,23 @@ const CargoPago = () => {
                     ${Number(cargo.monto_recargo).toFixed(2)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {cargo.fecha_emision}
+                    {formatFecha(cargo.fecha_emision)} {/* 👈 corregido */}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {cargo.fecha_vencimiento}
+                    {formatFecha(cargo.fecha_vencimiento)} {/* 👈 corregido */}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
                     {getFracc(cargo.id_fraccionamiento)}
                   </td>
+                  {/* 👇 Columna origen nueva */}
                   <td className="py-5 px-4 whitespace-nowrap">
-                    <span className={`px-4 py-1 rounded-full text-sm font-medium inline-block ${getStatusBadge(cargo.id_status)}`}>
-                      {getStatus(cargo.id_status)}
+                    <span className={`px-4 py-1 rounded-full text-sm font-medium inline-block ${cargo.origen === 'reporte' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                      {cargo.origen === 'reporte' ? ' Reporte' : ' Periódico'}
+                    </span>
+                  </td>
+                  <td className="py-5 px-4 whitespace-nowrap">
+                    <span className={`px-4 py-1 rounded-full text-sm font-medium inline-block ${getStatusBadge(cargo.estatus)}`}>
+                      {getStatusLabel(cargo.estatus)} {/* 👈 corregido */}
                     </span>
                   </td>
                   <td className="py-5 px-4 rounded-r-2xl whitespace-nowrap">
@@ -202,6 +280,10 @@ const CargoPago = () => {
         mode={modalMode}
         initialData={cargoSeleccionado}
         onSave={handleSave}
+        conceptos={conceptos}
+        lotes={lotes}
+        usuarios={usuarios}
+        fraccionamientos={fraccionamientos}
       />
 
       <ConfirmDeleteModal

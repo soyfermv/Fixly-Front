@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Menu } from "lucide-react";
+import { Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom"; import { Menu } from "lucide-react";
 import Logo from "../assets/logo/logo.png";
 import IconAdmin from "../assets/Carpeta-icons/icon-admin.png";
 import IconFinanzas from "../assets/Carpeta-icons/icon-finanzas.png";
@@ -14,6 +13,7 @@ import { getInicialNombre } from "../helpers/helpers";
 const DashboardLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const [user, setUser] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState(null);
@@ -44,8 +44,8 @@ const DashboardLayout = () => {
     }
   }, [location.pathname]);
 
- const getTitulo = () => {
-  const path = location.pathname;
+  const getTitulo = () => {
+    const path = location.pathname;
 
     if (path.startsWith("/reportes/seguimiento")) return "Reportes Seguimiento";
     if (path.startsWith("/reportes")) return "Reportes";
@@ -94,19 +94,19 @@ const DashboardLayout = () => {
   };
 
   const handleLogout = async () => {
-  try {
-    await logoutService(); 
-  } catch (error) {
-    console.error('Error al cerrar sesión:', error);
-  } finally {
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario");
-    localStorage.removeItem("email");
-    setIsProfileOpen(false);
-    setUser(null);
-    navigate("/login");
-  }
-};
+    try {
+      await logoutService();
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+    } finally {
+      localStorage.removeItem("token");
+      localStorage.removeItem("usuario");
+      localStorage.removeItem("email");
+      setIsProfileOpen(false);
+      setUser(null);
+      navigate("/login");
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans overflow-hidden">

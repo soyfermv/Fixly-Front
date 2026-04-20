@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react'; // Se agregó useEffect
+import React, { useState, useEffect } from 'react';
 import { X, FileText, Save } from 'lucide-react';
+import { getFraccionamiento } from '../../services/authServiceTemp';
 
 const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-    if (!isOpen) return null;
-
     const isEdit = mode === 'edit';
 
+    const [fraccionamientos, setFraccionamientos] = useState([]);
     const [form, setForm] = useState({
         nombre:             '',
         descripcion:        '',
@@ -17,7 +17,20 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
         id_fraccionamiento: '',
     });
 
-    // Sincronizar el estado cuando el modal se abre o cambian los datos iniciales
+    useEffect(() => {
+        const fetchFracc = async () => {
+            try {
+                const res = await getFraccionamiento();
+                // Si devuelve un objeto lo convertimos a array, si ya es array lo usamos directo
+                const data = Array.isArray(res.data) ? res.data : [res.data];
+                setFraccionamientos(data);
+            } catch (error) {
+                console.error('Error cargando fraccionamientos:', error);
+            }
+        };
+        fetchFracc();
+    }, []);
+
     useEffect(() => {
         if (isOpen) {
             setForm({
@@ -37,6 +50,8 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
         const { name, value } = e.target;
         setForm(prev => ({ ...prev, [name]: value }));
     };
+
+    if (!isOpen) return null;
 
     const inputClass = "w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1";
     const labelClass = "text-xs font-bold text-gray-400 uppercase ml-2";
@@ -154,15 +169,20 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                                 />
                             </div>
                             <div className="flex-1">
-                                <label className={labelClass}>ID Fraccionamiento</label>
-                                <input
-                                    type="number"
+                                <label className={labelClass}>Fraccionamiento</label>
+                                <select
                                     name="id_fraccionamiento"
                                     value={form.id_fraccionamiento}
                                     onChange={handleChange}
-                                    className={inputClass}
-                                    placeholder="Ej. 1"
-                                />
+                                    className={`${inputClass} cursor-pointer`}
+                                >
+                                    <option value="">Seleccionar...</option>
+                                    {fraccionamientos.map(f => (
+                                        <option key={f.id} value={f.id}>
+                                            {f.nombre}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
                         </div>
 
