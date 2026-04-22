@@ -1,9 +1,7 @@
-import Logo from "../../assets/logo/logo.png";
-// Renombramos Home a HomeIcon para evitar conflicto con tu página Home
-import { X, ChevronDown, ClipboardList, CreditCard, User, Home as HomeIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import Home from "../../pages/Home/Home";
+import { X, ChevronDown, ClipboardList, CreditCard, User, Home as HomeIcon } from "lucide-react";
+import Logo from "../../assets/logo/logo.png";
 
 export default function MenuResidente({ onClose, defaultActive }) {
   const navigate = useNavigate();
@@ -13,166 +11,152 @@ export default function MenuResidente({ onClose, defaultActive }) {
     setActiveMenu(defaultActive);
   }, [defaultActive]);
 
-  const toggleMenu = (menu) => {
-    setActiveMenu((prev) => (prev === menu ? null : menu));
-  };
-
-  const menuItemClass = (menu) =>
-    `w-full flex items-center justify-between px-5 py-3 rounded-full cursor-pointer transition-all duration-300 ${
-      activeMenu === menu ? "bg-[#163d6e]" : "hover:bg-[#1e4d87]"
-    }`;
-
-  const handleNavigation = (path) => {
+  // Función maestra de navegación
+  const handleNavigation = (path, menuKey) => {
+    setActiveMenu(menuKey);
     if (path) {
       navigate(path);
-      onClose();
+      onClose(); // Cierra el menú al navegar
     }
   };
 
+  const toggleSubMenu = (menuKey) => {
+    setActiveMenu((prev) => (prev === menuKey ? null : menuKey));
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex">
-      {/* Overlay */}
-      <div className="flex-1 bg-black/40" onClick={onClose} />
+    <div className="fixed inset-0 z-[100] flex">
+      {/* Overlay: Fondo oscuro traslúcido */}
+      <div 
+        className="flex-1 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-300" 
+        onClick={onClose} 
+      />
 
-      {/* Sidebar */}
-      <div className="w-72 bg-[#1e3a6e] text-white p-6 overflow-y-auto flex flex-col">
-        {/* Botón cerrar */}
-        <div className="flex justify-end">
-          <button
-            onClick={onClose}
-            className="w-8 h-8 bg-white flex items-center justify-center rounded-md hover:bg-gray-200 transition"
-          >
-            <X className="w-4 h-4 text-gray-800" />
-          </button>
+      {/* Sidebar Container */}
+      <div className="w-72 bg-[#1e3a6e] text-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+        
+        {/* Header del Sidebar */}
+        <div className="p-6 flex flex-col">
+          <div className="flex justify-end">
+            <button
+              onClick={onClose}
+              className="w-9 h-9 bg-white/10 flex items-center justify-center rounded-xl hover:bg-white/20 transition-colors"
+            >
+              <X className="w-5 h-5 text-white" />
+            </button>
+          </div>
+
+          <div className="flex flex-col items-center mt-4">
+            <img
+              src={Logo}
+              alt="Logo Fixly"
+              className="w-20 mb-4 cursor-pointer hover:scale-105 transition-transform"
+              onClick={() => handleNavigation("/residente/home", "inicio")}
+            />
+            <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+          </div>
         </div>
 
-        {/* Logo */}
-        <div className="flex flex-col items-center mt-4">
-          <img
-            src={Logo}
-            alt="Logo"
-            onClick={() => {
-              navigate("/residente/home");
-              onClose();
-            }}
-            className="w-20 mb-4 cursor-pointer"
-          />
-          <div className="w-full h-[2px] bg-gray-400 rounded" />
-        </div>
-
-        {/* Menú items */}
-        <div className="mt-10 space-y-6 flex-1">
+        {/* Menú de Navegación */}
+        <nav className="flex-1 px-4 space-y-3 mt-4 overflow-y-auto">
           
-          {/* NUEVO ITEM: Inicio (con formato normal) */}
           <MenuItem
             title="Inicio"
             icon={HomeIcon}
-            menuKey="inicio"
-            activeMenu={activeMenu}
-            toggleMenu={toggleMenu}
-            items={[
-              { label: "Ir al inicio", path: "/residente/home" },
-            ]}
-            onNavigate={handleNavigation}
-            menuItemClass={menuItemClass}
+            isActive={activeMenu === "inicio"}
+            onClick={() => handleNavigation("/residente/home", "inicio")}
           />
 
           <MenuItem
             title="Mis reportes"
             icon={ClipboardList}
-            menuKey="reportes"
-            activeMenu={activeMenu}
-            toggleMenu={toggleMenu}
+            isActive={activeMenu === "reportes"}
+            onClick={() => toggleSubMenu("reportes")}
+            isOpen={activeMenu === "reportes"}
             items={[
               { label: "Ver mis reportes", path: "/residente/reportes" },
+              { label: "Crear reporte", path: "/residente/home" }, // Ejemplo de subitem
             ]}
             onNavigate={handleNavigation}
-            menuItemClass={menuItemClass}
           />
 
           <MenuItem
             title="Mis pagos"
             icon={CreditCard}
-            menuKey="pagos"
-            activeMenu={activeMenu}
-            toggleMenu={toggleMenu}
+            isActive={activeMenu === "pagos"}
+            onClick={() => toggleSubMenu("pagos")}
+            isOpen={activeMenu === "pagos"}
             items={[
-              { label: "Ver mis pagos", path: "/residente/pagos" },
+              { label: "Historial de pagos", path: "/residente/pagos" }
             ]}
             onNavigate={handleNavigation}
-            menuItemClass={menuItemClass}
           />
 
           <MenuItem
             title="Mi perfil"
             icon={User}
-            menuKey="perfil"
-            activeMenu={activeMenu}
-            toggleMenu={toggleMenu}
-            items={[
-              { label: "Ver mi perfil", path: "/residente/perfil" },
-            ]}
-            onNavigate={handleNavigation}
-            menuItemClass={menuItemClass}
+            isActive={activeMenu === "perfil"}
+            onClick={() => handleNavigation("/residente/perfil", "perfil")}
           />
-        </div>
 
-        {/* Footer */}
-        <div className="mt-8 pt-4 border-t border-white/20">
-          <p className="text-xs text-white/40 text-center">Vista de residente</p>
-          <p className="text-xs text-white/30 text-center mt-1">Fixly © 2026</p>
+        </nav>
+
+        {/* Footer del Sidebar */}
+        <div className="p-8 border-t border-white/10 bg-slate-900/20">
+          <div className="flex flex-col items-center">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">
+              Portal Residente
+            </span>
+            <span className="text-[10px] text-white/20 mt-1">Fixly v2.0.26</span>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-/* COMPONENTE MENU ITEM */
-function MenuItem({
-  title,
-  icon: Icon,
-  menuKey,
-  activeMenu,
-  toggleMenu,
-  items,
-  onNavigate,
-  menuItemClass,
-}) {
+/**
+ * Componente interno para los items del menú
+ */
+function MenuItem({ title, icon: Icon, isActive, onClick, isOpen, items = [], onNavigate }) {
+  const hasSubmenu = items.length > 0;
+
   return (
-    <div className="relative">
-      <div
-        onClick={() => toggleMenu(menuKey)}
-        className={menuItemClass(menuKey)}
+    <div className="w-full">
+      <button
+        onClick={onClick}
+        className={`
+          w-full flex items-center justify-between px-5 py-3.5 rounded-2xl transition-all duration-300
+          ${isActive ? "bg-[#163d6e] shadow-lg shadow-blue-900/20" : "hover:bg-white/5 text-white/70 hover:text-white"}
+        `}
       >
-        <div className="flex items-center gap-2 -ml-2">
-          <Icon className="w-6 h-6 shrink-0" />
-          <span className="text-lg truncate">{title}</span>
+        <div className="flex items-center gap-3">
+          <Icon className={`w-5 h-5 ${isActive ? "text-blue-400" : "opacity-70"}`} />
+          <span className={`text-base font-semibold ${isActive ? "text-white" : ""}`}>
+            {title}
+          </span>
         </div>
 
-        {activeMenu === menuKey && (
-          <div className="ml-4 w-6 h-6 bg-white rounded-full flex items-center justify-center">
-            <ChevronDown size={16} className="text-gray-800 rotate-180 transition" />
-          </div>
+        {hasSubmenu && (
+          <ChevronDown 
+            size={18} 
+            className={`transition-transform duration-300 ${isOpen ? "rotate-180 text-blue-400" : "opacity-40"}`} 
+          />
         )}
-      </div>
+      </button>
 
-      {activeMenu === menuKey && (
-        <div className="mt-4 bg-[#163d6e] border-2 border-blue-900 rounded-3xl p-6 relative transition-all duration-300">
-          <div className="absolute left-8 top-6 bottom-6 flex flex-col items-center">
-            <div className="w-[2px] flex-1 bg-gray-400" />
-          </div>
-
-          <div className="ml-12 space-y-4 text-base text-gray-200">
-            {items.map((item, index) => (
-              <div
-                key={index}
-                onClick={() => onNavigate(item.path)}
-                className="cursor-pointer hover:text-white transition"
-              >
-                {item.label}
-              </div>
-            ))}
-          </div>
+      {/* Renderizado de subitems si existen y el menú está abierto */}
+      {hasSubmenu && isOpen && (
+        <div className="mt-2 ml-7 pl-6 border-l-2 border-white/10 space-y-3 animate-in slide-in-from-top-2 duration-300">
+          {items.map((item, index) => (
+            <button
+              key={index}
+              onClick={() => onNavigate(item.path, title.toLowerCase())}
+              className="w-full text-left text-sm text-white/50 hover:text-blue-400 transition-colors py-1 block"
+            >
+              {item.label}
+            </button>
+          ))}
         </div>
       )}
     </div>
