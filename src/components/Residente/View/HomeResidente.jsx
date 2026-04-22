@@ -7,7 +7,7 @@ import NuevoReporteModal from "./Reportes/NuevoReporteModal";
 const HomeResidente = () => {
   // Quitamos los useState locales de user/fraccionamiento y usamos el contexto
   const { user, fraccionamiento, lote } = useOutletContext();
-  
+
   const [showPanico, setShowPanico] = useState(false);
   const [isReporteModalOpen, setIsReporteModalOpen] = useState(false);
   // ... otros estados de modales iguales
@@ -15,8 +15,8 @@ const HomeResidente = () => {
   const actions = [
     { title: "Botón de pánico", subtitle: "Emergencias 24/7", icon: ShieldAlert, color: "bg-[#E53E3E]", shadow: "shadow-red-200", action: () => setShowPanico(true) },
     { title: "Nuevo reporte", subtitle: "Gestión de fallas", icon: Plus, color: "bg-[#1A56DB]", shadow: "shadow-blue-200", action: () => setIsReporteModalOpen(true) },
-    { title: "Realizar pago", subtitle: "Cuotas y servicios", icon: DollarSign, color: "bg-[#1E8449]", shadow: "shadow-green-200", action: () => {} },
-    { title: "Contacto", subtitle: "Atención admin", icon: MessageCircle, color: "bg-[#17A589]", shadow: "shadow-teal-200", action: () => {} }
+    { title: "Realizar pago", subtitle: "Cuotas y servicios", icon: DollarSign, color: "bg-[#1E8449]", shadow: "shadow-green-200", action: () => { } },
+    { title: "Contacto", subtitle: "Atención admin", icon: MessageCircle, color: "bg-[#17A589]", shadow: "shadow-teal-200", action: () => { } }
   ];
 
   return (
@@ -48,9 +48,10 @@ const HomeResidente = () => {
       </div>
 
       {/* PASAMOS LOS DATOS A LOS MODALES */}
-      <NuevoReporteModal 
-        isOpen={isReporteModalOpen} 
-        onClose={() => setIsReporteModalOpen(false)} 
+      <NuevoReporteModal
+        isOpen={isReporteModalOpen}
+        onClose={() => setIsReporteModalOpen(false)}
+        onSubmit={() => setIsReporteModalOpen(false)}
         user={user}
         lote={lote}
         fraccionamiento={fraccionamiento}

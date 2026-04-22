@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from "react";
 import { X, FilePlus, Save } from "lucide-react";
 import { getTiposReporte } from "../../services/authServiceTemp";
+import { STORAGE_URL } from "../../config/index";
 
-const ReporteFormModal = ({
-  isOpen,
-  onClose,
-  onSave,
-  mode = "add",
-  initialData,
-  lotes = []
-}) => {
+const validarImagen = (archivo) => {
+  const MAX_SIZE = 2 * 1024 * 1024;
+  const TIPOS = ["image/jpeg", "image/png", "image/webp"];
+  if (!TIPOS.includes(archivo.type)) return "Solo JPG, PNG o WEBP";
+  if (archivo.size > MAX_SIZE) return "La imagen no puede superar 2MB";
+  return null;
+};
 
+const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, lotes = [] }) => {
   const [tiposReporte, setTiposReporte] = useState([]);
+  const [errorImagen, setErrorImagen] = useState("");
   const [form, setForm] = useState({
     titulo: "",
     descripcion: "",
@@ -21,18 +23,17 @@ const ReporteFormModal = ({
     imagen: null
   });
 
-  // Cargar tipos de reporte
- useEffect(() => {
+  useEffect(() => {
     const fetchTipos = async () => {
-        try {
-            const res = await getTiposReporte();
-            setTiposReporte(res.data);
-        } catch (error) {
-            console.error("Error cargando tipos de reporte:", error);
-        }
+      try {
+        const res = await getTiposReporte();
+        setTiposReporte(res.data);
+      } catch (error) {
+        console.error("Error cargando tipos de reporte:", error);
+      }
     };
     fetchTipos();
-}, []);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -44,6 +45,7 @@ const ReporteFormModal = ({
         estatus: initialData?.estatus || "abierto",
         imagen: null
       });
+      setErrorImagen("");
     }
   }, [isOpen, initialData]);
 
@@ -55,7 +57,16 @@ const ReporteFormModal = ({
   };
 
   const handleImageChange = (e) => {
-    setForm(prev => ({ ...prev, imagen: e.target.files[0] }));
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+    const err = validarImagen(archivo);
+    if (err) {
+      setErrorImagen(err);
+      e.target.value = "";
+      return;
+    }
+    setErrorImagen("");
+    setForm(prev => ({ ...prev, imagen: archivo }));
   };
 
   const handleSubmit = () => {
@@ -69,6 +80,11 @@ const ReporteFormModal = ({
     if (form.imagen) formData.append("imagen", form.imagen);
     onSave(formData);
   };
+
+  // Imagen a mostrar: nueva seleccionada > imagen actual de BD > nada
+ const imagenPreview = form.imagen
+  ? URL.createObjectURL(form.imagen)
+  : null;
 
   const isEdit = mode === "edit";
   const inputClass = "w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 mt-1";
@@ -84,7 +100,6 @@ const ReporteFormModal = ({
 
         <div className="flex flex-col gap-6">
 
-          {/* HEADER */}
           <div className="flex items-center gap-3">
             <div className="bg-[#1632A6] text-white p-2 rounded-xl">
               <FilePlus size={20} />
@@ -96,7 +111,6 @@ const ReporteFormModal = ({
 
           <div className="space-y-4">
 
-            {/* TITULO */}
             <div>
               <label className={labelClass}>Título</label>
               <input
@@ -109,7 +123,6 @@ const ReporteFormModal = ({
               />
             </div>
 
-            {/* DESCRIPCIÓN */}
             <div>
               <label className={labelClass}>Descripción</label>
               <textarea
@@ -121,7 +134,6 @@ const ReporteFormModal = ({
               />
             </div>
 
-            {/* TIPO DE REPORTE */}
             <div>
               <label className={labelClass}>Tipo de reporte</label>
               <select
@@ -137,16 +149,13 @@ const ReporteFormModal = ({
                   </option>
                 ))}
               </select>
-
-              {/* Muestra los días de vencimiento del tipo seleccionado */}
               {form.id_tipo_reporte && (
                 <p className="text-xs text-blue-500 mt-1 ml-2">
-                   Vence en {tiposReporte.find(t => t.id == form.id_tipo_reporte)?.dias_vencimiento} días al resolverse
+                  Vence en {tiposReporte.find(t => t.id == form.id_tipo_reporte)?.dias_vencimiento} días al resolverse
                 </p>
               )}
             </div>
 
-            {/* LOTE */}
             <div>
               <label className={labelClass}>Lote</label>
               <select
@@ -164,7 +173,6 @@ const ReporteFormModal = ({
               </select>
             </div>
 
-            {/* ESTATUS */}
             <div>
               <label className={labelClass}>Estatus</label>
               <select
@@ -181,37 +189,55 @@ const ReporteFormModal = ({
               </select>
             </div>
 
-            {/* IMAGEN */}
             <div>
               <label className={labelClass}>Imagen</label>
+
+              {/* Muestra imagen actual si está editando */}
+              {isEdit && initialData?.imagen && !form.imagen && (
+                <div className="mt-2 mb-2">
+                  <p className="text-xs text-gray-400 mb-1 ml-1">Imagen actual:</p>
+                  <img
+                    src={`${STORAGE_URL}${initialData.imagen}`}
+                    alt="Imagen actual"
+                    className="w-24 h-24 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition"
+                    onClick={() => window.open(`${STORAGE_URL}${initialData.imagen}`, "_blank")}
+                  />
+                </div>
+              )}
+
               <div className="mt-2">
                 <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-gray-300 rounded-2xl cursor-pointer bg-gray-50 hover:bg-blue-50 transition">
-                  <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
-                  {!form.imagen && !initialData?.imagen_url && (
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} className="hidden" />
+                  {!imagenPreview && (
                     <div className="flex flex-col items-center justify-center text-gray-400">
                       <FilePlus size={28} />
-                      <p className="text-sm mt-2">Haz clic o arrastra una imagen</p>
-                      <span className="text-xs text-gray-300">PNG, JPG hasta 2MB</span>
+                      <p className="text-sm mt-2">
+                        {isEdit ? "Cambiar imagen" : "Haz clic o arrastra una imagen"}
+                      </p>
+                      <span className="text-xs text-gray-300">PNG, JPG, WEBP hasta 2MB</span>
                     </div>
                   )}
-                  {form.imagen && (
-                    <img src={URL.createObjectURL(form.imagen)} className="w-full h-full object-cover rounded-2xl" />
-                  )}
-                  {!form.imagen && initialData?.imagen_url && (
-                    <img src={initialData.imagen_url} className="w-full h-full object-cover rounded-2xl" />
+                  {imagenPreview && (
+                    <img src={imagenPreview} className="w-full h-full object-cover rounded-2xl" />
                   )}
                 </label>
               </div>
+
+              {errorImagen && <p className="text-red-500 text-xs mt-1 ml-1">{errorImagen}</p>}
+
               {form.imagen && (
-                <button type="button" onClick={() => setForm(prev => ({ ...prev, imagen: null }))} className="mt-2 text-xs text-red-500 hover:underline">
-                  Quitar imagen
+                <button
+                  type="button"
+                  onClick={() => { setForm(prev => ({ ...prev, imagen: null })); setErrorImagen(""); }}
+                  className="mt-2 text-xs text-red-500 hover:underline"
+                >
+                  Quitar imagen nueva
                 </button>
               )}
             </div>
 
           </div>
 
-          {/* BOTÓN */}
           <button
             onClick={handleSubmit}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
