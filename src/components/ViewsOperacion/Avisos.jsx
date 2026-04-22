@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, Search, Info, Edit, Trash2, Plus, MapPin, Loader2 } from 'lucide-react';
+import { Bell, Search, Info, Edit, Trash2, Plus, MapPin } from 'lucide-react';
 import AvisoFormModal from './AvisoFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 
@@ -13,8 +13,6 @@ import {
 
 const Avisos = () => {
   const [avisos, setAvisos] = useState([]);
-  const [loading, setLoading] = useState(true);
-
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedAviso, setSelectedAviso] = useState(null);
@@ -26,8 +24,6 @@ const Avisos = () => {
 
   const obtenerAvisos = async () => {
     try {
-      setLoading(true);
-
       const res = await getAvisos();
       const data = Array.isArray(res.data)
         ? res.data
@@ -37,8 +33,6 @@ const Avisos = () => {
 
     } catch (error) {
       setAvisos([]);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -53,7 +47,8 @@ const Avisos = () => {
 
       obtenerAvisos();
       setIsFormOpen(false);
-    } catch (error) {}
+    } catch (error) {
+    }
   };
 
   const handleConfirmDelete = async () => {
@@ -62,7 +57,8 @@ const Avisos = () => {
 
       obtenerAvisos();
       setIsDeleteOpen(false);
-    } catch (error) {}
+    } catch (error) {
+    }
   };
 
   const handleOpenAdd = () => {
@@ -84,15 +80,7 @@ const Avisos = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
-
-        {/* 🔥 LOADING OVERLAY */}
-        {loading && (
-          <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center z-50 rounded-[2rem]">
-            <Loader2 className="animate-spin text-[#1632A6]" size={32} />
-            <span className="text-gray-500 font-medium">Cargando...</span>
-          </div>
-        )}
+      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
 
         {/* HEADER */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-10">
@@ -179,7 +167,7 @@ const Avisos = () => {
               </div>
             ))
           ) : (
-            !loading && <p className="text-gray-500">No hay avisos disponibles</p>
+            <p className="text-gray-500">No hay avisos disponibles</p>
           )}
         </div>
       </div>

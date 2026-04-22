@@ -1,20 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { X, FileText, Save } from 'lucide-react';
+import { getFraccionamiento } from '../../services/authServiceTemp';
 
 const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
     const isEdit = mode === 'edit';
 
+    const [fraccionamientos, setFraccionamientos] = useState([]);
     const [form, setForm] = useState({
         nombre:             '',
-        descripcion:         '',
-        monto_base:          '',
-        periodicidad:        'mensual',
-        dia_cobro:           '',
-        recargo:             '',
-        dias_gracia:         '',
+        descripcion:        '',
+        monto_base:         '',
+        periodicidad:       'mensual',
+        dia_cobro:          '',
+        recargo:            '',
+        dias_gracia:        '',
+        id_fraccionamiento: '',
     });
 
-    // Sincronizar el estado cuando el modal se abre o cambian los datos iniciales
+    useEffect(() => {
+        const fetchFracc = async () => {
+            try {
+                const res = await getFraccionamiento();
+                // Si devuelve un objeto lo convertimos a array, si ya es array lo usamos directo
+                const data = Array.isArray(res.data) ? res.data : [res.data];
+                setFraccionamientos(data);
+            } catch (error) {
+                console.error('Error cargando fraccionamientos:', error);
+            }
+        };
+        fetchFracc();
+    }, []);
+
     useEffect(() => {
         if (isOpen) {
             setForm({
@@ -25,6 +41,7 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                 dia_cobro:          initialData?.dia_cobro          || '',
                 recargo:            initialData?.recargo            || '',
                 dias_gracia:        initialData?.dias_gracia        || '',
+                id_fraccionamiento: initialData?.id_fraccionamiento || '',
             });
         }
     }, [isOpen, initialData]);
@@ -34,10 +51,10 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
         setForm(prev => ({ ...prev, [name]: value }));
     };
 
+    if (!isOpen) return null;
+
     const inputClass = "w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1";
     const labelClass = "text-xs font-bold text-gray-400 uppercase ml-2";
-
-    if (!isOpen) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
@@ -106,7 +123,6 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                                 >
                                     <option value="mensual">Mensual</option>
                                     <option value="anual">Anual</option>
-                                    <option value="unico">Pago único</option>
                                 </select>
                             </div>
                         </div>
@@ -139,17 +155,35 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                             </div>
                         </div>
 
-                        <div>
-                            <label className={labelClass}>Monto de Recargo (Vencimiento)</label>
-                            <input
-                                type="number"
-                                name="recargo"
-                                value={form.recargo}
-                                onChange={handleChange}
-                                className={inputClass}
-                                placeholder="$0.00"
-                                min={0}
-                            />
+                        <div className="flex gap-4">
+                            <div className="flex-1">
+                                <label className={labelClass}>Recargo</label>
+                                <input
+                                    type="number"
+                                    name="recargo"
+                                    value={form.recargo}
+                                    onChange={handleChange}
+                                    className={inputClass}
+                                    placeholder="$0.00"
+                                    min={0}
+                                />
+                            </div>
+                            <div className="flex-1">
+                                <label className={labelClass}>Fraccionamiento</label>
+                                <select
+                                    name="id_fraccionamiento"
+                                    value={form.id_fraccionamiento}
+                                    onChange={handleChange}
+                                    className={`${inputClass} cursor-pointer`}
+                                >
+                                    <option value="">Seleccionar...</option>
+                                    {fraccionamientos.map(f => (
+                                        <option key={f.id} value={f.id}>
+                                            {f.nombre}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
 
                     </div>

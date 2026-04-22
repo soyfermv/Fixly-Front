@@ -80,6 +80,7 @@ const ConceptoPagos = () => {
     } catch (error) {
       console.error('Error al guardar concepto:', error);
     }
+    setIsFormOpen(false);
   };
 
   const handleConfirmDelete = async () => {
@@ -94,9 +95,22 @@ const ConceptoPagos = () => {
     }
   };
 
-  const handleOpenAdd = () => { setModalMode('add'); setConceptoSeleccionado(null); setIsFormOpen(true); };
-  const handleOpenEdit = (concepto) => { setModalMode('edit'); setConceptoSeleccionado(concepto); setIsFormOpen(true); };
-  const handleOpenDelete = (concepto) => { setConceptoSeleccionado(concepto); setIsDeleteOpen(true); };
+  const handleOpenAdd = () => {
+    setModalMode('add');
+    setConceptoSeleccionado(null);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenEdit = (concepto) => {
+    setModalMode('edit');
+    setConceptoSeleccionado(concepto);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenDelete = (concepto) => {
+    setConceptoSeleccionado(concepto);
+    setIsDeleteOpen(true);
+  };
 
   return (
     <div className="w-full bg-gray-100 min-h-screen">
@@ -247,6 +261,7 @@ const ConceptoPagos = () => {
         userName={`el concepto "${conceptoSeleccionado?.nombre}"`}
         onConfirm={handleConfirmDelete}
       />
+
     </div>
   );
 };

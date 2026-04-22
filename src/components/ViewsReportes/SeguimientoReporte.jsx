@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus, Send, Loader2 } from "lucide-react";
+import { ArrowLeft, Plus, Send } from "lucide-react";
 import {
   getReporte,
   getSeguimientos,
@@ -25,22 +25,19 @@ const SeguimientoReporte = () => {
     if (id) fetchData();
   }, [id]);
 
-  const fetchData = async (showLoader = true) => {
+  const fetchData = async () => {
     try {
-      if (showLoader) setLoading(true);
-
+      setLoading(true);
       const [resReporte, resSeguimientos] = await Promise.all([
         getReporte(id),
         getSeguimientos(id),
       ]);
-
       setReporte(resReporte.data);
       setSeguimientos(resSeguimientos.data);
-
     } catch (error) {
       console.error("Error al cargar seguimiento:", error);
     } finally {
-      if (showLoader) setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -51,11 +48,11 @@ const SeguimientoReporte = () => {
       await createSeguimiento({
         id_reporte: id,
         comentario: nuevoComentario,
-        estatus: nuevoEstatus,
+        estatus:    nuevoEstatus,
       });
       setNuevoComentario("");
       setShowForm(false);
-      await fetchData(false); // refresca el historial
+      await fetchData(); // refresca el historial
     } catch (error) {
       console.error("Error al guardar fase:", error);
     } finally {
@@ -82,7 +79,14 @@ const SeguimientoReporte = () => {
     });
   };
 
-  if (!reporte && !loading)
+  if (loading)
+    return (
+      <div className="w-full p-6 flex justify-center items-center min-h-screen bg-gray-100">
+        <p className="text-gray-400 text-lg">Cargando reporte...</p>
+      </div>
+    );
+
+  if (!reporte)
     return (
       <div className="w-full p-6 flex justify-center items-center min-h-screen bg-gray-100">
         <p className="text-red-400 text-lg">No se encontró el reporte.</p>
@@ -90,22 +94,7 @@ const SeguimientoReporte = () => {
     );
 
   return (
-    <div className="relative w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-
-      {/* 🔥 LOADER GLOBAL */}
-      {loading && (
-        <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center z-50">
-          <Loader2 className="animate-spin text-[#1632A6]" size={32} />
-          <span className="text-gray-500 font-medium">Cargando...</span>
-        </div>
-      )}
-
-      {/* 🔥 LOADER GUARDANDO */}
-      {saving && (
-        <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] flex items-center justify-center z-50">
-          <Loader2 className="animate-spin text-[#1632A6]" size={28} />
-        </div>
-      )}
+    <div className="relative z-50 w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
@@ -122,31 +111,29 @@ const SeguimientoReporte = () => {
         </h2>
       </div>
 
-      {/* Card */}
+      {/* Card info del reporte */}
       <div className="bg-white rounded-[2rem] p-6 md:p-8 shadow-xl border border-gray-100 mb-8">
         <div className="flex flex-col sm:flex-row justify-between items-start gap-6 mb-6">
           <div className="flex-1">
             <h3 className="text-2xl font-bold text-gray-800 leading-tight">
-              {reporte?.titulo}
+              {reporte.titulo}
             </h3>
             <p className="text-gray-500 mt-1 font-medium">
-              {reporte?.fraccionamiento?.nombre ?? "—"}
-              {reporte?.lote
-                ? ` — Mza ${reporte.lote.manzana}, Lote ${reporte.lote.numero}`
-                : ""}
+              {reporte.fraccionamiento?.nombre ?? "—"}
+              {reporte.lote ? ` — Mza ${reporte.lote.manzana}, Lote ${reporte.lote.numero}` : ""}
             </p>
             <p className="text-gray-600 mt-4 leading-relaxed">
-              {reporte?.descripcion}
+              {reporte.descripcion}
             </p>
           </div>
 
-          <span className={`px-6 py-2 rounded-full font-semibold ${getStatusStyles(reporte?.estatus)}`}>
-            {reporte?.estatus}
+          <span className={`px-6 py-2 rounded-full font-semibold whitespace-nowrap shadow-sm ${getStatusStyles(reporte.estatus)}`}>
+            {reporte.estatus}
           </span>
         </div>
 
-        <p className="text-sm text-gray-400 font-medium border-t pt-4">
-          Creado el {formatFecha(reporte?.fecha_reporte ?? reporte?.created_at)}
+        <p className="text-sm text-gray-400 font-medium border-t border-gray-50 pt-4">
+          Creado el {formatFecha(reporte.fecha_reporte ?? reporte.created_at)}
         </p>
       </div>
 
@@ -165,7 +152,7 @@ const SeguimientoReporte = () => {
           </button>
         </div>
 
-        {/* Form */}
+        {/* Formulario nueva fase */}
         {showForm && (
           <div className="mb-8 bg-blue-50 border border-blue-100 rounded-2xl p-5 space-y-3">
             <div>
@@ -210,7 +197,7 @@ const SeguimientoReporte = () => {
         {/* Timeline */}
         {seguimientos.length === 0 ? (
           <p className="text-center text-gray-400 py-10">
-            Sin historial aún.
+            Sin historial de seguimiento aún.
           </p>
         ) : (
           <div className="space-y-0">
