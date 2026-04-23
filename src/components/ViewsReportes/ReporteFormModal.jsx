@@ -11,7 +11,14 @@ const validarImagen = (archivo) => {
   return null;
 };
 
-const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, lotes = [] }) => {
+const ReporteFormModal = ({
+  isOpen,
+  onClose,
+  onSave,
+  mode = "add",
+  initialData,
+  lotes = []
+}) => {
   const [tiposReporte, setTiposReporte] = useState([]);
   const [errorImagen, setErrorImagen] = useState("");
   const [form, setForm] = useState({
@@ -32,8 +39,8 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, 
         console.error("Error cargando tipos de reporte:", error);
       }
     };
-    fetchTipos();
-  }, []);
+    if (isOpen) fetchTipos();
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -77,14 +84,17 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, 
     formData.append("id_tipo_reporte", form.id_tipo_reporte);
     formData.append("estatus", form.estatus);
     formData.append("fecha_reporte", new Date().toISOString().split("T")[0]);
-    if (form.imagen) formData.append("imagen", form.imagen);
+
+    if (form.imagen) {
+      formData.append("imagen", form.imagen);
+    }
+
     onSave(formData);
   };
 
-  // Imagen a mostrar: nueva seleccionada > imagen actual de BD > nada
- const imagenPreview = form.imagen
-  ? URL.createObjectURL(form.imagen)
-  : null;
+  const imagenPreview = form.imagen
+    ? URL.createObjectURL(form.imagen)
+    : null;
 
   const isEdit = mode === "edit";
   const inputClass = "w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 mt-1";
@@ -99,7 +109,6 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, 
         </button>
 
         <div className="flex flex-col gap-6">
-
           <div className="flex items-center gap-3">
             <div className="bg-[#1632A6] text-white p-2 rounded-xl">
               <FilePlus size={20} />
@@ -110,7 +119,6 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, 
           </div>
 
           <div className="space-y-4">
-
             <div>
               <label className={labelClass}>Título</label>
               <input
@@ -135,7 +143,7 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, 
             </div>
 
             <div>
-              <label className={labelClass}>Tipo de reporte</label>
+              <label className={labelClass}>Tipo de reporte (Categoría)</label>
               <select
                 name="id_tipo_reporte"
                 value={form.id_tipo_reporte}
@@ -157,7 +165,7 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, 
             </div>
 
             <div>
-              <label className={labelClass}>Lote</label>
+              <label className={labelClass}>Ubicación (Lote)</label>
               <select
                 name="id_lote"
                 value={form.id_lote}
@@ -174,16 +182,16 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, 
             </div>
 
             <div>
-              <label className={labelClass}>Estatus</label>
+              <label className={labelClass}>Estatus actual</label>
               <select
                 name="estatus"
                 value={form.estatus}
                 onChange={handleChange}
-                className={`${inputClass} cursor-pointer`}
+                className={`${inputClass} cursor-pointer font-semibold`}
               >
                 <option value="abierto">Abierto</option>
                 <option value="en_proceso">En proceso</option>
-                <option value="resuelto">Resuelto</option>
+                <option value="resuelto">Resuelto (Generará cargo)</option>
                 <option value="cerrado">Cerrado</option>
                 <option value="cancelado">Cancelado</option>
               </select>
@@ -192,7 +200,6 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, 
             <div>
               <label className={labelClass}>Imagen</label>
 
-              {/* Muestra imagen actual si está editando */}
               {isEdit && initialData?.imagen && !form.imagen && (
                 <div className="mt-2 mb-2">
                   <p className="text-xs text-gray-400 mb-1 ml-1">Imagen actual:</p>
@@ -218,7 +225,7 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, 
                     </div>
                   )}
                   {imagenPreview && (
-                    <img src={imagenPreview} className="w-full h-full object-cover rounded-2xl" />
+                    <img src={imagenPreview} className="w-full h-full object-cover rounded-2xl" alt="Preview" />
                   )}
                 </label>
               </div>
@@ -235,7 +242,6 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, 
                 </button>
               )}
             </div>
-
           </div>
 
           <button
@@ -245,7 +251,6 @@ const ReporteFormModal = ({ isOpen, onClose, onSave, mode = "add", initialData, 
             {isEdit ? "Actualizar Reporte" : "Guardar Reporte"}
             <Save size={18} />
           </button>
-
         </div>
       </div>
     </div>

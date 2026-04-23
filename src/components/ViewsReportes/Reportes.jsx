@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+// Servicios
 import {
   getReportes,
   createReporte,
   updateReporte,
   deleteReporte,
-  getLotes, // 
-} from "../../services/authServiceTemp"; // ajusta la ruta si tu archivo se llama distinto
-import { FilePlus, Pencil, Trash2, Eye, Search } from "lucide-react";
+  getLotes,
+} from "../../services/authServiceTemp";
+// Iconos y Componentes
+import { FilePlus, Pencil, Trash2, Eye, Search, Loader2 } from "lucide-react";
 import ReporteFormModal from "./ReporteFormModal";
 import ConfirmDeleteModal from "../ViewsAdministracion/ConfirmDeleteModal";
 import Pagination from "../Paginacion";
@@ -30,7 +32,9 @@ const Reportes = () => {
     fetchAll();
   }, []);
 
-  // Carga reportes Y lotes en paralelo al montar
+  /**
+   * 🚀 Carga inicial: Reportes y Lotes en paralelo
+   */
   const fetchAll = async () => {
     try {
       setLoading(true);
@@ -41,15 +45,19 @@ const Reportes = () => {
       setReportes(resReportes.data);
       setLotes(resLotes.data); // 👈 guarda los lotes
     } catch (error) {
-      console.error("Error al cargar datos:", error);
+      console.error("Error al cargar datos del módulo de reportes:", error);
     } finally {
       setLoading(false);
     }
   };
 
   const fetchReportes = async () => {
-    const res = await getReportes();
-    setReportes(res.data);
+    try {
+      const res = await getReportes();
+      setReportes(res.data);
+    } catch (error) {
+      console.error("Error al refrescar reportes:", error);
+    }
   };
 
   const indexOfLast = currentPage * reportesPerPage;
@@ -63,6 +71,9 @@ const Reportes = () => {
     localStorage.setItem("reportes_perPage", newSize);
   };
 
+  /**
+   * 🚀 Guardado: Inyectado con Log detallado de V2 para depuración
+   */
   const handleSave = async (formData) => {
     try {
       if (modalMode === "add") {
@@ -73,9 +84,9 @@ const Reportes = () => {
       await fetchReportes();
       setIsFormOpen(false);
     } catch (error) {
+      // 🚀 Rescatado de V2: Log detallado para ver errores de validación del Back
       console.log("ERROR COMPLETO:", error.response);
-      console.log("DATA:", error.response?.data);
-      console.log("ERRORES:", error.response?.data?.errors);
+      console.log("DETALLES:", error.response?.data?.errors);
     }
   };
 
@@ -94,13 +105,13 @@ const Reportes = () => {
   const handleOpenDelete = (reporte) => { setSelectedReporte(reporte); setIsDeleteOpen(true); };
 
   const getStatusStyles = (estatus) => {
-    switch (estatus) {
+    switch (estatus?.toLowerCase()) {
       case "en_proceso": return "bg-orange-100 text-orange-600";
-      case "resuelto": return "bg-green-100 text-green-600";
-      case "abierto": return "bg-blue-100 text-blue-600";
-      case "cerrado": return "bg-gray-200 text-gray-600";
-      case "cancelado": return "bg-red-100 text-red-600";
-      default: return "bg-gray-100 text-gray-600";
+      case "resuelto":   return "bg-green-100 text-green-600";
+      case "abierto":    return "bg-blue-100 text-blue-600";
+      case "cerrado":    return "bg-gray-200 text-gray-600";
+      case "cancelado":  return "bg-red-100 text-red-600";
+      default:           return "bg-gray-100 text-gray-600";
     }
   };
 
@@ -113,7 +124,15 @@ const Reportes = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+      <div className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+
+        {/* 🚀 Mantenido de V1: Overlay de carga elegante */}
+        {loading && (
+          <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center z-50 rounded-[2rem]">
+            <Loader2 className="animate-spin text-[#1632A6]" size={32} />
+            <span className="text-gray-500 font-medium mt-2">Cargando reportes...</span>
+          </div>
+        )}
 
         {/* Toolbar */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
@@ -148,7 +167,7 @@ const Reportes = () => {
           </button>
         </div>
 
-        {/* Tabla */}
+        {/* Tabla - 🚀 Estilos de alineación rescatados de V2 */}
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-4 text-center min-w-[950px]">
             <thead>
@@ -181,18 +200,21 @@ const Reportes = () => {
                     <div className="flex justify-center gap-3">
                       <button
                         onClick={() => navigate(`/reportes/seguimiento/${reporte.id}`)}
+                        title="Ver seguimiento"
                         className="w-10 h-10 flex items-center justify-center rounded-xl bg-blue-100 hover:bg-blue-500 hover:text-white text-blue-600 transition-all shadow-sm"
                       >
                         <Eye size={16} />
                       </button>
                       <button
                         onClick={() => handleOpenEdit(reporte)}
+                        title="Editar reporte"
                         className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm"
                       >
                         <Pencil size={16} />
                       </button>
                       <button
                         onClick={() => handleOpenDelete(reporte)}
+                        title="Eliminar reporte"
                         className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"
                       >
                         <Trash2 size={16} />
@@ -215,7 +237,7 @@ const Reportes = () => {
         />
       </div>
 
-      {/* 👇 lotes={lotes} — esto es lo que faltaba */}
+      {/* Modales */}
       <ReporteFormModal
         isOpen={isFormOpen}
         onClose={() => setIsFormOpen(false)}
