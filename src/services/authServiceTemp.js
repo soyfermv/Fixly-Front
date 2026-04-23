@@ -117,7 +117,6 @@ export const getDashboard = (anio) => api.get(`/dashboard/${anio}`);
 export const getBitacoras = () => api.get("/bitacoras");
 
 /**
- * 🚀 INYECTADO DE V2: Tipos de Reporte
  * Necesario para gestionar comisiones y recargos por resolución de reportes.
  */
 export const getTiposReporte = () => api.get("/tipo-reporte");

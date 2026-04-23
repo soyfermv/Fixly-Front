@@ -155,7 +155,7 @@ const ReporteFormModal = ({
                 className={`${inputClass} cursor-pointer`}
               >
                 <option value="">Seleccionar lote</option>
-                {lotes.map((lote) => (
+                {lotes.map(lote => (
                   <option key={lote.id} value={lote.id}>
                     {lote.numero} - Manzana {lote.manzana}
                   </option>

@@ -80,7 +80,7 @@ const Pagination = ({
               </span>
             ) : (
               <button
-                key={page}
+                key={`page-${idx}`}
                 onClick={() => onPageChange(page)}
                 className={`relative w-9 h-9 flex items-center justify-center rounded-xl text-sm font-bold transition-all duration-200
                   ${page === currentPage

@@ -53,10 +53,10 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
         setForm(prev => ({ ...prev, [name]: value }));
     };
 
+    if (!isOpen) return null;
+
     const inputClass = "w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1";
     const labelClass = "text-xs font-bold text-gray-400 uppercase ml-2";
-
-    if (!isOpen) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
@@ -127,7 +127,6 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                                     <option value="trimestral">Trimestral</option>
                                     <option value="semestral">Semestral</option>
                                     <option value="anual">Anual</option>
-                                    <option value="unico">Pago único</option>
                                 </select>
                             </div>
                         </div>

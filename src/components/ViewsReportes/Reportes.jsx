@@ -16,15 +16,13 @@ import Pagination from "../Paginacion";
 
 const Reportes = () => {
   const [reportes, setReportes] = useState([]);
-  const [lotes, setLotes] = useState([]);
+  const [lotes, setLotes] = useState([]); // 👈 NUEVO
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedReporte, setSelectedReporte] = useState(null);
   const [modalMode, setModalMode] = useState("add");
-
   const [currentPage, setCurrentPage] = useState(1);
   const [reportesPerPage, setReportesPerPage] = useState(
     () => Number(localStorage.getItem("reportes_perPage")) || 5
@@ -45,7 +43,7 @@ const Reportes = () => {
         getLotes(),
       ]);
       setReportes(resReportes.data);
-      setLotes(resLotes.data);
+      setLotes(resLotes.data); // 👈 guarda los lotes
     } catch (error) {
       console.error("Error al cargar datos del módulo de reportes:", error);
     } finally {
@@ -117,6 +115,13 @@ const Reportes = () => {
     }
   };
 
+  if (loading)
+    return (
+      <div className="w-full p-6 flex justify-center items-center min-h-screen bg-gray-100">
+        <p className="text-gray-400 text-lg">Cargando reportes...</p>
+      </div>
+    );
+
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
       <div className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
@@ -155,7 +160,7 @@ const Reportes = () => {
 
           <button
             onClick={handleOpenAdd}
-            className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold shadow-lg text-sm md:text-base w-full md:w-auto"
+            className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base w-full md:w-auto"
           >
             <span className="whitespace-nowrap">Agregar reporte</span>
             <FilePlus size={18} />

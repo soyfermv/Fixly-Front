@@ -26,22 +26,19 @@ const SeguimientoReporte = () => {
     if (id) fetchData();
   }, [id]);
 
-  const fetchData = async (showLoader = true) => {
+  const fetchData = async () => {
     try {
-      if (showLoader) setLoading(true);
-
+      setLoading(true);
       const [resReporte, resSeguimientos] = await Promise.all([
         getReporte(id),
         getSeguimientos(id),
       ]);
-
       setReporte(resReporte.data);
       setSeguimientos(resSeguimientos.data);
-
     } catch (error) {
       console.error("Error al cargar seguimiento:", error);
     } finally {
-      if (showLoader) setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -53,7 +50,7 @@ const SeguimientoReporte = () => {
       await createSeguimiento({
         id_reporte: id,
         comentario: nuevoComentario,
-        estatus: nuevoEstatus,
+        estatus:    nuevoEstatus,
       });
       setNuevoComentario("");
       setShowForm(false);
@@ -84,7 +81,14 @@ const SeguimientoReporte = () => {
     });
   };
 
-  if (!reporte && !loading)
+  if (loading)
+    return (
+      <div className="w-full p-6 flex justify-center items-center min-h-screen bg-gray-100">
+        <p className="text-gray-400 text-lg">Cargando reporte...</p>
+      </div>
+    );
+
+  if (!reporte)
     return (
       <div className="w-full p-6 flex justify-center items-center min-h-screen bg-gray-100">
         <p className="text-red-400 text-lg font-medium">No se encontró el reporte solicitado.</p>
@@ -128,13 +132,11 @@ const SeguimientoReporte = () => {
         <div className="flex flex-col sm:flex-row justify-between items-start gap-6 mb-6">
           <div className="flex-1">
             <h3 className="text-2xl font-bold text-gray-800 leading-tight">
-              {reporte?.titulo}
+              {reporte.titulo}
             </h3>
             <p className="text-gray-500 mt-1 font-medium">
-              {reporte?.fraccionamiento?.nombre ?? "—"}
-              {reporte?.lote
-                ? ` — Mza ${reporte.lote.manzana}, Lote ${reporte.lote.numero}`
-                : ""}
+              {reporte.fraccionamiento?.nombre ?? "—"}
+              {reporte.lote ? ` — Mza ${reporte.lote.manzana}, Lote ${reporte.lote.numero}` : ""}
             </p>
             <div className="bg-gray-50 p-4 rounded-2xl mt-4 border border-gray-100">
                 <p className="text-gray-600 leading-relaxed italic">

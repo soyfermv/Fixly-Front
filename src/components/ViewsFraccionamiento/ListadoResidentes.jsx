@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ResidenteFormModal from './ResidenteFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
-import { UserPlus, Search, Pencil, Trash2, Mail, Loader2 } from 'lucide-react';
+import { UserPlus, Search, Pencil, Trash2, Mail } from 'lucide-react';
 import Pagination from '../Paginacion';
 import { 
   getResidentes,
@@ -30,14 +30,13 @@ const ListadoResidentes = () => {
   
 const fetchResidentes = async () => {
   try {
-    setLoading(true);
-
     const res = await getResidentes();
+    console.log("RESPUESTA COMPLETA:", res);
 
     const data = Array.isArray(res.data) ? res.data : res.data.data ?? [];
+    console.log("DATA FINAL:", data);
 
     setResidentes(data);
-
   } catch (error) {
     console.error(error);
   } finally {
@@ -48,13 +47,7 @@ const fetchResidentes = async () => {
   useEffect(() => {
     fetchResidentes();
   }, []);
-  useEffect(() => {
-  const totalPages = Math.ceil(residentes.length / residentesPerPage) || 1;
 
-  if (currentPage > totalPages) {
-    setCurrentPage(totalPages);
-  }
-}, [residentes, residentesPerPage]);
   const handlePageSizeChange = (newSize) => {
     setResidentesPerPage(newSize);
     setCurrentPage(1);
@@ -131,20 +124,6 @@ const fetchResidentes = async () => {
           </button>
 
         </div>
-
-        <div className="relative min-h-[300px]">
-
-          {loading && (
-            <div className="absolute inset-0 bg-white/70 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
-              <div className="flex flex-col items-center gap-3">
-                <Loader2 className="w-8 h-8 animate-spin text-[#1632A6]" />
-                <span className="text-sm font-medium text-gray-500">
-                  Cargando residentes...
-                </span>
-              </div>
-            </div>
-          )}
-
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-3 text-center min-w-[900px]">
             <thead>
@@ -160,49 +139,39 @@ const fetchResidentes = async () => {
             </thead>
 
             <tbody>
-              {!loading && currentResidentes.length === 0 && (
-                  <tr>
-                    <td colSpan="7" className="py-10 text-gray-400">
-                      No hay residentes registrados
-                    </td>
-                  </tr>
-                )}
-                {currentResidentes.map((res) => (
-                  <tr key={res.id} className="bg-gray-50 group">
-                    <td className="py-2 md:py-5 px-6 font-semibold text-gray-700 whitespace-nowrap rounded-l-2xl">{res.nombre}</td>
-                    <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap"><div className="flex items-center justify-center gap-2">
-                        <Mail size={14} className="text-gray-400" />
-                        {res.email}
-                      </div></td>
-                    <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.fraccionamiento}</td>
-                    <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.vivienda}</td>
-                    <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap rounded-l-2xl">
-                      <span className="bg-gray-100 text-gray-700 px-6 py-2 rounded-full font-medium text-sm whitespace-nowrap inline-block">
-                        {res.tipousuario}
-                      </span>
-                    </td>
-                    <td className="py-2 md:py-5 px-6 whitespace-nowrap">
-                      <a href={`tel:${res.telefono}`} className="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-500 px-3 py-1.5 rounded-xl transition-all">
-                        <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                        </svg>
-                        <span className="text-sm font-medium tabular-nums">{res.telefono}</span>
-                      </a>
-                    </td>
-                    <td className="py-2 md:py-5 px-6 whitespace-nowrap rounded-r-2xl">
-                      <div className="flex justify-center gap-3">
-                        <button onClick={() => handleOpenEdit(res)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm"><Pencil size={16} /></button>
-                        <button onClick={() => handleOpenDelete(res)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"><Trash2 size={16} /></button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
+              {currentResidentes.map((res) => (
+                <tr key={res.id} className="bg-gray-50 group">
+                  <td className="py-2 md:py-5 px-6 font-semibold text-gray-700 whitespace-nowrap rounded-l-2xl">{res.nombre}</td>
+                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap"><div className="flex items-center justify-center gap-2">
+                      <Mail size={14} className="text-gray-400" />
+                      {res.email}
+                    </div></td>
+                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.fraccionamiento}</td>
+                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.vivienda}</td>
+                  <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap rounded-l-2xl">
+                    <span className="bg-gray-100 text-gray-700 px-6 py-2 rounded-full font-medium text-sm whitespace-nowrap inline-block">
+                      {res.tipousuario}
+                    </span>
+                  </td>
+                  <td className="py-2 md:py-5 px-6 whitespace-nowrap">
+                    <a href={`tel:${res.telefono}`} className="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-500 px-3 py-1.5 rounded-xl transition-all">
+                      <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                      </svg>
+                      <span className="text-sm font-medium tabular-nums">{res.telefono}</span>
+                    </a>
+                  </td>
+                  <td className="py-2 md:py-5 px-6 whitespace-nowrap rounded-r-2xl">
+                    <div className="flex justify-center gap-3">
+                      <button onClick={() => handleOpenEdit(res)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm"><Pencil size={16} /></button>
+                      <button onClick={() => handleOpenDelete(res)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"><Trash2 size={16} /></button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={residentes.length} pageSize={residentesPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
       </div>
       <ResidenteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedResidente} onSave={handleSave}/>

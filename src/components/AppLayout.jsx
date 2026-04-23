@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom"; // 👈
-import { Menu } from "lucide-react";
+import { Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom"; import { Menu } from "lucide-react";
 import Logo from "../assets/logo/logo.png";
 import IconAdmin from "../assets/Carpeta-icons/icon-admin.png";
 import IconFinanzas from "../assets/Carpeta-icons/icon-finanzas.png";
@@ -14,7 +13,7 @@ import { getInicialNombre } from "../helpers/helpers";
 const DashboardLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams(); // 👈
+  const [searchParams] = useSearchParams();
   const [user, setUser] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState(null);
@@ -32,7 +31,7 @@ const DashboardLayout = () => {
     fracc: ["/residentes", "/lotes"],
     operacion: ["/bitacora", "/avisos"],
     reportes: ["/reportes"],
-    finanzas: ["/pagos"],
+    finanzas: ["/pagos", "/concepto/pagos", "/cargo/pago"],
   };
 
   useEffect(() => {
@@ -190,6 +189,7 @@ const DashboardLayout = () => {
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className="flex items-center gap-3 bg-gray-50 hover:bg-gray-100 p-1.5 pr-4 rounded-full cursor-pointer"
               >
+                {/* Avatar topbar */}
                 <div className="w-10 h-10 text-sm flex items-center justify-center rounded-full bg-[#1632A6] text-white font-bold">
                   {getInicialNombre(user?.nombre)}
                 </div>
@@ -201,13 +201,17 @@ const DashboardLayout = () => {
               {isProfileOpen && (
                 <div className="absolute top-full right-0 mt-3 w-64 bg-white rounded-2xl shadow-2xl z-50">
                   <div className="p-6 text-center bg-gray-50 rounded-t-2xl">
+                    {/* Avatar dropdown */}
                     <div className="w-16 h-16 text-2xl flex items-center justify-center rounded-full bg-[#1632A6] text-white font-bold mx-auto mb-3 border-4 border-white shadow-md">
                       {getInicialNombre(user?.nombre)}
                     </div>
                     <h3 className="font-bold text-gray-800">
                       {user?.nombre} {user?.apellido_paterno} {user?.apellido_materno}
                     </h3>
-                    <p className="text-xs text-gray-500 mt-1">{user?.email}</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {user?.email}
+                    </p>
+                    {/* Badge del rol */}
                     <span className="inline-block mt-2 text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">
                       {user?.rol || "Administrador"}
                     </span>

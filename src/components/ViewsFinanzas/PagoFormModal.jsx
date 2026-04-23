@@ -50,11 +50,10 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
         }
     };
 
-    // 🚀 LÓGICA DE AUTO-LLENADO FUSIONADA
     const handleCargoChange = (e) => {
         const id = e.target.value;
         const cargoSelected = cargosPendientes.find(c => c.id === parseInt(id));
-        
+
         if (cargoSelected) {
             setCargoActual(cargoSelected);
             setForm({
@@ -91,7 +90,9 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                 <div className="flex flex-col gap-6">
                     <div className="flex items-center gap-3">
                         <div className="bg-[#1632A6] text-white p-2 rounded-xl">
-                            <DollarSign size={20} />
+                            <div className="bg-[#1632A6] text-white p-2 rounded-xl">
+                                <DollarSign size={20} />
+                            </div>
                         </div>
                         <h3 className="text-2xl font-bold text-gray-800 tracking-tight uppercase">
                             {mode === 'edit' ? 'Editar Pago' : 'Registrar Pago'}
@@ -108,7 +109,7 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                                     <span className="text-sm text-gray-500">Cargando cargos...</span>
                                 </div>
                             ) : (
-                                <select 
+                                <select
                                     name="id_cargo"
                                     value={form.id_cargo}
                                     onChange={handleCargoChange}
@@ -155,8 +156,8 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                             </div>
                             <div className="flex-1">
                                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Referencia</label>
-                                <input 
-                                    type="text" 
+                                <input
+                                    type="text"
                                     name="referencia"
                                     value={form.referencia}
                                     onChange={handleChange}
@@ -168,7 +169,7 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
 
                         <div>
                             <label className="text-xs font-bold text-gray-400 uppercase ml-2">Método de Pago</label>
-                            <select 
+                            <select
                                 name="metodo_pago"
                                 value={form.metodo_pago}
                                 onChange={handleChange}

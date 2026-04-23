@@ -80,6 +80,7 @@ const ConceptoPagos = () => {
     } catch (error) {
       console.error('Error al guardar concepto:', error);
     }
+    setIsFormOpen(false);
   };
 
   const handleConfirmDelete = async () => {

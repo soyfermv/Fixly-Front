@@ -1,10 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { X, Home, Save } from 'lucide-react';
 import { getEstatusLote } from '../../services/authServiceTemp';
 
 const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-  if (!isOpen) return null;
-
   const [form, setForm] = useState({
     numero:        '',
     manzana:       '',
@@ -16,10 +14,12 @@ const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
 
   const [estatusLote, setEstatusLote] = useState([]);
 
+  // Cargar estatus una sola vez
   useEffect(() => {
     getEstatusLote().then(res => setEstatusLote(res.data)).catch(console.error);
   }, []);
 
+  // Actualizar formulario cuando se abra el modal o cambie initialData
   useEffect(() => {
     if (isOpen) {
       setForm({
@@ -43,8 +43,26 @@ const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
 
   const isEdit = mode === 'edit';
 
+  // Memorizar la lista de radios para evitar renders pesados
+  const estatusRadios = useMemo(() => (
+    estatusLote.map(status => (
+      <label key={status.id} className="flex-1 min-w-[100px]">
+        <input
+          type="radio"
+          name="id_statuslote"
+          className="hidden peer"
+          checked={form.id_statuslote === status.id || form.id_statuslote === String(status.id)}
+          onChange={() => setForm(prev => ({ ...prev, id_statuslote: status.id }))}
+        />
+        <div className="text-center py-2 rounded-xl border border-gray-200 text-gray-400 font-bold cursor-pointer peer-checked:bg-blue-50 peer-checked:border-[#1632A6] peer-checked:text-[#1632A6] transition-all text-[10px] uppercase">
+          {status.nombre}
+        </div>
+      </label>
+    ))
+  ), [estatusLote, form.id_statuslote]);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+    <div className={`fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm transition-opacity ${isOpen ? 'block' : 'hidden'}`}>
       <div className="bg-white rounded-[2.5rem] p-8 relative w-[95%] max-w-md shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
 
         <button onClick={onClose} className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 transition text-gray-400">
@@ -91,22 +109,10 @@ const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Estatus</label>
               <div className="flex gap-2 mt-2 flex-wrap">
-                {estatusLote.map((status) => (
-                  <label key={status.id} className="flex-1 min-w-[100px]">
-                    <input
-                      type="radio"
-                      name="id_statuslote"
-                      className="hidden peer"
-                      checked={form.id_statuslote === status.id || form.id_statuslote === String(status.id)}
-                      onChange={() => setForm(prev => ({ ...prev, id_statuslote: status.id }))}
-                    />
-                    <div className="text-center py-2 rounded-xl border border-gray-200 text-gray-400 font-bold cursor-pointer peer-checked:bg-blue-50 peer-checked:border-[#1632A6] peer-checked:text-[#1632A6] transition-all text-[10px] uppercase">
-                      {status.nombre}
-                    </div>
-                  </label>
-                ))}
+                {estatusRadios}
               </div>
             </div>
+
             <div className="flex gap-6">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input

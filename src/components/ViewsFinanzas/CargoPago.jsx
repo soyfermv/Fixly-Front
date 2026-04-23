@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Pencil, Trash2, Search, Loader2 } from 'lucide-react';
+import { getCargos, createCargo, updateCargo, deleteCargo } from '../../services/authServiceTemp';
+import { getConceptosPago } from '../../services/authServiceTemp';
+import { getLotes } from '../../services/authServiceTemp';
+import { getUsuarios } from '../../services/authServiceTemp';
+import { getFraccionamiento } from '../../services/authServiceTemp';
+import { Plus, Pencil, Trash2, Search } from 'lucide-react';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import CargoFormModal from './CargoFormModal';
 import Pagination from '../Paginacion';
@@ -94,20 +99,20 @@ const CargoPago = () => {
       await fetchData();
       setIsFormOpen(false);
     } catch (error) {
-      console.error('Error al guardar cargo:', error);
+      console.error('Error guardando cargo:', error.response?.data || error);
     }
+
+    setIsFormOpen(false);
   };
 
   const handleConfirmDelete = async () => {
-    try {
-      if (cargoSeleccionado) {
+    if (cargoSeleccionado) {
+      try {
         await deleteCargo(cargoSeleccionado.id);
         await fetchData();
       }
-      setIsDeleteOpen(false);
-    } catch (error) {
-      console.error('Error al eliminar cargo:', error);
     }
+    setIsDeleteOpen(false);
   };
 
   const handleOpenAdd = () => { setModalMode('add'); setCargoSeleccionado(null); setIsFormOpen(true); };
@@ -130,8 +135,9 @@ const CargoPago = () => {
     switch (status?.toLowerCase()) {
       case 'pagado': return 'bg-green-100 text-green-800';
       case 'pendiente': return 'bg-red-100 text-red-800';
-      case 'vencido': return 'bg-orange-100 text-orange-800';
-      default: return 'bg-gray-100 text-gray-600';
+      case 'vencido':   return 'bg-orange-100 text-orange-800';
+      case 'cancelado': return 'bg-gray-100 text-gray-600';
+      default:          return 'bg-gray-100 text-gray-600';
     }
   };
 
@@ -142,13 +148,7 @@ const CargoPago = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative">
-        
-        {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10 flex items-center justify-center rounded-[2rem]">
-            <Loader2 className="animate-spin text-[#1632A6]" size={40} />
-          </div>
-        )}
+      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
 
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
@@ -169,7 +169,7 @@ const CargoPago = () => {
 
           <button
             onClick={handleOpenAdd}
-            className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base w-full md:w-auto"
+            className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base w-full md:w-auto"
           >
             <span className="whitespace-nowrap">Agregar cargo</span> <Plus size={18} />
           </button>
@@ -191,6 +191,7 @@ const CargoPago = () => {
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Opciones</th>
               </tr>
             </thead>
+
             <tbody>
               {currentCargos.map((cargo, idx) => (
                 <tr key={cargo.id || idx} className="bg-gray-50 transition-colors">
@@ -201,13 +202,16 @@ const CargoPago = () => {
                     {getLoteLabel(cargo.lote)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {cargo.usuario?.nombre} {cargo.usuario?.apellido_paterno}
+                    {getUsuario(cargo.id_usuario)}
                   </td>
                   <td className="py-5 px-4 font-semibold text-gray-700 whitespace-nowrap">
                     ${Number(cargo.monto).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    ${Number(cargo.monto_recargo || 0).toFixed(2)}
+                    ${Number(cargo.monto_recargo).toFixed(2)}
+                  </td>
+                  <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
+                    {formatFecha(cargo.fecha_emision)} {/* 👈 corregido */}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
                     {formatFecha(cargo.fecha_emision)}
@@ -254,6 +258,10 @@ const CargoPago = () => {
         mode={modalMode}
         initialData={cargoSeleccionado}
         onSave={handleSave}
+        conceptos={conceptos}
+        lotes={lotes}
+        usuarios={usuarios}
+        fraccionamientos={fraccionamientos}
       />
 
       <ConfirmDeleteModal
