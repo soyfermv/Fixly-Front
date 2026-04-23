@@ -3,16 +3,26 @@ import { Plus, Pencil, Trash2, Search, Loader2 } from 'lucide-react';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import CargoFormModal from './CargoFormModal';
 import Pagination from '../Paginacion';
+// 🚀 Rescatado de V2: Agregados servicios para mapeo de nombres
 import {
   getCargos,
   createCargo,
   updateCargo,
   deleteCargo,
+  getConceptosPago,
+  getLotes,
+  getUsuarios,
+  getFraccionamiento
 } from '../../services/authServiceTemp';
 
 const CargoPago = () => {
   const [cargos, setCargos] = useState([]);
+  const [conceptos, setConceptos] = useState([]); // 🚀 Rescatado de V2
+  const [lotes, setLotes] = useState([]);         // 🚀 Rescatado de V2
+  const [usuarios, setUsuarios] = useState([]);   // 🚀 Rescatado de V2
+  const [fraccionamientos, setFraccionamientos] = useState([]); // 🚀 Rescatado de V2
   const [loading, setLoading] = useState(false);
+  
   const [cargoSeleccionado, setCargoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -23,16 +33,28 @@ const CargoPago = () => {
   );
 
   useEffect(() => {
-    fetchCargos();
+    fetchData();
   }, []);
 
-  const fetchCargos = async () => {
+  // 🚀 Rescatado de V2: Carga masiva de datos para evitar IDs huérfanos en la tabla
+  const fetchData = async () => {
     setLoading(true);
     try {
-      const res = await getCargos();
-      setCargos(res.data);
+      const [cargosRes, conceptosRes, lotesRes, usuariosRes, fracRes] = await Promise.all([
+        getCargos(),
+        getConceptosPago(),
+        getLotes(),
+        getUsuarios(),
+        getFraccionamiento(),
+      ]);
+
+      setCargos(cargosRes.data);
+      setConceptos(conceptosRes.data);
+      setLotes(lotesRes.data);
+      setUsuarios(usuariosRes.data);
+      setFraccionamientos(Array.isArray(fracRes.data) ? fracRes.data : [fracRes.data]);
     } catch (error) {
-      console.error('Error al cargar cargos:', error);
+      console.error('Error cargando datos del tablero de cargos:', error);
     } finally {
       setLoading(false);
     }
@@ -49,22 +71,27 @@ const CargoPago = () => {
     localStorage.setItem('cargos_perPage', newSize);
   };
 
+  // 🚀 Rescatado de V2: Procesamiento de datos antes de enviar al Back
   const handleSave = async (formData) => {
+    const processedData = {
+      ...formData,
+      id_concepto_pago: formData.id_concepto_pago && formData.id_concepto_pago !== "0" 
+        ? Number(formData.id_concepto_pago) 
+        : null, // Vital para cargos de reportes
+      id_lote: Number(formData.id_lote),
+      id_usuario: Number(formData.id_usuario),
+      id_fraccionamiento: Number(formData.id_fraccionamiento),
+      monto: Number(formData.monto),
+      monto_recargo: Number(formData.monto_recargo || 0),
+    };
+
     try {
       if (modalMode === 'add') {
-        await createCargo({
-          id_concepto_pago: formData.id_concepto_pago,
-          id_usuario: formData.id_usuario,
-          id_lote: formData.id_lote,
-          monto: formData.monto,
-          monto_recargo: formData.monto_recargo || 0,
-          fecha_vencimiento: formData.fecha_vencimiento,
-          estatus: formData.estatus || 'pendiente'
-        });
+        await createCargo(processedData);
       } else {
-        await updateCargo(cargoSeleccionado.id, formData);
+        await updateCargo(cargoSeleccionado.id, processedData);
       }
-      await fetchCargos();
+      await fetchData();
       setIsFormOpen(false);
     } catch (error) {
       console.error('Error al guardar cargo:', error);
@@ -75,7 +102,7 @@ const CargoPago = () => {
     try {
       if (cargoSeleccionado) {
         await deleteCargo(cargoSeleccionado.id);
-        await fetchCargos();
+        await fetchData();
       }
       setIsDeleteOpen(false);
     } catch (error) {
@@ -87,13 +114,30 @@ const CargoPago = () => {
   const handleOpenEdit = (c) => { setModalMode('edit'); setCargoSeleccionado(c); setIsFormOpen(true); };
   const handleOpenDelete = (c) => { setCargoSeleccionado(c); setIsDeleteOpen(true); };
 
-  const getStatusBadge = (estatus) => {
-    switch (estatus?.toLowerCase()) {
-      case 'pagado': return 'bg-blue-100 text-blue-800';
+  // --- 🚀 HELPERS DE RENDERIZADO (Rescatados de V2) ---
+
+  const getConceptoNombre = (id) => {
+    if (!id) return 'Comisión por reporte';
+    return conceptos.find(c => c.id === Number(id))?.nombre || '---';
+  };
+
+  const getLoteLabel = (lote) => {
+    if (!lote) return '---';
+    return `Lote ${lote.numero}${lote.letra ? `-${lote.letra}` : ''} ${lote.manzana ? `(Mza. ${lote.manzana})` : ''}`;
+  };
+
+  const getStatusBadge = (status) => {
+    switch (status?.toLowerCase()) {
+      case 'pagado': return 'bg-green-100 text-green-800';
       case 'pendiente': return 'bg-red-100 text-red-800';
       case 'vencido': return 'bg-orange-100 text-orange-800';
       default: return 'bg-gray-100 text-gray-600';
     }
+  };
+
+  const formatFecha = (fecha) => {
+    if (!fecha) return '---';
+    return fecha.split('T')[0];
   };
 
   return (
@@ -110,7 +154,7 @@ const CargoPago = () => {
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
             <option value="">Todos</option>
             <option value="pagado">Pagado</option>
-            <option value="pendiente">Pendiente</option>
+            <option value="pendiente">Por pagar</option>
             <option value="vencido">Vencido</option>
           </select>
 
@@ -123,10 +167,6 @@ const CargoPago = () => {
             <Search className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
           </div>
 
-          <button className="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-colors text-sm md:text-base w-full md:w-auto">
-            Filtrar
-          </button>
-
           <button
             onClick={handleOpenAdd}
             className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base w-full md:w-auto"
@@ -136,7 +176,7 @@ const CargoPago = () => {
         </div>
 
         <div className="overflow-x-auto scrollbar-hide">
-          <table className="w-full border-separate border-spacing-y-4 text-center min-w-[1400px]">
+          <table className="w-full border-separate border-spacing-y-4 text-center min-w-[1500px]">
             <thead>
               <tr className="text-gray-600 text-xs md:text-sm font-bold uppercase tracking-wider">
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Concepto</th>
@@ -145,21 +185,20 @@ const CargoPago = () => {
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Monto</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Recargo</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Fecha emisión</th>
-                <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Fecha vencimiento</th>
+                <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Vencimiento</th>
+                <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Origen</th> {/* 🚀 Nueva V2 */}
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Status</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Opciones</th>
               </tr>
             </thead>
             <tbody>
-              {currentCargos.map((cargo) => (
-                <tr key={cargo.id} className="bg-gray-50 transition-colors">
+              {currentCargos.map((cargo, idx) => (
+                <tr key={cargo.id || idx} className="bg-gray-50 transition-colors">
                   <td className="py-5 px-4 font-semibold text-gray-700 whitespace-nowrap">
-                    {cargo.concepto_pago?.nombre || '---'}
+                    {getConceptoNombre(cargo.id_concepto_pago)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {cargo.lote 
-                      ? `Lote ${cargo.lote.numero}${cargo.lote.letra ? `-${cargo.lote.letra}` : ''} ${cargo.lote.manzana ? `(Mza. ${cargo.lote.manzana})` : ''}`
-                      : '---'}
+                    {getLoteLabel(cargo.lote)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
                     {cargo.usuario?.nombre} {cargo.usuario?.apellido_paterno}
@@ -171,14 +210,20 @@ const CargoPago = () => {
                     ${Number(cargo.monto_recargo || 0).toFixed(2)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {new Date(cargo.fecha_emision).toLocaleDateString()}
+                    {formatFecha(cargo.fecha_emision)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {cargo.fecha_vencimiento}
+                    {formatFecha(cargo.fecha_vencimiento)}
+                  </td>
+                  {/* 🚀 Columna Origen (Rescatada de V2) */}
+                  <td className="py-5 px-4 whitespace-nowrap text-xs">
+                    <span className={`px-3 py-1 rounded-full font-bold uppercase ${cargo.origen === 'reporte' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                      {cargo.origen || 'periodico'}
+                    </span>
                   </td>
                   <td className="py-5 px-4 whitespace-nowrap">
                     <span className={`px-4 py-1 rounded-full text-sm font-medium inline-block ${getStatusBadge(cargo.estatus)}`}>
-                      {cargo.estatus}
+                      {cargo.estatus === 'pendiente' ? 'Por pagar' : cargo.estatus}
                     </span>
                   </td>
                   <td className="py-5 px-4 rounded-r-2xl whitespace-nowrap">

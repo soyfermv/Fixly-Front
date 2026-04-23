@@ -1,20 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { X, FileText, Save } from 'lucide-react';
+// 🚀 Inyectado de V2: Servicio para obtener fraccionamientos
+import { getFraccionamiento } from '../../services/authServiceTemp';
 
 const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
     const isEdit = mode === 'edit';
 
+    const [fraccionamientos, setFraccionamientos] = useState([]); // 🚀 Estado de V2
     const [form, setForm] = useState({
         nombre:             '',
-        descripcion:         '',
-        monto_base:          '',
-        periodicidad:        'mensual',
-        dia_cobro:           '',
-        recargo:             '',
-        dias_gracia:         '',
+        descripcion:        '',
+        monto_base:         '',
+        periodicidad:       'mensual',
+        dia_cobro:          '',
+        recargo:            '',
+        dias_gracia:        '',
+        id_fraccionamiento: '', // 🚀 Campo de V2
     });
 
-    // Sincronizar el estado cuando el modal se abre o cambian los datos iniciales
+    // 🚀 Efecto de V2: Cargar fraccionamientos al montar el componente
+    useEffect(() => {
+        const fetchFracc = async () => {
+            try {
+                const res = await getFraccionamiento();
+                const data = Array.isArray(res.data) ? res.data : [res.data];
+                setFraccionamientos(data);
+            } catch (error) {
+                console.error('Error cargando fraccionamientos:', error);
+            }
+        };
+        fetchFracc();
+    }, []);
+
+    // Sincronizar el estado (Fusionado V1 + V2)
     useEffect(() => {
         if (isOpen) {
             setForm({
@@ -25,6 +43,7 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                 dia_cobro:          initialData?.dia_cobro          || '',
                 recargo:            initialData?.recargo            || '',
                 dias_gracia:        initialData?.dias_gracia        || '',
+                id_fraccionamiento: initialData?.id_fraccionamiento || '', // 🚀 Rescatado de V2
             });
         }
     }, [isOpen, initialData]);
@@ -48,7 +67,6 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                 </button>
 
                 <div className="flex flex-col gap-6">
-
                     <div className="flex items-center gap-3">
                         <div className="bg-[#1632A6] text-white p-2 rounded-xl">
                             <FileText size={20} />
@@ -59,7 +77,6 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                     </div>
 
                     <div className="space-y-4">
-
                         <div>
                             <label className={labelClass}>Nombre del concepto</label>
                             <input
@@ -104,7 +121,11 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                                     onChange={handleChange}
                                     className={`${inputClass} cursor-pointer`}
                                 >
+                                    {/* 🚀 Opciones actualizadas de V2 para soporte del Job de automatización */}
                                     <option value="mensual">Mensual</option>
+                                    <option value="bimestral">Bimestral</option>
+                                    <option value="trimestral">Trimestral</option>
+                                    <option value="semestral">Semestral</option>
                                     <option value="anual">Anual</option>
                                     <option value="unico">Pago único</option>
                                 </select>
@@ -139,19 +160,35 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                             </div>
                         </div>
 
-                        <div>
-                            <label className={labelClass}>Monto de Recargo (Vencimiento)</label>
-                            <input
-                                type="number"
-                                name="recargo"
-                                value={form.recargo}
-                                onChange={handleChange}
-                                className={inputClass}
-                                placeholder="$0.00"
-                                min={0}
-                            />
+                        <div className="flex gap-4">
+                            <div className="flex-1">
+                                <label className={labelClass}>Recargo (Monto fijo)</label>
+                                <input
+                                    type="number"
+                                    name="recargo"
+                                    value={form.recargo}
+                                    onChange={handleChange}
+                                    className={inputClass}
+                                    placeholder="$0.00"
+                                    min={0}
+                                />
+                            </div>
+                            {/* 🚀 Inyectado de V2: Selector de Fraccionamiento */}
+                            <div className="flex-1">
+                                <label className={labelClass}>Fraccionamiento</label>
+                                <select
+                                    name="id_fraccionamiento"
+                                    value={form.id_fraccionamiento}
+                                    onChange={handleChange}
+                                    className={`${inputClass} cursor-pointer`}
+                                >
+                                    <option value="">Seleccionar...</option>
+                                    {fraccionamientos.map(f => (
+                                        <option key={f.id} value={f.id}>{f.nombre}</option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
-
                     </div>
 
                     <button
@@ -160,7 +197,6 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                     >
                         {isEdit ? 'Actualizar Concepto' : 'Registrar Concepto'} <Save size={18} />
                     </button>
-
                 </div>
             </div>
         </div>

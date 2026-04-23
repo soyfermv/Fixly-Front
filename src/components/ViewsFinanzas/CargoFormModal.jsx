@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { X, ClipboardList, Save, Loader2 } from 'lucide-react';
-import { getConceptosPago, getLotes, getUsuarios } from '../../services/authServiceTemp';
+// 🚀 Rescatado de V2: Agregado getFraccionamiento
+import { getConceptosPago, getLotes, getUsuarios, getFraccionamiento } from '../../services/authServiceTemp';
 
 const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+    const isEdit = mode === 'edit';
     const [conceptos, setConceptos] = useState([]);
     const [lotes, setLotes] = useState([]);
     const [usuarios, setUsuarios] = useState([]);
+    const [fraccionamientos, setFraccionamientos] = useState([]); // 🚀 Rescatado de V2
     const [loadingData, setLoadingData] = useState(false);
 
     const [form, setForm] = useState({
@@ -14,16 +17,28 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
         id_usuario: '',
         monto: '',
         monto_recargo: 0,
-        fecha_emision: new Date().toISOString().split('T')[0], // Hoy
+        fecha_emision: new Date().toISOString().split('T')[0],
         fecha_vencimiento: '',
         estatus: 'pendiente',
+        id_fraccionamiento: '', // 🚀 Rescatado de V2
     });
+
+    // 🚀 Ayudante de V2 para que los inputs tipo date no fallen
+    const formatDateForInput = (fecha) => {
+        if (!fecha) return '';
+        return fecha.split('T')[0];
+    };
 
     useEffect(() => {
         if (isOpen) {
             fetchData();
-            if (mode === 'edit' && initialData) {
-                setForm({ ...initialData });
+            if (isEdit && initialData) {
+                // 🚀 Fusionado: Mantenemos datos de V1 pero formateamos fechas como en V2
+                setForm({
+                    ...initialData,
+                    fecha_emision: formatDateForInput(initialData.fecha_emision),
+                    fecha_vencimiento: formatDateForInput(initialData.fecha_vencimiento),
+                });
             }
         }
     }, [isOpen, initialData, mode]);
@@ -31,14 +46,18 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
     const fetchData = async () => {
         setLoadingData(true);
         try {
-            const [resCon, resLot, resUsr] = await Promise.all([
+            const [resCon, resLot, resUsr, resFrac] = await Promise.all([
                 getConceptosPago(),
                 getLotes(),
-                getUsuarios()
+                getUsuarios(),
+                getFraccionamiento() // 🚀 Rescatado de V2
             ]);
-            setConceptos(resCon.data);
-            setLotes(resLot.data);
-            setUsuarios(resUsr.data);
+            
+            // Usamos la validación robusta de V2 por si la API viene anidada
+            setConceptos(resCon.data?.data || resCon.data || []);
+            setLotes(resLot.data?.data || resLot.data || []);
+            setUsuarios(resUsr.data?.data || resUsr.data || []);
+            setFraccionamientos(Array.isArray(resFrac.data) ? resFrac.data : [resFrac.data]);
         } catch (error) {
             console.error("Error al cargar datos:", error);
         } finally {
@@ -46,16 +65,14 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
         }
     };
 
-    // --- LÓGICA DE AUTO-LLENADO ---
+    // --- 🚀 LÓGICA DE AUTO-LLENADO (Mantenida de V1 por eficiencia) ---
 
     const handleLoteChange = (e) => {
         const loteId = e.target.value;
         const loteSeleccionado = lotes.find(l => l.id === parseInt(loteId));
-        
         setForm(prev => ({
             ...prev,
             id_lote: loteId,
-            // Si el lote tiene un usuario asignado en la BD, lo ponemos en el form
             id_usuario: loteSeleccionado?.id_usuario || prev.id_usuario 
         }));
     };
@@ -65,7 +82,6 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
         const concepto = conceptos.find(c => c.id === parseInt(conceptoId));
         
         if (concepto) {
-            // Calculamos fecha de vencimiento sugerida: Mes actual + día de cobro + días de gracia
             const hoy = new Date();
             const vencimiento = new Date(hoy.getFullYear(), hoy.getMonth(), concepto.dia_cobro + concepto.dias_gracia);
             
@@ -102,7 +118,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                     <div className="flex items-center gap-3">
                         <div className="bg-[#1632A6] text-white p-2 rounded-xl"><ClipboardList size={20} /></div>
                         <h3 className="text-2xl font-bold text-gray-800 tracking-tight uppercase">
-                            {mode === 'edit' ? 'Editar Cargo' : 'Nuevo Cargo'}
+                            {isEdit ? 'Editar Cargo' : 'Nuevo Cargo'}
                         </h3>
                     </div>
 
@@ -110,34 +126,34 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                         <div className="flex flex-col items-center py-10"><Loader2 className="animate-spin text-blue-600" size={32} /></div>
                     ) : (
                         <div className="space-y-4">
-                            {/* Concepto */}
+                            {/* Concepto - 🚀 Inyectado de V2: Reconocimiento de cargos por reporte */}
                             <div>
                                 <label className={labelClass}>Concepto de pago</label>
-                                <select name="id_concepto_pago" value={form.id_concepto_pago} onChange={handleConceptoChange} className={inputClass}>
-                                    <option value="">Seleccionar concepto...</option>
-                                    {conceptos.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-                                </select>
+                                {isEdit && !initialData?.id_concepto_pago ? (
+                                    <div className={`${inputClass} bg-purple-50 border-purple-200 text-purple-600 flex items-center gap-2`}>
+                                        <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
+                                        Comisión por reporte
+                                    </div>
+                                ) : (
+                                    <select name="id_concepto_pago" value={form.id_concepto_pago} onChange={handleConceptoChange} className={inputClass}>
+                                        <option value="">Seleccionar concepto...</option>
+                                        {conceptos.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                                    </select>
+                                )}
                             </div>
 
                             <div className="flex gap-4">
-                            <div className="flex-1">
-                                <label className={labelClass}>Lote</label>
-                                <select 
-                                    name="id_lote" 
-                                    value={form.id_lote} 
-                                    onChange={handleLoteChange} 
-                                    className={inputClass}
-                                >
-                                    <option value="">Seleccionar lote...</option>
-                                    {lotes.map(l => (
-                                        <option key={l.id} value={l.id}>
-                                            {/* Ajusta estos campos según los nombres reales en tu tabla 'lotes' */}
-                                            {`Lote ${l.numero}${l.letra ? `-${l.letra}` : ''} ${l.manzana ? `(Mza. ${l.manzana})` : ''}`}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                                {/* Usuario sincronizado con el lote */}
+                                <div className="flex-1">
+                                    <label className={labelClass}>Lote</label>
+                                    <select name="id_lote" value={form.id_lote} onChange={handleLoteChange} className={inputClass}>
+                                        <option value="">Seleccionar lote...</option>
+                                        {lotes.map(l => (
+                                            <option key={l.id} value={l.id}>
+                                                {`Lote ${l.numero || l.lote}${l.letra ? `-${l.letra}` : ''}`}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
                                 <div className="flex-1">
                                     <label className={labelClass}>Usuario (Residente)</label>
                                     <select name="id_usuario" value={form.id_usuario} onChange={handleChange} className={inputClass}>
@@ -149,7 +165,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
 
                             <div className="flex gap-4">
                                 <div className="flex-1">
-                                    <label className={labelClass}>Monto Sugerido</label>
+                                    <label className={labelClass}>Monto</label>
                                     <input type="number" name="monto" value={form.monto} onChange={handleChange} className={`${inputClass} font-bold text-blue-700 bg-blue-50`} />
                                 </div>
                                 <div className="flex-1">
@@ -164,8 +180,28 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                                     <input type="date" name="fecha_emision" value={form.fecha_emision} onChange={handleChange} className={inputClass} />
                                 </div>
                                 <div className="flex-1">
-                                    <label className={labelClass}>Vencimiento calculado</label>
+                                    <label className={labelClass}>Vencimiento</label>
                                     <input type="date" name="fecha_vencimiento" value={form.fecha_vencimiento} onChange={handleChange} className={`${inputClass} border-blue-200`} />
+                                </div>
+                            </div>
+
+                            {/* 🚀 Inyectado de V2: Selección de Estatus y Fraccionamiento */}
+                            <div className="flex gap-4">
+                                <div className="flex-1">
+                                    <label className={labelClass}>Estatus</label>
+                                    <select name="estatus" value={form.estatus} onChange={handleChange} className={inputClass}>
+                                        <option value="pendiente">Pendiente</option>
+                                        <option value="pagado">Pagado</option>
+                                        <option value="vencido">Vencido</option>
+                                        <option value="cancelado">Cancelado</option>
+                                    </select>
+                                </div>
+                                <div className="flex-1">
+                                    <label className={labelClass}>Fraccionamiento</label>
+                                    <select name="id_fraccionamiento" value={form.id_fraccionamiento} onChange={handleChange} className={inputClass}>
+                                        <option value="">Seleccionar...</option>
+                                        {fraccionamientos.map(f => <option key={f.id} value={f.id}>{f.nombre}</option>)}
+                                    </select>
                                 </div>
                             </div>
                         </div>
@@ -175,7 +211,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                         onClick={() => onSave(form)}
                         className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
                     >
-                        {mode === 'edit' ? 'Actualizar Cargo' : 'Registrar Cargo'} <Save size={18} />
+                        {isEdit ? 'Actualizar Cargo' : 'Registrar Cargo'} <Save size={18} />
                     </button>
                 </div>
             </div>
