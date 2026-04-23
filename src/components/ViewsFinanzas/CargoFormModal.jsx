@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { X, ClipboardList, Save, Loader2 } from 'lucide-react';
-// 🚀 Rescatado de V2: Agregado getFraccionamiento
 import { getConceptosPago, getLotes, getUsuarios, getFraccionamiento } from '../../services/authServiceTemp';
 
 const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
@@ -8,7 +7,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
     const [conceptos, setConceptos] = useState([]);
     const [lotes, setLotes] = useState([]);
     const [usuarios, setUsuarios] = useState([]);
-    const [fraccionamientos, setFraccionamientos] = useState([]); // 🚀 Rescatado de V2
+    const [fraccionamientos, setFraccionamientos] = useState([]);
     const [loadingData, setLoadingData] = useState(false);
 
     const [form, setForm] = useState({
@@ -20,10 +19,9 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
         fecha_emision: new Date().toISOString().split('T')[0],
         fecha_vencimiento: '',
         estatus: 'pendiente',
-        id_fraccionamiento: '', // 🚀 Rescatado de V2
+        id_fraccionamiento: '',
     });
 
-    // 🚀 Ayudante de V2 para que los inputs tipo date no fallen
     const formatDateForInput = (fecha) => {
         if (!fecha) return '';
         return fecha.split('T')[0];
@@ -33,7 +31,6 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
         if (isOpen) {
             fetchData();
             if (isEdit && initialData) {
-                // 🚀 Fusionado: Mantenemos datos de V1 pero formateamos fechas como en V2
                 setForm({
                     ...initialData,
                     fecha_emision: formatDateForInput(initialData.fecha_emision),
@@ -50,10 +47,8 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                 getConceptosPago(),
                 getLotes(),
                 getUsuarios(),
-                getFraccionamiento() // 🚀 Rescatado de V2
+                getFraccionamiento()
             ]);
-            
-            // Usamos la validación robusta de V2 por si la API viene anidada
             setConceptos(resCon.data?.data || resCon.data || []);
             setLotes(resLot.data?.data || resLot.data || []);
             setUsuarios(resUsr.data?.data || resUsr.data || []);
@@ -65,26 +60,23 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
         }
     };
 
-    // --- 🚀 LÓGICA DE AUTO-LLENADO (Mantenida de V1 por eficiencia) ---
-
     const handleLoteChange = (e) => {
         const loteId = e.target.value;
         const loteSeleccionado = lotes.find(l => l.id === parseInt(loteId));
         setForm(prev => ({
             ...prev,
             id_lote: loteId,
-            id_usuario: loteSeleccionado?.id_usuario || prev.id_usuario 
+            id_usuario: loteSeleccionado?.id_usuario || prev.id_usuario
         }));
     };
 
     const handleConceptoChange = (e) => {
         const conceptoId = e.target.value;
         const concepto = conceptos.find(c => c.id === parseInt(conceptoId));
-        
+
         if (concepto) {
             const hoy = new Date();
             const vencimiento = new Date(hoy.getFullYear(), hoy.getMonth(), concepto.dia_cobro + concepto.dias_gracia);
-            
             setForm(prev => ({
                 ...prev,
                 id_concepto_pago: conceptoId,
@@ -94,18 +86,18 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
             }));
         } else {
             setForm({
-                id_concepto_pago:   '',
-                id_lote:            '',
-                id_usuario:         '',
-                monto:              '',
-                monto_recargo:      0,
-                fecha_emision:      '',
-                fecha_vencimiento:  '',
-                estatus:            '',
+                id_concepto_pago: '',
+                id_lote: '',
+                id_usuario: '',
+                monto: '',
+                monto_recargo: 0,
+                fecha_emision: '',
+                fecha_vencimiento: '',
+                estatus: '',
                 id_fraccionamiento: '',
             });
         }
-    }, [isEdit, initialData]);
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -120,12 +112,6 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
 
     const inputClass = "w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1";
     const labelClass = "text-xs font-bold text-gray-400 uppercase ml-2";
-
-    const STATUS_OPTIONS = [
-        { value: 'pagado',    label: 'Pagado'    },
-        { value: 'pendiente', label: 'Por pagar' },
-        { value: 'vencido',   label: 'Vencido'   },
-    ];
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
@@ -147,10 +133,12 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                     </div>
 
                     {loadingData ? (
-                        <div className="flex flex-col items-center py-10"><Loader2 className="animate-spin text-blue-600" size={32} /></div>
+                        <div className="flex flex-col items-center py-10">
+                            <Loader2 className="animate-spin text-blue-600" size={32} />
+                        </div>
                     ) : (
                         <div className="space-y-4">
-                            {/* Concepto - 🚀 Inyectado de V2: Reconocimiento de cargos por reporte */}
+
                             <div>
                                 <label className={labelClass}>Concepto de pago</label>
                                 {isEdit && !initialData?.id_concepto_pago ? (
@@ -186,7 +174,6 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                                     </select>
                                 </div>
                             </div>
-                        </div>
 
                             <div className="flex gap-4">
                                 <div className="flex-1">
@@ -194,15 +181,10 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                                     <input type="number" name="monto" value={form.monto} onChange={handleChange} className={`${inputClass} font-bold text-blue-700 bg-blue-50`} />
                                 </div>
                                 <div className="flex-1">
-                                    <label className={labelClass}>Recargo Sugerido</label>
+                                    <label className={labelClass}>Recargo</label>
                                     <input type="number" name="monto_recargo" value={form.monto_recargo} onChange={handleChange} className={inputClass} />
                                 </div>
                             </div>
-                            <div className="flex-1">
-                                <label className={labelClass}>Monto recargo</label>
-                                <input type="number" name="monto_recargo" value={form.monto_recargo} onChange={handleChange} className={inputClass} />
-                            </div>
-                        </div>
 
                             <div className="flex gap-4">
                                 <div className="flex-1">
@@ -215,7 +197,6 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                                 </div>
                             </div>
 
-                            {/* 🚀 Inyectado de V2: Selección de Estatus y Fraccionamiento */}
                             <div className="flex gap-4">
                                 <div className="flex-1">
                                     <label className={labelClass}>Estatus</label>
@@ -234,9 +215,9 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                                     </select>
                                 </div>
                             </div>
-                        </div>
 
-                    </div>
+                        </div>
+                    )}
 
                     <button
                         onClick={handleSubmit}

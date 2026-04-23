@@ -33,12 +33,12 @@ const AsignarLotesModal = ({ isOpen, onClose, concepto }) => {
     };
 
     const handleToggleLote = (id) => {
-        setSelectedIds(prev => 
+        setSelectedIds(prev =>
             prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
         );
     };
 
-    const lotesFiltrados = lotes.filter(l => 
+    const lotesFiltrados = lotes.filter(l =>
         l.numero.toString().toLowerCase().includes(searchTerm.toLowerCase())
     );
 
@@ -67,7 +67,7 @@ const AsignarLotesModal = ({ isOpen, onClose, concepto }) => {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
             <div className="bg-white rounded-[2rem] p-8 relative w-[95%] max-w-md shadow-2xl border border-gray-100 max-h-[90vh] flex flex-col">
-                
+
                 <button onClick={onClose} className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 transition text-gray-400">
                     <X size={20} />
                 </button>
@@ -84,7 +84,7 @@ const AsignarLotesModal = ({ isOpen, onClose, concepto }) => {
 
                 {/* Buscador */}
                 <div className="relative mb-4">
-                    <input 
+                    <input
                         type="text"
                         placeholder="Buscar por número de lote..."
                         className="w-full bg-gray-50 border border-gray-200 py-3 pl-10 pr-4 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-sm"
@@ -96,11 +96,11 @@ const AsignarLotesModal = ({ isOpen, onClose, concepto }) => {
 
                 {/* Header de selección masiva */}
                 <div className="flex justify-between items-center px-2 mb-2">
-                    <button 
+                    <button
                         onClick={handleSelectAll}
                         className="flex items-center gap-2 text-xs font-bold text-[#1632A6] uppercase hover:opacity-70 transition"
                     >
-                        {selectedIds.length === lotes.length ? <CheckSquare size={16}/> : <Square size={16}/>}
+                        {selectedIds.length === lotes.length ? <CheckSquare size={16} /> : <Square size={16} />}
                         {selectedIds.length === lotes.length ? 'Desmarcar todos' : 'Seleccionar todos'}
                     </button>
                     <span className="text-[10px] font-bold text-gray-400 uppercase">
@@ -117,14 +117,13 @@ const AsignarLotesModal = ({ isOpen, onClose, concepto }) => {
                         </div>
                     ) : (
                         lotesFiltrados.map(lote => (
-                            <div 
+                            <div
                                 key={lote.id}
                                 onClick={() => handleToggleLote(lote.id)}
-                                className={`flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition-all ${
-                                    selectedIds.includes(lote.id) 
-                                    ? 'bg-blue-50 border-blue-200' 
-                                    : 'bg-gray-50 border-gray-100 hover:border-gray-300'
-                                }`}
+                                className={`flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition-all ${selectedIds.includes(lote.id)
+                                        ? 'bg-blue-50 border-blue-200'
+                                        : 'bg-gray-50 border-gray-100 hover:border-gray-300'
+                                    }`}
                             >
                                 <span className="font-bold text-gray-700">Lote {lote.numero}</span>
                                 <div className={selectedIds.includes(lote.id) ? 'text-[#1632A6]' : 'text-gray-300'}>

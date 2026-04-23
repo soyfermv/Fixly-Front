@@ -2,9 +2,15 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, ShieldCheck, ImageIcon } from "lucide-react";
 import api from "../../../../services/Api";
+import { STORAGE_URL } from "../../../../config/index";
 
-const STORAGE_URL = import.meta.env.VITE_STORAGE_URL;
-
+const validarImagen = (archivo) => {
+  const MAX_SIZE = 2 * 1024 * 1024;
+  const TIPOS = ["image/jpeg", "image/png", "image/webp"];
+  if (!TIPOS.includes(archivo.type)) return "Solo JPG, PNG o WEBP";
+  if (archivo.size > MAX_SIZE) return "La imagen no puede superar 2MB";
+  return null;
+};
 const SeguimientoReporteResidente = () => {
   const { id } = useParams();
   const navigate = useNavigate();

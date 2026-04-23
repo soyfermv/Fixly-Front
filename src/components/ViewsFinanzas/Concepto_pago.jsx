@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-// 🚀 Rescatado de V2: 'Users' para la asignación masiva
 import { Plus, Pencil, Trash2, Search, Loader2, Users } from 'lucide-react';
 import ConceptoFormModal from './ConceptoFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
-import AsignarLotesModal from './AsignarLotesModal'; // 🚀 Rescatado de V2
+import AsignarLotesModal from './AsignarLotesModal';
 import Pagination from '../Paginacion';
 import CargoPago from './CargoPago';
 import ListadoPagos from './ListadoPagos';
@@ -32,7 +31,7 @@ const ConceptoPagos = () => {
   const [conceptoSeleccionado, setConceptoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [isAssignOpen, setIsAssignOpen] = useState(false); // 🚀 Rescatado de V2
+  const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [modalMode, setModalMode] = useState('add');
   const [currentPage, setCurrentPage] = useState(1);
   const [conceptosPerPage, setConceptosPerPage] = useState(
@@ -98,8 +97,6 @@ const ConceptoPagos = () => {
   const handleOpenAdd = () => { setModalMode('add'); setConceptoSeleccionado(null); setIsFormOpen(true); };
   const handleOpenEdit = (concepto) => { setModalMode('edit'); setConceptoSeleccionado(concepto); setIsFormOpen(true); };
   const handleOpenDelete = (concepto) => { setConceptoSeleccionado(concepto); setIsDeleteOpen(true); };
-  
-  // 🚀 Función rescatada de V2
   const handleOpenAssign = (concepto) => {
     setConceptoSeleccionado(concepto);
     setIsAssignOpen(true);
@@ -114,11 +111,10 @@ const ConceptoPagos = () => {
             <button
               key={tab.key}
               onClick={() => setSearchParams({ tab: tab.key })}
-              className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all ${
-                activeTab === tab.key
-                  ? 'bg-[#1632A6] text-white shadow-md'
-                  : 'text-gray-500 hover:bg-gray-100'
-              }`}
+              className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all ${activeTab === tab.key
+                ? 'bg-[#1632A6] text-white shadow-md'
+                : 'text-gray-500 hover:bg-gray-100'
+                }`}
             >
               {tab.label}
             </button>
@@ -190,7 +186,6 @@ const ConceptoPagos = () => {
                       <td className="py-5 px-6">{concepto.dias_gracia} días</td>
                       <td className="py-5 px-6 rounded-r-2xl whitespace-nowrap">
                         <div className="flex justify-center gap-3">
-                          {/* 🚀 BOTÓN NUEVO Rescatado de V2: Asignar Lotes */}
                           <button
                             onClick={() => handleOpenAssign(concepto)}
                             title="Asignar a lotes"
@@ -253,8 +248,6 @@ const ConceptoPagos = () => {
         userName={`el concepto "${conceptoSeleccionado?.nombre}"`}
         onConfirm={handleConfirmDelete}
       />
-
-      {/* 🚀 Modal Rescatado de V2 */}
       <AsignarLotesModal
         isOpen={isAssignOpen}
         onClose={() => setIsAssignOpen(false)}

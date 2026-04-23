@@ -93,19 +93,22 @@ const SeguimientoReporte = () => {
   const getStatusStyles = (estatus) => {
     switch (estatus?.toLowerCase()) {
       case "en_proceso": return "bg-orange-100 text-orange-600";
-      case "resuelto":   return "bg-green-100 text-green-600 shadow-sm border border-green-200";
-      case "abierto":    return "bg-blue-100 text-blue-600";
-      case "cerrado":    return "bg-gray-200 text-gray-600";
-      case "cancelado":  return "bg-red-100 text-red-600";
-      default:           return "bg-gray-100 text-gray-600";
+      case "resuelto": return "bg-green-100 text-green-600 shadow-sm border border-green-200";
+      case "abierto": return "bg-blue-100 text-blue-600";
+      case "cerrado": return "bg-gray-200 text-gray-600";
+      case "cancelado": return "bg-red-100 text-red-600";
+      default: return "bg-gray-100 text-gray-600";
     }
   };
 
   const formatFecha = (fecha) => {
     if (!fecha) return "—";
-    return new Date(fecha).toLocaleDateString("es-MX", {
-      day: "2-digit", month: "long", year: "numeric",
-      hour: "2-digit", minute: "2-digit",
+
+    return new Date(fecha).toLocaleString("es-MX", {
+      timeZone: "America/Mexico_City",
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
     });
   };
 

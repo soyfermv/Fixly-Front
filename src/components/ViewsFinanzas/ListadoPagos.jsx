@@ -47,10 +47,10 @@ const ListadoPagos = () => {
     try {
       if (modalMode === 'add') {
         await createPago({
-          id_cargo:    formData.id_cargo,
-          monto:       formData.monto,
+          id_cargo: formData.id_cargo,
+          monto: formData.monto,
           metodo_pago: formData.metodo_pago,
-          referencia:  formData.referencia
+          referencia: formData.referencia
         });
       } else {
         await updatePago(pagoSeleccionado.id, formData);
@@ -72,23 +72,23 @@ const ListadoPagos = () => {
     }
   };
 
-  const handleOpenAdd    = () => { setModalMode('add');  setPagoSeleccionado(null);  setIsFormOpen(true); };
-  const handleOpenEdit   = (p) => { setModalMode('edit'); setPagoSeleccionado(p);    setIsFormOpen(true); };
+  const handleOpenAdd = () => { setModalMode('add'); setPagoSeleccionado(null); setIsFormOpen(true); };
+  const handleOpenEdit = (p) => { setModalMode('edit'); setPagoSeleccionado(p); setIsFormOpen(true); };
   const handleOpenDelete = (p) => { setPagoSeleccionado(p); setIsDeleteOpen(true); };
 
   const getPagoBadge = (estatus) => {
     switch (estatus?.toLowerCase()) {
-      case 'pagado':   return 'bg-blue-100 text-blue-800';
+      case 'pagado': return 'bg-blue-100 text-blue-800';
       case 'pendiente': return 'bg-red-100 text-red-800';
-      case 'vencido':  return 'bg-yellow-100 text-yellow-800';
-      default:         return 'bg-gray-100 text-gray-700';
+      case 'vencido': return 'bg-yellow-100 text-yellow-800';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
-  // 👇 Obtiene el concepto del cargo (periódico o por reporte)
- const getConcepto = (pago) => {
+  // Obtiene el concepto del cargo (periódico o por reporte)
+  const getConcepto = (pago) => {
     return pago.cargo?.concepto_pago?.nombre ?? 'Comisión por reporte';
-};
+  };
 
   if (loading) return (
     <div className="flex items-center justify-center min-h-screen">
@@ -162,7 +162,7 @@ const ListadoPagos = () => {
                     <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
                       {pago.cargo?.lote?.numero ?? '---'}
                     </td>
-                    {/* 👇 corregido: concepto_pagoen camelCase */}
+                    {/* corregido: concepto_pagoen camelCase */}
                     <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
                       {getConcepto(pago)}
                     </td>
