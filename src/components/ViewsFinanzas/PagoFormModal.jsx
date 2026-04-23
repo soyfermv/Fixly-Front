@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-// 🚀 Rescatado de V2: AlertCircle para avisar de recargos
 import { X, DollarSign, Save, Loader2, AlertCircle } from 'lucide-react';
 import { getCargos } from '../../services/authServiceTemp';
 
 const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
     const [cargosPendientes, setCargosPendientes] = useState([]);
     const [loadingCargos, setLoadingCargos] = useState(false);
-    const [cargoActual, setCargoActual] = useState(null); // 🚀 Rescatado de V2
+    const [cargoActual, setCargoActual] = useState(null);
 
     const [form, setForm] = useState({
         id_cargo: '',
@@ -59,8 +58,8 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
             setForm({
                 ...form,
                 id_cargo: id,
-                // 🔥 Usamos el atributo inteligente del Back (V2)
-                monto: cargoSelected.total_a_pagar, 
+                // Usamos el atributo inteligente del Back (V2)
+                monto: cargoSelected.total_a_pagar,
                 usuario_info: `${cargoSelected.usuario?.nombre} - Lote ${cargoSelected.lote?.numero ?? 'N/A'}`,
                 concepto_info: cargoSelected.concepto_pago?.nombre ?? 'Comisión por reporte'
             });
@@ -76,8 +75,6 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
     };
 
     if (!isOpen) return null;
-
-    // 🚀 Lógica visual de V2: ¿El cargo tiene recargos por vencimiento?
     const tieneRecargoAplicado = cargoActual && parseFloat(cargoActual.total_a_pagar) > parseFloat(cargoActual.monto);
 
     return (
@@ -125,14 +122,12 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                                 </select>
                             )}
                         </div>
-
-                        {/* Info del cargo - 🚀 Rescatado de V2: Aviso de recargo */}
                         {form.usuario_info && (
                             <div className={`p-4 rounded-2xl border transition-all ${tieneRecargoAplicado ? 'bg-amber-50 border-amber-100' : 'bg-blue-50 border-blue-100'}`}>
                                 <p className={`text-xs font-bold uppercase tracking-wider ${tieneRecargoAplicado ? 'text-amber-400' : 'text-blue-400'}`}>Detalles del cobro</p>
                                 <p className={`text-sm font-semibold mt-1 ${tieneRecargoAplicado ? 'text-amber-800' : 'text-blue-800'}`}>{form.usuario_info}</p>
                                 <p className={`text-xs ${tieneRecargoAplicado ? 'text-amber-600' : 'text-blue-600'}`}>{form.concepto_info}</p>
-                                
+
                                 {tieneRecargoAplicado && (
                                     <div className="flex items-center gap-1.5 mt-2 text-amber-600 font-bold text-[10px] uppercase animate-pulse">
                                         <AlertCircle size={12} />
@@ -145,8 +140,8 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                         <div className="flex gap-4">
                             <div className="flex-1">
                                 <label className="text-xs font-bold text-gray-400 uppercase ml-2">Monto a Pagar</label>
-                                <input 
-                                    type="number" 
+                                <input
+                                    type="number"
                                     name="monto"
                                     value={form.monto}
                                     onChange={handleChange}

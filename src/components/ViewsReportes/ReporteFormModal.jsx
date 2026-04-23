@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { X, FilePlus, Save } from "lucide-react";
-// 🚀 Rescatado de V2: Servicio para tipos de reporte
 import { getTiposReporte } from "../../services/authServiceTemp";
+import { STORAGE_URL } from "../../config/index";
+
+const validarImagen = (archivo) => {
+  const MAX_SIZE = 2 * 1024 * 1024;
+  const TIPOS = ["image/jpeg", "image/png", "image/webp"];
+  if (!TIPOS.includes(archivo.type)) return "Solo JPG, PNG o WEBP";
+  if (archivo.size > MAX_SIZE) return "La imagen no puede superar 2MB";
+  return null;
+};
 
 const ReporteFormModal = ({
   isOpen,
@@ -11,17 +19,17 @@ const ReporteFormModal = ({
   initialData,
   lotes = []
 }) => {
-  const [tiposReporte, setTiposReporte] = useState([]); // 🚀 Rescatado de V2
+  const [tiposReporte, setTiposReporte] = useState([]);
+  const [errorImagen, setErrorImagen] = useState("");
   const [form, setForm] = useState({
     titulo: "",
     descripcion: "",
     id_lote: "",
-    id_tipo_reporte: "", // 🚀 Rescatado de V2
+    id_tipo_reporte: "",
     estatus: "abierto",
     imagen: null
   });
 
-  // 🚀 Rescatado de V2: Cargar categorías de reportes al montar
   useEffect(() => {
     const fetchTipos = async () => {
       try {
@@ -40,10 +48,11 @@ const ReporteFormModal = ({
         titulo: initialData?.titulo || "",
         descripcion: initialData?.descripcion || "",
         id_lote: initialData?.id_lote || "",
-        id_tipo_reporte: initialData?.id_tipo_reporte || "", // 🚀 Sincronizado V2
+        id_tipo_reporte: initialData?.id_tipo_reporte || "",
         estatus: initialData?.estatus || "abierto",
         imagen: null
       });
+      setErrorImagen("");
     }
   }, [isOpen, initialData]);
 
@@ -55,7 +64,16 @@ const ReporteFormModal = ({
   };
 
   const handleImageChange = (e) => {
-    setForm(prev => ({ ...prev, imagen: e.target.files[0] }));
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+    const err = validarImagen(archivo);
+    if (err) {
+      setErrorImagen(err);
+      e.target.value = "";
+      return;
+    }
+    setErrorImagen("");
+    setForm(prev => ({ ...prev, imagen: archivo }));
   };
 
   const handleSubmit = () => {
@@ -63,7 +81,7 @@ const ReporteFormModal = ({
     formData.append("titulo", form.titulo);
     formData.append("descripcion", form.descripcion);
     formData.append("id_lote", form.id_lote);
-    formData.append("id_tipo_reporte", form.id_tipo_reporte); // 🚀 Inyectado V2
+    formData.append("id_tipo_reporte", form.id_tipo_reporte);
     formData.append("estatus", form.estatus);
     formData.append("fecha_reporte", new Date().toISOString().split("T")[0]);
 
@@ -73,6 +91,10 @@ const ReporteFormModal = ({
 
     onSave(formData);
   };
+
+  const imagenPreview = form.imagen
+    ? URL.createObjectURL(form.imagen)
+    : null;
 
   const isEdit = mode === "edit";
   const inputClass = "w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 mt-1";
@@ -97,7 +119,6 @@ const ReporteFormModal = ({
           </div>
 
           <div className="space-y-4">
-            {/* TITULO */}
             <div>
               <label className={labelClass}>Título</label>
               <input
@@ -110,7 +131,6 @@ const ReporteFormModal = ({
               />
             </div>
 
-            {/* DESCRIPCIÓN */}
             <div>
               <label className={labelClass}>Descripción</label>
               <textarea
@@ -122,7 +142,6 @@ const ReporteFormModal = ({
               />
             </div>
 
-            {/* 🚀 TIPO DE REPORTE (Rescatado de V2) */}
             <div>
               <label className={labelClass}>Tipo de reporte (Categoría)</label>
               <select
@@ -139,13 +158,12 @@ const ReporteFormModal = ({
                 ))}
               </select>
               {form.id_tipo_reporte && (
-                <p className="text-[10px] text-blue-500 font-bold mt-1 ml-2 uppercase tracking-tight">
-                   Genera cargo con {tiposReporte.find(t => t.id == form.id_tipo_reporte)?.dias_vencimiento} días de gracia
+                <p className="text-xs text-blue-500 mt-1 ml-2">
+                  Vence en {tiposReporte.find(t => t.id == form.id_tipo_reporte)?.dias_vencimiento} días al resolverse
                 </p>
               )}
             </div>
 
-            {/* LOTE */}
             <div>
               <label className={labelClass}>Ubicación (Lote)</label>
               <select
@@ -163,7 +181,6 @@ const ReporteFormModal = ({
               </select>
             </div>
 
-            {/* ESTATUS */}
             <div>
               <label className={labelClass}>Estatus actual</label>
               <select
@@ -180,29 +197,48 @@ const ReporteFormModal = ({
               </select>
             </div>
 
-            {/* IMAGEN (Mantenido de V1) */}
             <div>
-              <label className={labelClass}>Imagen del reporte</label>
+              <label className={labelClass}>Imagen</label>
+
+              {isEdit && initialData?.imagen && !form.imagen && (
+                <div className="mt-2 mb-2">
+                  <p className="text-xs text-gray-400 mb-1 ml-1">Imagen actual:</p>
+                  <img
+                    src={`${STORAGE_URL}${initialData.imagen}`}
+                    alt="Imagen actual"
+                    className="w-24 h-24 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition"
+                    onClick={() => window.open(`${STORAGE_URL}${initialData.imagen}`, "_blank")}
+                  />
+                </div>
+              )}
+
               <div className="mt-2">
                 <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-gray-300 rounded-2xl cursor-pointer bg-gray-50 hover:bg-blue-50 transition">
-                  <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
-                  {!form.imagen && !initialData?.imagen_url && (
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} className="hidden" />
+                  {!imagenPreview && (
                     <div className="flex flex-col items-center justify-center text-gray-400">
                       <FilePlus size={28} />
-                      <p className="text-sm mt-2 font-medium">Subir foto</p>
+                      <p className="text-sm mt-2">
+                        {isEdit ? "Cambiar imagen" : "Haz clic o arrastra una imagen"}
+                      </p>
+                      <span className="text-xs text-gray-300">PNG, JPG, WEBP hasta 2MB</span>
                     </div>
                   )}
-                  {form.imagen && (
-                    <img src={URL.createObjectURL(form.imagen)} className="w-full h-full object-cover rounded-2xl" alt="Preview" />
-                  )}
-                  {!form.imagen && initialData?.imagen_url && (
-                    <img src={initialData.imagen_url} className="w-full h-full object-cover rounded-2xl" alt="Existente" />
+                  {imagenPreview && (
+                    <img src={imagenPreview} className="w-full h-full object-cover rounded-2xl" alt="Preview" />
                   )}
                 </label>
               </div>
+
+              {errorImagen && <p className="text-red-500 text-xs mt-1 ml-1">{errorImagen}</p>}
+
               {form.imagen && (
-                <button type="button" onClick={() => setForm(prev => ({ ...prev, imagen: null }))} className="mt-2 text-xs text-red-500 font-bold ml-2">
-                  Quitar imagen
+                <button
+                  type="button"
+                  onClick={() => { setForm(prev => ({ ...prev, imagen: null })); setErrorImagen(""); }}
+                  className="mt-2 text-xs text-red-500 hover:underline"
+                >
+                  Quitar imagen nueva
                 </button>
               )}
             </div>

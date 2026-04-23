@@ -1,24 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { X, FileText, Save } from 'lucide-react';
-// 🚀 Inyectado de V2: Servicio para obtener fraccionamientos
 import { getFraccionamiento } from '../../services/authServiceTemp';
 
 const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
     const isEdit = mode === 'edit';
 
-    const [fraccionamientos, setFraccionamientos] = useState([]); // 🚀 Estado de V2
+    const [fraccionamientos, setFraccionamientos] = useState([]);
     const [form, setForm] = useState({
-        nombre:             '',
-        descripcion:        '',
-        monto_base:         '',
-        periodicidad:       'mensual',
-        dia_cobro:          '',
-        recargo:            '',
-        dias_gracia:        '',
-        id_fraccionamiento: '', // 🚀 Campo de V2
+        nombre: '',
+        descripcion: '',
+        monto_base: '',
+        periodicidad: 'mensual',
+        dia_cobro: '',
+        recargo: '',
+        dias_gracia: '',
+        id_fraccionamiento: '',
     });
 
-    // 🚀 Efecto de V2: Cargar fraccionamientos al montar el componente
+    // Cargar fraccionamientos al montar el componente
     useEffect(() => {
         const fetchFracc = async () => {
             try {
@@ -36,14 +35,14 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
     useEffect(() => {
         if (isOpen) {
             setForm({
-                nombre:             initialData?.nombre             || '',
-                descripcion:        initialData?.descripcion        || '',
-                monto_base:         initialData?.monto_base         || '',
-                periodicidad:       initialData?.periodicidad       || 'mensual',
-                dia_cobro:          initialData?.dia_cobro          || '',
-                recargo:            initialData?.recargo            || '',
-                dias_gracia:        initialData?.dias_gracia        || '',
-                id_fraccionamiento: initialData?.id_fraccionamiento || '', // 🚀 Rescatado de V2
+                nombre: initialData?.nombre || '',
+                descripcion: initialData?.descripcion || '',
+                monto_base: initialData?.monto_base || '',
+                periodicidad: initialData?.periodicidad || 'mensual',
+                dia_cobro: initialData?.dia_cobro || '',
+                recargo: initialData?.recargo || '',
+                dias_gracia: initialData?.dias_gracia || '',
+                id_fraccionamiento: initialData?.id_fraccionamiento || '',
             });
         }
     }, [isOpen, initialData]);
@@ -121,7 +120,7 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                                     onChange={handleChange}
                                     className={`${inputClass} cursor-pointer`}
                                 >
-                                    {/* 🚀 Opciones actualizadas de V2 para soporte del Job de automatización */}
+                                    {/* Opciones actualizadas de V2 para soporte del Job de automatización */}
                                     <option value="mensual">Mensual</option>
                                     <option value="bimestral">Bimestral</option>
                                     <option value="trimestral">Trimestral</option>
@@ -172,7 +171,6 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                                     min={0}
                                 />
                             </div>
-                            {/* 🚀 Inyectado de V2: Selector de Fraccionamiento */}
                             <div className="flex-1">
                                 <label className={labelClass}>Fraccionamiento</label>
                                 <select

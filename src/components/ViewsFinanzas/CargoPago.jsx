@@ -1,14 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { getCargos, createCargo, updateCargo, deleteCargo } from '../../services/authServiceTemp';
-import { getConceptosPago } from '../../services/authServiceTemp';
-import { getLotes } from '../../services/authServiceTemp';
-import { getUsuarios } from '../../services/authServiceTemp';
-import { getFraccionamiento } from '../../services/authServiceTemp';
-import { Plus, Pencil, Trash2, Search } from 'lucide-react';
-import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
-import CargoFormModal from './CargoFormModal';
-import Pagination from '../Paginacion';
-// 🚀 Rescatado de V2: Agregados servicios para mapeo de nombres
 import {
   getCargos,
   createCargo,
@@ -19,15 +9,18 @@ import {
   getUsuarios,
   getFraccionamiento
 } from '../../services/authServiceTemp';
+import { Plus, Pencil, Trash2, Search } from 'lucide-react';
+import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
+import CargoFormModal from './CargoFormModal';
+import Pagination from '../Paginacion';
 
 const CargoPago = () => {
   const [cargos, setCargos] = useState([]);
-  const [conceptos, setConceptos] = useState([]); // 🚀 Rescatado de V2
-  const [lotes, setLotes] = useState([]);         // 🚀 Rescatado de V2
-  const [usuarios, setUsuarios] = useState([]);   // 🚀 Rescatado de V2
-  const [fraccionamientos, setFraccionamientos] = useState([]); // 🚀 Rescatado de V2
+  const [conceptos, setConceptos] = useState([]);
+  const [lotes, setLotes] = useState([]);
+  const [usuarios, setUsuarios] = useState([]);
+  const [fraccionamientos, setFraccionamientos] = useState([]);
   const [loading, setLoading] = useState(false);
-  
   const [cargoSeleccionado, setCargoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -41,7 +34,6 @@ const CargoPago = () => {
     fetchData();
   }, []);
 
-  // 🚀 Rescatado de V2: Carga masiva de datos para evitar IDs huérfanos en la tabla
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -52,7 +44,6 @@ const CargoPago = () => {
         getUsuarios(),
         getFraccionamiento(),
       ]);
-
       setCargos(cargosRes.data);
       setConceptos(conceptosRes.data);
       setLotes(lotesRes.data);
@@ -76,20 +67,18 @@ const CargoPago = () => {
     localStorage.setItem('cargos_perPage', newSize);
   };
 
-  // 🚀 Rescatado de V2: Procesamiento de datos antes de enviar al Back
   const handleSave = async (formData) => {
     const processedData = {
       ...formData,
-      id_concepto_pago: formData.id_concepto_pago && formData.id_concepto_pago !== "0" 
-        ? Number(formData.id_concepto_pago) 
-        : null, // Vital para cargos de reportes
+      id_concepto_pago: formData.id_concepto_pago && formData.id_concepto_pago !== "0"
+        ? Number(formData.id_concepto_pago)
+        : null,
       id_lote: Number(formData.id_lote),
       id_usuario: Number(formData.id_usuario),
       id_fraccionamiento: Number(formData.id_fraccionamiento),
       monto: Number(formData.monto),
       monto_recargo: Number(formData.monto_recargo || 0),
     };
-
     try {
       if (modalMode === 'add') {
         await createCargo(processedData);
@@ -101,8 +90,6 @@ const CargoPago = () => {
     } catch (error) {
       console.error('Error guardando cargo:', error.response?.data || error);
     }
-
-    setIsFormOpen(false);
   };
 
   const handleConfirmDelete = async () => {
@@ -110,6 +97,8 @@ const CargoPago = () => {
       try {
         await deleteCargo(cargoSeleccionado.id);
         await fetchData();
+      } catch (error) {
+        console.error('Error eliminando cargo:', error);
       }
     }
     setIsDeleteOpen(false);
@@ -119,11 +108,15 @@ const CargoPago = () => {
   const handleOpenEdit = (c) => { setModalMode('edit'); setCargoSeleccionado(c); setIsFormOpen(true); };
   const handleOpenDelete = (c) => { setCargoSeleccionado(c); setIsDeleteOpen(true); };
 
-  // --- 🚀 HELPERS DE RENDERIZADO (Rescatados de V2) ---
-
   const getConceptoNombre = (id) => {
     if (!id) return 'Comisión por reporte';
     return conceptos.find(c => c.id === Number(id))?.nombre || '---';
+  };
+
+  const getUsuarioNombre = (id) => {
+    if (!id) return '---';
+    const u = usuarios.find(u => u.id === Number(id));
+    return u ? `${u.nombre} ${u.apellido_paterno}` : '---';
   };
 
   const getLoteLabel = (lote) => {
@@ -135,9 +128,9 @@ const CargoPago = () => {
     switch (status?.toLowerCase()) {
       case 'pagado': return 'bg-green-100 text-green-800';
       case 'pendiente': return 'bg-red-100 text-red-800';
-      case 'vencido':   return 'bg-orange-100 text-orange-800';
+      case 'vencido': return 'bg-orange-100 text-orange-800';
       case 'cancelado': return 'bg-gray-100 text-gray-600';
-      default:          return 'bg-gray-100 text-gray-600';
+      default: return 'bg-gray-100 text-gray-600';
     }
   };
 
@@ -186,12 +179,11 @@ const CargoPago = () => {
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Recargo</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Fecha emisión</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Vencimiento</th>
-                <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Origen</th> {/* 🚀 Nueva V2 */}
+                <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Origen</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Status</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Opciones</th>
               </tr>
             </thead>
-
             <tbody>
               {currentCargos.map((cargo, idx) => (
                 <tr key={cargo.id || idx} className="bg-gray-50 transition-colors">
@@ -202,7 +194,7 @@ const CargoPago = () => {
                     {getLoteLabel(cargo.lote)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {getUsuario(cargo.id_usuario)}
+                    {getUsuarioNombre(cargo.id_usuario)}
                   </td>
                   <td className="py-5 px-4 font-semibold text-gray-700 whitespace-nowrap">
                     ${Number(cargo.monto).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
@@ -211,15 +203,11 @@ const CargoPago = () => {
                     ${Number(cargo.monto_recargo).toFixed(2)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {formatFecha(cargo.fecha_emision)} {/* 👈 corregido */}
-                  </td>
-                  <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
                     {formatFecha(cargo.fecha_emision)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
                     {formatFecha(cargo.fecha_vencimiento)}
                   </td>
-                  {/* 🚀 Columna Origen (Rescatada de V2) */}
                   <td className="py-5 px-4 whitespace-nowrap text-xs">
                     <span className={`px-3 py-1 rounded-full font-bold uppercase ${cargo.origen === 'reporte' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
                       {cargo.origen || 'periodico'}
@@ -232,8 +220,12 @@ const CargoPago = () => {
                   </td>
                   <td className="py-5 px-4 rounded-r-2xl whitespace-nowrap">
                     <div className="flex justify-center gap-3">
-                      <button onClick={() => handleOpenEdit(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm"><Pencil size={16} /></button>
-                      <button onClick={() => handleOpenDelete(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"><Trash2 size={16} /></button>
+                      <button onClick={() => handleOpenEdit(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm">
+                        <Pencil size={16} />
+                      </button>
+                      <button onClick={() => handleOpenDelete(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm">
+                        <Trash2 size={16} />
+                      </button>
                     </div>
                   </td>
                 </tr>

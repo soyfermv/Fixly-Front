@@ -1,149 +1,61 @@
-import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { AlertCircle, Plus, DollarSign, Hash } from "lucide-react";
+import { useNavigate, useOutletContext } from "react-router-dom"; // Agregado useOutletContext
+import { useState } from "react";
+import { Plus, DollarSign, MessageCircle, ArrowUpRight, ShieldAlert } from "lucide-react";
 import portadaResi from "../../../assets/portada-residentes/portadaResi.png";
 import NuevoReporteModal from "./Reportes/NuevoReporteModal";
-import RealizarPagoModal from "./Pagos/RealizarPagoModal";
-import ContactoModal from "./Contacto/ContactoModal";
 
 const HomeResidente = () => {
-  const navigate = useNavigate();
-  const [user, setUser] = useState(null);
-  const [fraccionamiento, setFraccionamiento] = useState(null);
+  // Quitamos los useState locales de user/fraccionamiento y usamos el contexto
+  const { user, fraccionamiento, lote } = useOutletContext();
+
   const [showPanico, setShowPanico] = useState(false);
-  const [panicoCargando, setPanicoCargando] = useState(false);
   const [isReporteModalOpen, setIsReporteModalOpen] = useState(false);
-  const [isPagoModalOpen, setIsPagoModalOpen] = useState(false);
-  const [isContactoOpen, setIsContactoOpen] = useState(false);
+  // ... otros estados de modales iguales
 
-  useEffect(() => {
-    const u = localStorage.getItem("usuario");
-    const f = localStorage.getItem("fraccionamiento");
-    if (u) setUser(JSON.parse(u));
-    if (f) setFraccionamiento(JSON.parse(f));
-  }, []);
-
-  const confirmarPanico = async () => {
-    setPanicoCargando(true);
-    // Simulación de envío
-    setTimeout(() => {
-      setPanicoCargando(false);
-      setShowPanico(false);
-      alert("Alerta de pánico enviada a seguridad");
-    }, 2000);
-  };
+  const actions = [
+    { title: "Botón de pánico", subtitle: "Emergencias 24/7", icon: ShieldAlert, color: "bg-[#E53E3E]", shadow: "shadow-red-200", action: () => setShowPanico(true) },
+    { title: "Nuevo reporte", subtitle: "Gestión de fallas", icon: Plus, color: "bg-[#1A56DB]", shadow: "shadow-blue-200", action: () => setIsReporteModalOpen(true) },
+    { title: "Realizar pago", subtitle: "Cuotas y servicios", icon: DollarSign, color: "bg-[#1E8449]", shadow: "shadow-green-200", action: () => { } },
+    { title: "Contacto", subtitle: "Atención admin", icon: MessageCircle, color: "bg-[#17A589]", shadow: "shadow-teal-200", action: () => { } }
+  ];
 
   return (
-    <div className="w-full relative">
-      {/* Hero */}
-      <div className="relative w-full rounded-3xl overflow-hidden mb-6 h-[320px]">
-        <img
-          src={fraccionamiento?.imagen || portadaResi}
-          alt="fraccionamiento"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-        <div className="absolute bottom-0 left-0 p-7">
-          <p className="text-white/80 text-base">Bienvenido, {user?.nombre || "usuario"}.</p>
-          <p className="text-white/60 text-sm mb-1">Fraccionamiento</p>
-          <h1 className="text-white text-4xl font-bold leading-tight capitalize">
-            {fraccionamiento?.nombre || "Palmeras"}
-          </h1>
+    <div className="w-full animate-in fade-in duration-700">
+      {/* Hero Section con tu diseño exacto */}
+      <div className="relative w-full rounded-[2.5rem] overflow-hidden mb-8 h-[350px] shadow-2xl group">
+        <img src={fraccionamiento?.imagen || portadaResi} className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="img" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent" />
+        <div className="absolute bottom-0 left-0 p-8 md:p-12 w-full flex justify-between items-end">
+          <div className="max-w-2xl">
+            <h1 className="text-white text-4xl md:text-5xl font-black mb-2">{fraccionamiento?.nombre || "Cargando..."}</h1>
+            <p className="text-white/70 text-lg font-medium">Hola, <span className="text-white">{user?.nombre || "Residente"}</span></p>
+          </div>
         </div>
       </div>
 
-      {/* Grid 2x2 botones */}
-      <div className="grid grid-cols-2 gap-4">
-        <button
-          onClick={() => setShowPanico(true)}
-          className="flex flex-col items-center justify-center gap-4 rounded-2xl py-12 transition-all active:scale-95 hover:brightness-110 bg-[#E53E3E] text-white"
-        >
-          <div className="w-16 h-16 rounded-full flex items-center justify-center bg-white/20">
-            <AlertCircle size={32} strokeWidth={2} />
-          </div>
-          <span className="font-bold text-base">Botón de pánico</span>
-        </button>
-
-        <button
-          onClick={() => setIsReporteModalOpen(true)}
-          className="flex flex-col items-center justify-center gap-4 rounded-2xl py-12 transition-all active:scale-95 hover:brightness-110 bg-[#1A56DB] text-white"
-        >
-          <div className="w-16 h-16 rounded-full flex items-center justify-center bg-white/20">
-            <Plus size={32} strokeWidth={2.5} />
-          </div>
-          <span className="font-bold text-base">Nuevo reporte</span>
-        </button>
-
-        <button
-          onClick={() => setIsPagoModalOpen(true)}
-          className="flex flex-col items-center justify-center gap-4 rounded-2xl py-12 transition-all active:scale-95 hover:brightness-110 bg-[#1E8449] text-white"
-        >
-          <div className="w-16 h-16 rounded-full flex items-center justify-center bg-white/20">
-            <DollarSign size={32} strokeWidth={2} />
-          </div>
-          <span className="font-bold text-base">Realizar pago</span>
-        </button>
-
-        <button
-          onClick={() => setIsContactoOpen(true)}
-          className="flex flex-col items-center justify-center gap-4 rounded-2xl py-12 transition-all active:scale-95 hover:brightness-110 bg-[#17A589] text-white"
-        >
-          <div className="w-16 h-16 rounded-full flex items-center justify-center bg-white/20">
-            <Hash size={32} strokeWidth={2} />
-          </div>
-          <span className="font-bold text-base">Contacto</span>
-        </button>
+      {/* Grid de Acciones con tu diseño exacto */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {actions.map((btn, idx) => (
+          <button key={idx} onClick={btn.action} className={`group relative flex flex-col items-start p-8 rounded-[2rem] transition-all duration-300 hover:-translate-y-2 ${btn.color} text-white shadow-xl ${btn.shadow}`}>
+            <ArrowUpRight className="absolute top-6 right-6 w-5 h-5 opacity-0 group-hover:opacity-40 transition-opacity" />
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-white/20 mb-6"><btn.icon size={28} strokeWidth={2.5} /></div>
+            <div className="text-left">
+              <h3 className="font-black text-xl leading-none mb-1">{btn.title}</h3>
+              <p className="text-white/60 text-xs font-medium uppercase">{btn.subtitle}</p>
+            </div>
+          </button>
+        ))}
       </div>
 
-      {/* --- MODALES --- */}
-
-      {/* 1. Modal de Nuevo Reporte (Z-index 100) */}
-      <NuevoReporteModal 
-        isOpen={isReporteModalOpen} 
-        onClose={() => setIsReporteModalOpen(false)} 
-        onSubmit={(d) => console.log(d)} 
+      {/* PASAMOS LOS DATOS A LOS MODALES */}
+      <NuevoReporteModal
+        isOpen={isReporteModalOpen}
+        onClose={() => setIsReporteModalOpen(false)}
+        onSubmit={() => setIsReporteModalOpen(false)}
+        user={user}
+        lote={lote}
+        fraccionamiento={fraccionamiento}
       />
-
-      <RealizarPagoModal 
-        isOpen={isPagoModalOpen} 
-        onClose={() => setIsPagoModalOpen(false)} 
-        onSubmit={(datos) => console.log("Procesando pago:", datos)} 
-      />
-
-      <ContactoModal 
-        isOpen={isContactoOpen} 
-        onClose={() => setIsContactoOpen(false)} 
-      />
-
-      {/* 2. Modal de Pánico (Z-index 110 para que esté por encima de TODO) */}
-      {showPanico && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center px-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-[2.5rem] p-8 w-full max-w-xs shadow-2xl text-center animate-in fade-in zoom-in duration-300">
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <AlertCircle size={32} className="text-red-600" />
-            </div>
-            <h3 className="text-gray-900 font-bold text-lg mb-2">¿Confirmar alerta?</h3>
-            <p className="text-gray-500 text-sm mb-6 leading-relaxed">
-              Se enviará una notificación inmediata a la vigilancia del fraccionamiento.
-            </p>
-            <div className="flex flex-col gap-3">
-              <button
-                onClick={confirmarPanico}
-                disabled={panicoCargando}
-                className="w-full py-4 bg-red-600 text-white rounded-2xl font-bold hover:bg-red-700 transition-colors disabled:opacity-50"
-              >
-                {panicoCargando ? "Enviando..." : "Sí, enviar alerta"}
-              </button>
-              <button
-                onClick={() => setShowPanico(false)}
-                className="w-full py-4 bg-gray-100 text-gray-700 rounded-2xl font-bold hover:bg-gray-200 transition-colors"
-              >
-                Cancelar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

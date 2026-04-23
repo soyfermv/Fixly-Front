@@ -16,7 +16,7 @@ import Pagination from "../Paginacion";
 
 const Reportes = () => {
   const [reportes, setReportes] = useState([]);
-  const [lotes, setLotes] = useState([]); // 👈 NUEVO
+  const [lotes, setLotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -33,7 +33,7 @@ const Reportes = () => {
   }, []);
 
   /**
-   * 🚀 Carga inicial: Reportes y Lotes en paralelo
+   * Carga inicial: Reportes y Lotes en paralelo
    */
   const fetchAll = async () => {
     try {
@@ -43,7 +43,7 @@ const Reportes = () => {
         getLotes(),
       ]);
       setReportes(resReportes.data);
-      setLotes(resLotes.data); // 👈 guarda los lotes
+      setLotes(resLotes.data);
     } catch (error) {
       console.error("Error al cargar datos del módulo de reportes:", error);
     } finally {
@@ -71,9 +71,7 @@ const Reportes = () => {
     localStorage.setItem("reportes_perPage", newSize);
   };
 
-  /**
-   * 🚀 Guardado: Inyectado con Log detallado de V2 para depuración
-   */
+
   const handleSave = async (formData) => {
     try {
       if (modalMode === "add") {
@@ -84,7 +82,6 @@ const Reportes = () => {
       await fetchReportes();
       setIsFormOpen(false);
     } catch (error) {
-      // 🚀 Rescatado de V2: Log detallado para ver errores de validación del Back
       console.log("ERROR COMPLETO:", error.response);
       console.log("DETALLES:", error.response?.data?.errors);
     }
@@ -107,11 +104,11 @@ const Reportes = () => {
   const getStatusStyles = (estatus) => {
     switch (estatus?.toLowerCase()) {
       case "en_proceso": return "bg-orange-100 text-orange-600";
-      case "resuelto":   return "bg-green-100 text-green-600";
-      case "abierto":    return "bg-blue-100 text-blue-600";
-      case "cerrado":    return "bg-gray-200 text-gray-600";
-      case "cancelado":  return "bg-red-100 text-red-600";
-      default:           return "bg-gray-100 text-gray-600";
+      case "resuelto": return "bg-green-100 text-green-600";
+      case "abierto": return "bg-blue-100 text-blue-600";
+      case "cerrado": return "bg-gray-200 text-gray-600";
+      case "cancelado": return "bg-red-100 text-red-600";
+      default: return "bg-gray-100 text-gray-600";
     }
   };
 
@@ -125,8 +122,6 @@ const Reportes = () => {
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
       <div className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
-
-        {/* 🚀 Mantenido de V1: Overlay de carga elegante */}
         {loading && (
           <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center z-50 rounded-[2rem]">
             <Loader2 className="animate-spin text-[#1632A6]" size={32} />
@@ -166,8 +161,6 @@ const Reportes = () => {
             <FilePlus size={18} />
           </button>
         </div>
-
-        {/* Tabla - 🚀 Estilos de alineación rescatados de V2 */}
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-4 text-center min-w-[950px]">
             <thead>
