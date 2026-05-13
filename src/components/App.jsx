@@ -32,6 +32,7 @@ import HomeResidente from "./Residente/View/HomeResidente";
 import ReportesResidente from "./Residente/View/Reportes/ReportesResidente";
 import PagosResidente from "./Residente/View/Pagos/PagosResidente";
 import PerfilResidente from "./Residente/View/Perfil/PerfilResidente";
+import SeguimientoReporteResidente from "./Residente/View/Reportes/SeguimientoReporteResidente";
 
 
 function App() {
@@ -59,7 +60,7 @@ function App() {
 
         {/* ── Rutas ADMIN (sesión + plan activo) ───────────────────── */}
         <Route path="/" element={
-          <PlanRoute>
+          <PlanRoute soloRol={1}>
             <AppLayout />
           </PlanRoute>
         }>
@@ -84,7 +85,7 @@ function App() {
 
         {/* ── Rutas RESIDENTE (solo sesión) ─────────────────────────── */}
         <Route path="/residente" element={
-          <PrivateRoute>
+          <PrivateRoute soloRol={2}>
             <ResidenteLayout />
           </PrivateRoute>
         }>
@@ -93,7 +94,7 @@ function App() {
           <Route path="reportes" element={<ReportesResidente />} />
           <Route path="pagos" element={<PagosResidente />} />
           <Route path="perfil" element={<PerfilResidente />} />
-        </Route>
+          <Route path="reportes/:id" element={<SeguimientoReporteResidente />} />        </Route>
 
         {/* ── Ruta desconocida → login ──────────────────────────────── */}
         <Route path="*" element={<Navigate to="/login" replace />} />

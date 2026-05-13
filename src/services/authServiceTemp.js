@@ -1,75 +1,76 @@
 import api from "./Api";
 
-// Login - Registro
+// ── Login - Registro ──
 export const loginService = (form) => api.post("/auth/login", form);
 export const registroService = (form) => api.post("/auth/registro", form);
 export const logoutService = () => api.post("/auth/logout");
 
-// Fraccionamiento
+// ── Fraccionamiento ──
 export const getFraccionamiento = () => api.get("/fraccionamiento");
 export const updateFraccionamiento = (data) => api.put("/fraccionamiento", data);
 
-//codigo postal
+// ── Código Postal ──
 export const getCodigosPostales = (cp) => api.get(`/codigo-postal/${cp}`);
 
-// Roles
+// ── Roles ──
 export const getRoles = () => api.get("/roles");
 export const createRol = (data) => api.post("/roles", data);
 export const updateRol = (id, data) => api.put(`/roles/${id}`, data);
 export const deleteRol = (id) => api.delete(`/roles/${id}`);
 
-// Módulos
+// ── Módulos ──
 export const getModulos = () => api.get("/modulos");
 
-// Permisos
+// ── Permisos ──
 export const getPermisos = () => api.get("/permisos");
 export const createPermiso = (data) => api.post("/permisos", data);
 export const updatePermiso = (id, data) => api.put(`/permisos/${id}`, data);
 export const deletePermiso = (id) => api.delete(`/permisos/${id}`);
 
-// Planes
+// ── Planes ──
 export const getPlanes = () => api.get("/planes");
 
-// Estatus de lotes
+// ── Estatus de Lotes ──
 export const getEstatusLote = () => api.get("/estatus-lote");
 export const createEstatusLote = (data) => api.post("/estatus-lote", data);
 export const updateEstatusLote = (id, data) => api.put(`/estatus-lote/${id}`, data);
 export const deleteEstatusLote = (id) => api.delete(`/estatus-lote/${id}`);
 
-// Acciones
+// ── Acciones ──
 export const getAcciones = () => api.get("/acciones");
 export const createAccion = (data) => api.post("/acciones", data);
 export const updateAccion = (id, data) => api.put(`/acciones/${id}`, data);
 export const deleteAccion = (id) => api.delete(`/acciones/${id}`);
 
-// Usuarios
+// ── Usuarios ──
 export const getUsuarios = () => api.get("/usuarios");
 export const getUsuario = (id) => api.get(`/usuarios/${id}`);
 export const createUsuario = (data) => api.post("/usuarios", data);
 export const updateUsuario = (id, data) => api.put(`/usuarios/${id}`, data);
-export const deleteUsuario = (id)       => api.delete(`/usuarios/${id}`);
-// Residentes
-export const getResidentes   = ()         => api.get("/residentes");
-export const getResidente    = (id)       => api.get(`/residentes/${id}`);
-export const createResidente = (data)     => api.post("/residentes", data);
-export const updateResidente = (id, data) => api.put(`/residentes/${id}`, data);
-export const deleteResidente = (id)       => api.delete(`/residentes/${id}`);
-export const getTipoResidente =(id) => api.get("/tipo_residente");
+export const deleteUsuario = (id) => api.delete(`/usuarios/${id}`);
 
-// Lotes
+// ── Residentes ──
+export const getResidentes   = () => api.get("/residentes");
+export const getResidente    = (id) => api.get(`/residentes/${id}`);
+export const createResidente = (data) => api.post("/residentes", data);
+export const updateResidente = (id, data) => api.put(`/residentes/${id}`, data);
+export const deleteResidente = (id) => api.delete(`/residentes/${id}`);
+export const getTipoResidente = (id) => api.get("/tipo_residente");
+
+// ── Lotes ──
 export const getLotes = () => api.get("/lotes");
 export const getLote = (id) => api.get(`/lotes/${id}`);
 export const createLote = (data) => api.post("/lotes", data);
 export const updateLote = (id, data) => api.put(`/lotes/${id}`, data);
 export const deleteLote = (id) => api.delete(`/lotes/${id}`);
 
-// Avisos
+// ── Avisos ──
 export const getAvisos = () => api.get("/avisos");
 export const createAviso = (data) => api.post("/avisos", data);
 export const updateAviso = (id, data) => api.put(`/avisos/${id}`, data);
 export const deleteAviso = (id) => api.delete(`/avisos/${id}`);
 
-// Reportes
+// ── Reportes ──
 export const getReportes = () => api.get("/reportes");
 export const getReporte = (id) => api.get(`/reportes/${id}`);
 export const createReporte = (data) =>
@@ -77,41 +78,54 @@ export const createReporte = (data) =>
         headers: {
             "Content-Type": "multipart/form-data"
         }
-    }); export const updateReporte = (id, data) => api.put(`/reportes/${id}`, data);
+    }); 
+export const updateReporte = (id, data) => api.put(`/reportes/${id}`, data);
 export const deleteReporte = (id) => api.delete(`/reportes/${id}`);
 
-// 👇 NUEVO — Seguimiento de reportes
+// ── Seguimiento de Reportes ──
 export const getSeguimientos = (id_reporte) => api.get(`/seguimiento-reporte?id_reporte=${id_reporte}`);
 export const createSeguimiento = (data) => api.post("/seguimiento-reporte", data);
-// data = { id_reporte, comentario, estatus, imagen? }
 
-//Lotes-usuarios
-export const getLotesUsuarios  = ()       => api.get('/lotes-usuarios');
-export const createLoteUsuario = (data)   => api.post('/lotes-usuarios', data);
-export const deleteLoteUsuario = (id)     => api.delete(`/lotes-usuarios/${id}`);
-export const getTiposResidente = ()       => api.get('/tipos-residente');
+// ── Lotes-Usuarios ──
+export const getLotesUsuarios  = () => api.get('/lotes-usuarios');
+export const createLoteUsuario = (data) => api.post('/lotes-usuarios', data);
+export const deleteLoteUsuario = (id) => api.delete(`/lotes-usuarios/${id}`);
+export const getTiposResidente = () => api.get('/tipos-residente');
 
-// Pagos
+// ── Pagos ──
 export const getPagos = () => api.get("/pagos");
 export const getPago = (id) => api.get(`/pagos/${id}`);
 export const createPago = (data) => api.post("/pagos", data);
 export const updatePago = (id, data) => api.put(`/pagos/${id}`, data);
 export const deletePago = (id) => api.delete(`/pagos/${id}`);
 
-// Cargos
+// ── Cargos ──
 export const getCargos = () => api.get("/cargos");
 export const getCargo = (id) => api.get(`/cargos/${id}`);
 export const createCargo = (data) => api.post("/cargos", data);
 export const updateCargo = (id, data) => api.put(`/cargos/${id}`, data);
 export const deleteCargo = (id) => api.delete(`/cargos/${id}`);
 
-// Conceptos de Pago
+// ── Conceptos de Pago ──
 export const getConceptosPago = () => api.get("/conceptos-pago");
 export const createConceptoPago = (data) => api.post("/conceptos-pago", data);
 export const updateConceptoPago = (id, data) => api.put(`/conceptos-pago/${id}`, data);
 export const deleteConceptoPago = (id) => api.delete(`/conceptos-pago/${id}`);
 
-// Dashboard
+// ── Dashboard y Bitácora ──
 export const getDashboard = (anio) => api.get(`/dashboard/${anio}`);
-//bitacora
 export const getBitacoras = () => api.get("/bitacoras");
+
+/**
+ * Necesario para gestionar comisiones y recargos por resolución de reportes.
+ */
+export const getTiposReporte = () => api.get("/tipo-reporte");
+export const createTipoReporte = (data) => api.post("/tipo-reporte", data);
+export const updateTipoReporte = (id, data) => api.put(`/tipo-reporte/${id}`, data);
+export const deleteTipoReporte = (id) => api.delete(`/tipo-reporte/${id}`);
+
+export const getLotesAsignadosConcepto = (id) => api.get(`/conceptos-pago/${id}/lotes-asignados`);
+export const asignarLotesConcepto = (id, data) => api.post(`/conceptos-pago/${id}/asignar-lotes`, data);
+
+//mapeo mapbox
+export const getClientConfig = () => api.get("/config/client");

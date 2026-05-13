@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getLotes, createLote, updateLote, deleteLote } from '../../services/authServiceTemp';
 import LoteFormModal from './LoteFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
-import { Plus, Pencil, Trash2, Search, UserPlus, Loader2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, UserPlus } from 'lucide-react';
 import Pagination from '../Paginacion';
 import AsignarPropietarioModal from './AsignarPropiedadModal';
 
@@ -76,6 +76,12 @@ const ListadoLotes = () => {
   const handleOpenEdit = (lote) => { setModalMode('edit'); setSelectedLote(lote); setIsFormOpen(true); };
   const handleOpenDelete = (lote) => { setSelectedLote(lote); setIsDeleteOpen(true); };
 
+  if (loading) return (
+    <div className="w-full p-6 flex justify-center items-center min-h-screen bg-gray-100">
+      <p className="text-gray-400 text-lg">Cargando lotes...</p>
+    </div>
+  );
+
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
       <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
@@ -106,71 +112,58 @@ const ListadoLotes = () => {
           </button>
         </div>
 
-        <div className="relative min-h-[300px]">
-
-          {loading && (
-            <div className="absolute inset-0 bg-white/70 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
-              <div className="flex flex-col items-center gap-3">
-                <Loader2 className="w-8 h-8 animate-spin text-[#1632A6]" />
-                <span className="text-sm font-medium text-gray-500">
-                  Cargando lotes...
-                </span>
-              </div>
-            </div>
-          )}
-
-          <div className="overflow-x-auto scrollbar-hide">
-            <table className="w-full border-separate border-spacing-y-4 text-center min-w-[800px]">
-              <thead>
-                <tr className="text-gray-600 text-xs md:text-sm font-bold uppercase tracking-wider">
-                  <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Manzana / Lote</th>
-                  <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Adeudo</th>
-                  <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Estatus</th>
-                  <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Propietario</th>
-                  <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Opciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {currentLotes.map((lote) => (
-                  <tr key={lote.id} className="bg-gray-50">
-                    <td className="py-5 px-6 font-semibold text-gray-700 text-center rounded-l-2xl whitespace-nowrap">
-                      {lote.manzana} — Lote {lote.numero}
-                    </td>
-                    <td className="py-5 px-6 text-center whitespace-nowrap">
-                      {lote.tiene_adeudo
-                        ? <span className="bg-rose-100 text-rose-600 px-4 py-1.5 rounded-full text-sm font-medium">Sí</span>
-                        : <span className="bg-green-100 text-green-600 px-4 py-1.5 rounded-full text-sm font-medium">No</span>
-                      }
-                    </td>
-                    <td className="py-5 px-6 whitespace-nowrap text-center">
-                      <span className="bg-gray-100 text-gray-700 px-6 py-2 rounded-full font-medium text-sm">
-                        {lote.status_lote?.nombre ?? '—'}
+        <div className="overflow-x-auto scrollbar-hide">
+          <table className="w-full border-separate border-spacing-y-4 text-center min-w-[800px]">
+            <thead>
+              <tr className="text-gray-600 text-xs md:text-sm font-bold uppercase tracking-wider">
+                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Manzana / Lote</th>
+                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Adeudo</th>
+                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Estatus</th>
+                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Propietario</th>
+                <th className="py-3 px-6 bg-gray-50 rounded-xl text-center whitespace-nowrap">Opciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {currentLotes.map((lote) => (
+                <tr key={lote.id} className="bg-gray-50">
+                  <td className="py-5 px-6 font-semibold text-gray-700 text-center rounded-l-2xl whitespace-nowrap">
+                    {lote.manzana} — Lote {lote.numero}
+                  </td>
+                  <td className="py-5 px-6 text-center whitespace-nowrap">
+                    {lote.tiene_adeudo
+                      ? <span className="bg-rose-100 text-rose-600 px-4 py-1.5 rounded-full text-sm font-medium">Sí</span>
+                      : <span className="bg-green-100 text-green-600 px-4 py-1.5 rounded-full text-sm font-medium">
+                        No
                       </span>
-                    </td>
-                    <td className="py-5 px-6 font-medium text-gray-600 text-center whitespace-nowrap">
-                      {lote.propietario
-                        ? `${lote.propietario?.usuario?.nombre} ${lote.propietario?.usuario?.apellido_paterno}`
-                        : 'Sin propietario'}
-                    </td>
-                    <td className="py-5 px-6 rounded-r-2xl">
-                      <div className="flex justify-center gap-3">
-                        <button onClick={() => handleOpenPropietario(lote)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-blue-100 hover:bg-blue-500 hover:text-white text-blue-600 transition-all shadow-sm">
-                          <UserPlus size={16} />
-                        </button>
-                        <button onClick={() => handleOpenEdit(lote)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm">
-                          <Pencil size={16} />
-                        </button>
-                        <button onClick={() => handleOpenDelete(lote)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm">
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-        </div>
-
+                    }
+                  </td>
+                  <td className="py-5 px-6 whitespace-nowrap text-center">
+                    <span className="bg-gray-100 text-gray-700 px-6 py-2 rounded-full font-medium text-sm">
+                      {lote.status_lote?.nombre ?? '—'}
+                    </span>
+                  </td>
+                  <td className="py-5 px-6 font-medium text-gray-600 text-center whitespace-nowrap">
+                    {lote.propietario
+                      ? `${lote.propietario?.usuario?.nombre} ${lote.propietario?.usuario?.apellido_paterno}`
+                      : 'Sin propietario'}
+                  </td>
+                  <td className="py-5 px-6 rounded-r-2xl">
+                    <div className="flex justify-center gap-3">
+                    <button onClick={() => handleOpenPropietario(lote)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-blue-100 hover:bg-blue-500 hover:text-white text-blue-600 transition-all shadow-sm" title="Asignar propietario">
+                    <UserPlus size={16} />
+                  </button>
+                      <button onClick={() => handleOpenEdit(lote)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm">
+                        <Pencil size={16} />
+                      </button>
+                      <button onClick={() => handleOpenDelete(lote)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm">
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={lotes.length} pageSize={lotesPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />

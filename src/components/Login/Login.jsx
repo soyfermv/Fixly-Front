@@ -22,23 +22,34 @@ const Login = () => {
     setLoading(true);
     try {
       const res = await loginService(form);
+
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("usuario", JSON.stringify(res.data.usuario));
       localStorage.setItem("fraccionamiento", JSON.stringify(res.data.fraccionamiento));
+      localStorage.setItem("lote", JSON.stringify(res.data.lote));
 
-      // Si no tiene plan seleccionado va a seleccionar plan
+
+      const usuario = res.data.usuario;
+
+      // Residente
+      if (usuario.id_rol === 2) {
+        navigate("/residente/home");
+        return;
+      }
+
+      // Admin
       if (!res.data.fraccionamiento?.id_plan) {
         navigate("/seleccionar-plan");
       } else {
         navigate("/home");
       }
+
     } catch (err) {
       setError(err.response?.data?.message || "Credenciales incorrectas");
     } finally {
       setLoading(false);
     }
   };
-
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#1f2c3a] to-[#0f1a25]">
