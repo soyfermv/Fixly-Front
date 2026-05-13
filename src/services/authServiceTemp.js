@@ -126,3 +126,6 @@ export const deleteTipoReporte = (id) => api.delete(`/tipo-reporte/${id}`);
 
 export const getLotesAsignadosConcepto = (id) => api.get(`/conceptos-pago/${id}/lotes-asignados`);
 export const asignarLotesConcepto = (id, data) => api.post(`/conceptos-pago/${id}/asignar-lotes`, data);
+
+//mapeo mapbox
+export const getClientConfig = () => api.get("/config/client");

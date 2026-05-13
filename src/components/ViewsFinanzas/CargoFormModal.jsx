@@ -18,8 +18,6 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
         monto_recargo: 0,
         fecha_emision: new Date().toISOString().split('T')[0],
         fecha_vencimiento: '',
-        estatus: 'pendiente',
-        id_fraccionamiento: '',
     });
 
     const formatDateForInput = (fecha) => {
@@ -93,8 +91,6 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                 monto_recargo: 0,
                 fecha_emision: '',
                 fecha_vencimiento: '',
-                estatus: '',
-                id_fraccionamiento: '',
             });
         }
     };
@@ -194,25 +190,6 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                                 <div className="flex-1">
                                     <label className={labelClass}>Vencimiento</label>
                                     <input type="date" name="fecha_vencimiento" value={form.fecha_vencimiento} onChange={handleChange} className={`${inputClass} border-blue-200`} />
-                                </div>
-                            </div>
-
-                            <div className="flex gap-4">
-                                <div className="flex-1">
-                                    <label className={labelClass}>Estatus</label>
-                                    <select name="estatus" value={form.estatus} onChange={handleChange} className={inputClass}>
-                                        <option value="pendiente">Pendiente</option>
-                                        <option value="pagado">Pagado</option>
-                                        <option value="vencido">Vencido</option>
-                                        <option value="cancelado">Cancelado</option>
-                                    </select>
-                                </div>
-                                <div className="flex-1">
-                                    <label className={labelClass}>Fraccionamiento</label>
-                                    <select name="id_fraccionamiento" value={form.id_fraccionamiento} onChange={handleChange} className={inputClass}>
-                                        <option value="">Seleccionar...</option>
-                                        {fraccionamientos.map(f => <option key={f.id} value={f.id}>{f.nombre}</option>)}
-                                    </select>
                                 </div>
                             </div>
 
