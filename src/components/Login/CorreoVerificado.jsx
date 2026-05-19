@@ -15,7 +15,7 @@ const CorreoVerificado = () => {
     const hash = searchParams.get("hash");
 
     if (id && hash) {
-      axios.get(`http://127.0.0.1:8000/api/auth/email/verify/${id}/${hash}`)
+      axios.get(`${import.meta.env.VITE_API_URL}/api/auth/email/verify/${id}/${hash}`)
         .then(() => setStatus("exitoso"))
         .catch(() => setStatus("invalido"));
     } else {

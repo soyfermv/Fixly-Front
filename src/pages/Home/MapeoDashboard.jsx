@@ -3,7 +3,7 @@ import Map from 'react-map-gl/mapbox';
 import { Source, Layer, NavigationControl } from 'react-map-gl/mapbox';import MapboxDraw from '@mapbox/mapbox-gl-draw';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import '@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css';
-import { getLotes, createLote, getEstatusLote, getClientConfig } from '../../services/AuthServiceTemp';
+import { getLotes, createLote, getEstatusLote, getClientConfig } from '../../services/authServiceTemp';
 
 // ─── HELPERS ────────────────────────────────────────────────
 function getLoteStyle(lote) {
