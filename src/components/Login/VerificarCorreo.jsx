@@ -31,7 +31,7 @@ const VerificarCorreo = () => {
     if (verificado) return;
     const interval = setInterval(async () => {
       try {
-        const res = await axios.get("http://127.0.0.1:8000/api/auth/email/check", {
+        const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/auth/email/check`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (res.data.verificado) {
@@ -58,7 +58,7 @@ const VerificarCorreo = () => {
     setMensaje("");
     try {
       await axios.post(
-        "http://127.0.0.1:8000/api/auth/email/resend",
+        `${import.meta.env.VITE_API_URL}/api/auth/email/resend`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
