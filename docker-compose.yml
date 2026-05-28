@@ -1,0 +1,19 @@
+services:
+  frontend:
+    build: .
+    container_name: fixly-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_STORAGE_URL=http://localhost:8000/storage/
+    networks:
+      - fixly-network
+
+networks:
+  fixly-network:
+    external: true
