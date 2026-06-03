@@ -8,7 +8,15 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
-    host: 'localhost',  
-    port: 5173
-  }
+    host: '0.0.0.0',  // Cambiar de 'localhost' a '0.0.0.0' para Docker
+    port: 5173,
+    watch: {
+      usePolling: true,  // Detecta cambios en volúmenes Docker
+      interval: 100,     // Intervalo de sondeo para detectar cambios
+    },
+    hmr: {
+      host: 'localhost',  // Asegura que HMR funcione correctamente dentro de Docker
+      port: 5173,
+    },
+  },
 })
