@@ -26,3 +26,5 @@ docker run --name fixly-front -d -p 5173:80 fixlyfront
  docker rm fixly-front     
 
 
+# Cuando quieran actualizar cambios desde docker es usando este comando
+docker compose pull && docker compose up -d

@@ -1,28 +1,21 @@
-version: '3.8'
-
 services:
-  frontend-dev:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        GIT_USER_NAME: ${GIT_USER_NAME}
-        GIT_USER_EMAIL: ${GIT_USER_EMAIL}
-    container_name: fixly-frontend-dev
+  frontend:
+    image: patrick29lpb/fixly-frontend:latest
+    container_name: fixly-frontend
+    restart: unless-stopped
     ports:
       - "5173:5173"
     volumes:
       - .:/app
       - /app/node_modules
     environment:
-      - NODE_ENV=${NODE_ENV:-development}
-      - VITE_API_URL=${VITE_API_URL}
-      - VITE_STORAGE_URL=${VITE_STORAGE_URL}
-      - GIT_BRANCH=${GIT_BRANCH:-Equipo}
+      - VITE_API_URL=http://localhost:8000
+      - VITE_STORAGE_URL=http://localhost:8000/storage/
     stdin_open: true
     tty: true
     networks:
       - fixly-network
+
 networks:
   fixly-network:
     external: true
