@@ -1,6 +1,6 @@
 services:
   frontend:
-    build: .
+    image: patrick29lpb/fixly-frontend:latest
     container_name: fixly-frontend
     restart: unless-stopped
     ports:
@@ -11,7 +11,7 @@ services:
     environment:
       - VITE_API_URL=http://localhost:8000
       - VITE_STORAGE_URL=http://localhost:8000/storage/
-    stdin_open: true  # Mantiene el proceso vivo
+    stdin_open: true
     tty: true
     networks:
       - fixly-network
