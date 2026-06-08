@@ -19,13 +19,20 @@ const ResidenteLayout = () => {
   const [selectedMenu, setSelectedMenu] = useState("inicio");
 
   useEffect(() => {
-    const usuarioGuardado = localStorage.getItem("usuario");
-    const fracGuardado = localStorage.getItem("fraccionamiento");
-    const loteGuardado = localStorage.getItem("lote"); 
+    const cargarUsuario = () => {
+      const usuarioGuardado = localStorage.getItem("usuario");
+      const fracGuardado = localStorage.getItem("fraccionamiento");
+      const loteGuardado = localStorage.getItem("lote");
 
-    if (usuarioGuardado) setUser(JSON.parse(usuarioGuardado));
-    if (fracGuardado) setFraccionamiento(JSON.parse(fracGuardado));
-    if (loteGuardado) setLote(JSON.parse(loteGuardado));
+      if (usuarioGuardado) setUser(JSON.parse(usuarioGuardado));
+      if (fracGuardado) setFraccionamiento(JSON.parse(fracGuardado));
+      if (loteGuardado) setLote(JSON.parse(loteGuardado));
+    };
+
+    cargarUsuario();
+
+    window.addEventListener('perfil-actualizado', cargarUsuario);
+    return () => window.removeEventListener('perfil-actualizado', cargarUsuario);
   }, []);
 
   useEffect(() => {
@@ -55,6 +62,16 @@ const ResidenteLayout = () => {
       navigate("/login");
     }
   };
+
+  const Avatar = ({ className, textClass }) => (
+    <div className={`rounded-full overflow-hidden bg-blue-600 flex items-center justify-center text-white font-bold ${className}`}>
+      {user?.foto_perfil ? (
+        <img src={user.foto_perfil} alt="foto" className="w-full h-full object-cover" />
+      ) : (
+        <span className={textClass}>{getInicialNombre(user?.nombre)}</span>
+      )}
+    </div>
+  );
 
   return (
     <div className="flex h-screen bg-slate-50 font-sans overflow-hidden">
@@ -130,9 +147,7 @@ const ResidenteLayout = () => {
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className="flex items-center gap-3 bg-slate-50 hover:bg-slate-100 px-3 py-2 md:px-4 md:py-2 rounded-full cursor-pointer border border-slate-200 transition-all"
               >
-                <div className="w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-full bg-blue-600 text-white font-bold text-xs md:text-sm shadow-inner">
-                  {getInicialNombre(user?.nombre)}
-                </div>
+                <Avatar className="w-8 h-8 md:w-10 md:h-10 shadow-inner" textClass="text-xs md:text-sm" />
                 <span className="hidden sm:inline font-semibold text-slate-900 text-sm">
                   {user?.nombre}
                 </span>
@@ -144,9 +159,7 @@ const ResidenteLayout = () => {
                   <div className="fixed inset-0 z-40" onClick={() => setIsProfileOpen(false)} />
                   <div className="absolute top-full right-0 mt-3 w-72 bg-white rounded-xl shadow-2xl z-50 border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                     <div className="p-6 text-center bg-slate-50 border-b border-slate-100">
-                      <div className="w-16 h-16 flex items-center justify-center rounded-full bg-blue-600 text-white font-bold mx-auto mb-3 border-4 border-white shadow-md text-2xl">
-                        {getInicialNombre(user?.nombre)}
-                      </div>
+                      <Avatar className="w-16 h-16 mx-auto mb-3 border-4 border-white shadow-md" textClass="text-2xl" />
                       <h3 className="font-bold text-slate-900 capitalize">
                         {user?.nombre} {user?.apellido_paterno}
                       </h3>
@@ -184,7 +197,6 @@ const ResidenteLayout = () => {
 
         <main className="flex-1 overflow-y-auto bg-slate-50 p-4 md:p-8">
           <div className="max-w-6xl mx-auto">
-            {/* Lote pasado correctamente en el context */}
             <Outlet context={{ user, fraccionamiento, lote }} />
           </div>
         </main>
