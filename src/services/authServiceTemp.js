@@ -53,9 +53,12 @@ export const deleteUsuario = (id) => api.delete(`/usuarios/${id}`);
 export const getResidentes   = () => api.get("/residentes");
 export const getResidente    = (id) => api.get(`/residentes/${id}`);
 export const createResidente = (data) => api.post("/residentes", data);
-export const updateResidente = (id, data) => api.put(`/residentes/${id}`, data);
+export const updateResidente = (id, data) => api.post(`/residentes/${id}`, data);
 export const deleteResidente = (id) => api.delete(`/residentes/${id}`);
 export const getTipoResidente = (id) => api.get("/tipo_residente");
+// ── Perfil Residente editar──
+export const getPerfil = () => api.get("/perfil");
+export const updatePerfil = (data) => api.post("/perfil", data);
 
 // ── Lotes ──
 export const getLotes = () => api.get("/lotes");
