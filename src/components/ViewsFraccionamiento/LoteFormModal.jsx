@@ -8,8 +8,6 @@ const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
     manzana:       '',
     coordenadas:   null,
     id_statuslote: '',
-    tiene_adeudo:  false,
-    activo:        false,
   });
 
   const [estatusLote, setEstatusLote] = useState([]);
@@ -27,8 +25,6 @@ const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
         manzana:       initialData?.manzana       || '',
         coordenadas:   null,
         id_statuslote: initialData?.id_statuslote || '',
-        tiene_adeudo:  initialData?.tiene_adeudo  ?? false,
-        activo:        initialData?.activo        ?? false,
       });
     }
   }, [isOpen, initialData]);
@@ -112,32 +108,7 @@ const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                 {estatusRadios}
               </div>
             </div>
-
-            <div className="flex gap-6">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  name="tiene_adeudo"
-                  checked={form.tiene_adeudo}
-                  onChange={handleChange}
-                  className="w-4 h-4 accent-[#1632A6]"
-                />
-                <span className="text-sm font-medium text-gray-600">Tiene adeudo</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  name="activo"
-                  checked={form.activo}
-                  onChange={handleChange}
-                  className="w-4 h-4 accent-[#1632A6]"
-                />
-                <span className="text-sm font-medium text-gray-600">Activo</span>
-              </label>
-            </div>
-
           </div>
-
           <button
             onClick={() => onSave(form)}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
