@@ -130,5 +130,11 @@ export const deleteTipoReporte = (id) => api.delete(`/tipo-reporte/${id}`);
 export const getLotesAsignadosConcepto = (id) => api.get(`/conceptos-pago/${id}/lotes-asignados`);
 export const asignarLotesConcepto = (id, data) => api.post(`/conceptos-pago/${id}/asignar-lotes`, data);
 
-//mapeo mapbox
+// ── Plano del fraccionamiento ──
+export const subirPlano = (formData) => api.post("/fraccionamiento/plano", formData, {
+    headers: { "Content-Type": "multipart/form-data" }
+});
+export const updateLoteCoordenadas = (id, coordenadas) => api.put(`/lotes/${id}`, { coordenadas });
+
+// mapeo mapbox (ya no se usará, pero lo dejamos por si acaso)
 export const getClientConfig = () => api.get("/config/client");
