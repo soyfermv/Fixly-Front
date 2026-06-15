@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { getLotes, createLote, updateLote, deleteLote } from '../../services/authServiceTemp';
 import LoteFormModal from './LoteFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
-import { Plus, Pencil, Trash2, Search, UserPlus } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, UserPlus, MapPin } from 'lucide-react';
 import Pagination from '../Paginacion';
 import AsignarPropietarioModal from './AsignarPropiedadModal';
+import PlanoPickerModal from './PlanPickerModal';
 
 const ListadoLotes = () => {
   const [lotes, setLotes] = useState([]);
@@ -16,12 +17,18 @@ const ListadoLotes = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [lotesPerPage, setLotesPerPage] = useState(() => Number(localStorage.getItem('lotes_perPage')) || 5);
   const [isPropietarioOpen, setIsPropietarioOpen] = useState(false);
+  const [isPlanoPickerOpen, setIsPlanoPickerOpen] = useState(false);
+  const [loteRecienCreado, setLoteRecienCreado] = useState(null);
 
   useEffect(() => {
     fetchLotes();
   }, []);
   const handleOpenPropietario = (lote) => { setSelectedLote(lote); setIsPropietarioOpen(true); };
 
+  const handleOpenPlanoPicker = (lote) => {
+    setLoteRecienCreado(lote);
+    setIsPlanoPickerOpen(true);
+  };
   const fetchLotes = async () => {
     try {
       setLoading(true);
@@ -48,12 +55,15 @@ const ListadoLotes = () => {
   const handleSave = async (formData) => {
     try {
       if (modalMode === 'add') {
-        await createLote(formData);
+        const res = await createLote(formData);
+        setIsFormOpen(false);
+        setLoteRecienCreado(res.data.lote); // guarda el lote recién creado
+        setIsPlanoPickerOpen(true);    // abre el picker
       } else {
         await updateLote(selectedLote.id, formData);
+        await fetchLotes();
+        setIsFormOpen(false);
       }
-      await fetchLotes();
-      setIsFormOpen(false);
     } catch (error) {
       console.error('Error al guardar lote:', error);
     }
@@ -128,6 +138,7 @@ const ListadoLotes = () => {
                 <tr key={lote.id} className="bg-gray-50">
                   <td className="py-5 px-6 font-semibold text-gray-700 text-center rounded-l-2xl whitespace-nowrap">
                     {lote.manzana} — Lote {lote.numero}
+                    {lote.coordenadas ? <span title="Ubicado en plano" className="text-violet-500"><MapPin size={14} /></span> : <span title="Sin ubicación en plano" className="text-slate-300"><MapPin size={14} /></span> }
                   </td>
                   <td className="py-5 px-6 text-center whitespace-nowrap">
                     {lote.tiene_adeudo
@@ -158,6 +169,9 @@ const ListadoLotes = () => {
                       <button onClick={() => handleOpenDelete(lote)} className="w-12 h-12 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm">
                         <Trash2 size={16} />
                       </button>
+                      <button onClick={() => handleOpenPlanoPicker(lote)}  className="w-12 h-12 flex items-center justify-center rounded-xl bg-violet-100 hover:bg-violet-500 hover:text-white text-violet-600 transition-all shadow-sm" title="Ubicar en plano">
+                        <MapPin size={16} />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -171,6 +185,8 @@ const ListadoLotes = () => {
       <AsignarPropietarioModal isOpen={isPropietarioOpen} onClose={() => setIsPropietarioOpen(false)} lote={selectedLote} onSave={() => { setIsPropietarioOpen(false); fetchLotes(); }}/>
       <LoteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedLote} onSave={handleSave} />
       <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={`Lote ${selectedLote?.numero} Mza ${selectedLote?.manzana}`} onConfirm={handleConfirmDelete} />
+      <PlanoPickerModal isOpen={isPlanoPickerOpen} lote={loteRecienCreado} onClose={() => { setIsPlanoPickerOpen(false); fetchLotes(); }} onSaved={() => { setIsPlanoPickerOpen(false); fetchLotes(); }}
+/>
     </div>
   );
 };

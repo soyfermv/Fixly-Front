@@ -17,7 +17,6 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
     telefono_contacto: "",
     email_contacto: "",
     id_plan: "",
-    activo: true,
   });
 const timeoutRef = useRef(null);
   const [planes, setPlanes] = useState([]);
@@ -41,7 +40,6 @@ const timeoutRef = useRef(null);
         telefono_contacto: res.data.telefono_contacto || "",
         email_contacto: res.data.email_contacto || "",
         id_plan: res.data.id_plan || "",
-        activo: res.data.activo ?? true,
       }))
       .catch(err => console.error(err));
 
@@ -261,14 +259,6 @@ const timeoutRef = useRef(null);
                   </option>
                 ))}
               </select>
-            </div>
-            <div className="flex items-center gap-3 mt-5">
-              <input type="checkbox" name="activo" id="activo" checked={form.activo}
-                onChange={handleChange} disabled={!editando}
-                className="w-4 h-4 accent-[#1632A6] cursor-pointer" />
-              <label htmlFor="activo" className="text-sm text-gray-500 cursor-pointer select-none">
-                Fraccionamiento activo
-              </label>
             </div>
           </div>
         </div>
