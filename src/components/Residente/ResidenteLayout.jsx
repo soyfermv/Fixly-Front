@@ -6,6 +6,7 @@ import {
 import Logo from "../../assets/logo/logo.png";
 import { logoutService } from "../../services/authServiceTemp";
 import { getInicialNombre } from "../../helpers/helpers";
+import NotificacionesCampana from "./View/Notificaciones/NotificacionesCampana";
 
 const ResidenteLayout = () => {
   const navigate = useNavigate();
@@ -75,7 +76,9 @@ const ResidenteLayout = () => {
 
   return (
     <div className="flex h-screen bg-slate-50 font-sans overflow-hidden">
-      
+
+  
+
       {isOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm"
@@ -141,7 +144,12 @@ const ResidenteLayout = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+
+            {/* ── Campana de notificaciones ── */}
+            <NotificacionesCampana residenteId={user?.id} />
+
+            {/* ── Dropdown de perfil ── */}
             <div className="relative">
               <div
                 onClick={() => setIsProfileOpen(!isProfileOpen)}

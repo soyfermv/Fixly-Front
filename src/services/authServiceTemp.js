@@ -138,3 +138,8 @@ export const updateLoteCoordenadas = (id, coordenadas) => api.put(`/lotes/${id}`
 
 // mapeo mapbox (ya no se usará, pero lo dejamos por si acaso)
 export const getClientConfig = () => api.get("/config/client");
+
+// Notificaciones 
+export const getNotificaciones = () => api.get("/notificaciones");
+export const marcarNotificacionLeida = (id) => api.patch(`/notificaciones/${id}/leer`);
+export const marcarTodasLeidas = () => api.patch("/notificaciones/leer-todas");
