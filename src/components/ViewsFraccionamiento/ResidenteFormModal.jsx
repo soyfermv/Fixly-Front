@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { X, UserPlus, Save } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, UserPlus, Save, Camera } from 'lucide-react';
 
 const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   const isEdit = mode === 'edit';
+  const fileInputRef = useRef(null);
 
   const [form, setForm] = useState({
     nombre: '',
@@ -12,6 +13,9 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
     telefono: '',
     password: ''
   });
+
+  const [fotoPreview, setFotoPreview] = useState(null);
+  const [fotoFile, setFotoFile] = useState(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -23,6 +27,8 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
         telefono: initialData?.telefono || '',
         password: ''
       });
+      setFotoPreview(initialData?.foto_perfil || null);
+      setFotoFile(null);
     }
   }, [isOpen, initialData]);
 
@@ -31,38 +37,59 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
     setForm(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleFotoChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setFotoFile(file);
+    setFotoPreview(URL.createObjectURL(file));
+  };
+
   const handleSubmit = () => {
     if (!form.nombre || !form.email) {
       alert("Nombre y correo son obligatorios");
       return;
     }
 
-    const data = {
-      nombre: form.nombre,
-      apellido_paterno: form.apellido_paterno,
-      apellido_materno: form.apellido_materno,
-      email: form.email,
-      telefono: form.telefono
-    };
-
     if (!isEdit) {
       if (!form.password || form.password.length < 8) {
         alert("La contraseña debe tener al menos 8 caracteres");
         return;
       }
-      data.password = form.password;
-    } else if (form.password) {
-      data.password = form.password;
     }
 
-    onSave(data);
+    const formData = new FormData();
+    formData.append('nombre', form.nombre);
+    formData.append('apellido_paterno', form.apellido_paterno);
+    formData.append('apellido_materno', form.apellido_materno);
+    formData.append('email', form.email);
+    formData.append('telefono', form.telefono);
+
+    if (!isEdit) {
+      formData.append('password', form.password);
+    } else if (form.password) {
+      formData.append('password', form.password);
+    }
+
+    if (fotoFile) {
+      formData.append('foto_perfil', fotoFile);
+    }
+
+    if (isEdit) {
+      formData.append('_method', 'PUT');
+    }
+
+    for (let [key, value] of formData.entries()) {
+      console.log(key, value);
+    }
+
+    onSave(formData);
   };
 
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-      <div className="bg-white rounded-[2rem] p-8 relative w-[95%] max-w-md shadow-2xl border border-gray-100">
+      <div className="bg-white rounded-[2rem] p-8 relative w-[95%] max-w-md shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
         
         <button 
           onClick={onClose} 
@@ -81,14 +108,33 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
             </h3>
           </div>
 
+          {/* FOTO */}
+          <div className="flex flex-col items-center gap-2">
+            <div
+              onClick={() => fileInputRef.current.click()}
+              className="w-24 h-24 rounded-full border-4 border-dashed border-gray-200 flex items-center justify-center cursor-pointer hover:border-blue-300 transition overflow-hidden bg-gray-50"
+            >
+              {fotoPreview ? (
+                <img src={fotoPreview} alt="foto" className="w-full h-full object-cover" />
+              ) : (
+                <Camera size={28} className="text-gray-300" />
+              )}
+            </div>
+            <span className="text-xs text-gray-400">Foto de perfil (opcional)</span>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleFotoChange}
+            />
+          </div>
+
           {/* FORM */}
           <div className="space-y-4">
 
-            {/* Nombre */}
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase ml-2">
-                Nombre
-              </label>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Nombre</label>
               <input 
                 name="nombre"
                 value={form.nombre}
@@ -98,11 +144,8 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
               />
             </div>
 
-            {/* Apellido paterno */}
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase ml-2">
-                Apellido Paterno
-              </label>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Apellido Paterno</label>
               <input 
                 name="apellido_paterno"
                 value={form.apellido_paterno}
@@ -112,11 +155,8 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
               />
             </div>
 
-            {/* Apellido materno */}
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase ml-2">
-                Apellido Materno
-              </label>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Apellido Materno</label>
               <input 
                 name="apellido_materno"
                 value={form.apellido_materno}
@@ -126,11 +166,8 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
               />
             </div>
 
-            {/* Email */}
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase ml-2">
-                Correo Electrónico
-              </label>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Correo Electrónico</label>
               <input 
                 name="email"
                 value={form.email}
@@ -141,11 +178,8 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
               />
             </div>
 
-            {/* Teléfono */}
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase ml-2">
-                Teléfono
-              </label>
+              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Teléfono</label>
               <input 
                 name="telefono"
                 value={form.telefono}
@@ -155,22 +189,19 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
               />
             </div>
 
-          {/* Password SOLO EN CREAR */}
-          {!isEdit && (
-            <div>
-              <label className="text-xs font-bold text-gray-400 uppercase ml-2">
-                Contraseña
-              </label>
-              <input 
-                name="password"
-                value={form.password}
-                onChange={handleChange}
-                type="password"
-                className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                placeholder="********"
-              />
-            </div>
-          )}
+            {!isEdit && (
+              <div>
+                <label className="text-xs font-bold text-gray-400 uppercase ml-2">Contraseña</label>
+                <input 
+                  name="password"
+                  value={form.password}
+                  onChange={handleChange}
+                  type="password"
+                  className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
+                  placeholder="********"
+                />
+              </div>
+            )}
 
           </div>
 

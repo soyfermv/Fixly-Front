@@ -53,9 +53,12 @@ export const deleteUsuario = (id) => api.delete(`/usuarios/${id}`);
 export const getResidentes   = () => api.get("/residentes");
 export const getResidente    = (id) => api.get(`/residentes/${id}`);
 export const createResidente = (data) => api.post("/residentes", data);
-export const updateResidente = (id, data) => api.put(`/residentes/${id}`, data);
+export const updateResidente = (id, data) => api.post(`/residentes/${id}`, data);
 export const deleteResidente = (id) => api.delete(`/residentes/${id}`);
 export const getTipoResidente = (id) => api.get("/tipo_residente");
+// ── Perfil Residente editar──
+export const getPerfil = () => api.get("/perfil");
+export const updatePerfil = (data) => api.post("/perfil", data);
 
 // ── Lotes ──
 export const getLotes = () => api.get("/lotes");
@@ -127,5 +130,11 @@ export const deleteTipoReporte = (id) => api.delete(`/tipo-reporte/${id}`);
 export const getLotesAsignadosConcepto = (id) => api.get(`/conceptos-pago/${id}/lotes-asignados`);
 export const asignarLotesConcepto = (id, data) => api.post(`/conceptos-pago/${id}/asignar-lotes`, data);
 
-//mapeo mapbox
+// ── Plano del fraccionamiento ──
+export const subirPlano = (formData) => api.post("/fraccionamiento/plano", formData, {
+    headers: { "Content-Type": "multipart/form-data" }
+});
+export const updateLoteCoordenadas = (id, coordenadas) => api.put(`/lotes/${id}`, { coordenadas });
+
+// mapeo mapbox (ya no se usará, pero lo dejamos por si acaso)
 export const getClientConfig = () => api.get("/config/client");

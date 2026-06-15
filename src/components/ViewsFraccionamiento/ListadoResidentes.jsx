@@ -27,22 +27,17 @@ const ListadoResidentes = () => {
   const currentResidentes = residentes.slice(indexOfFirst, indexOfLast);
   const totalPages = Math.ceil(residentes.length / residentesPerPage);
 
-  
-const fetchResidentes = async () => {
-  try {
-    const res = await getResidentes();
-    console.log("RESPUESTA COMPLETA:", res);
-
-    const data = Array.isArray(res.data) ? res.data : res.data.data ?? [];
-    console.log("DATA FINAL:", data);
-
-    setResidentes(data);
-  } catch (error) {
-    console.error(error);
-  } finally {
-    setLoading(false);
-  }
-};
+  const fetchResidentes = async () => {
+    try {
+      const res = await getResidentes();
+      const data = Array.isArray(res.data) ? res.data : res.data.data ?? [];
+      setResidentes(data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchResidentes();
@@ -71,19 +66,14 @@ const fetchResidentes = async () => {
     setIsDeleteOpen(true);
   };
 
-  // 🔥 SAVE CORREGIDO
   const handleSave = async (data) => {
     try {
       if (modalMode === 'edit') {
-        await updateResidente(selectedResidente.id, {
-          ...data,
-          id_rol: 2
-        });
+        data.append('id_rol', 2);
+        await updateResidente(selectedResidente.id, data);
       } else {
-        await createResidente({
-          ...data,
-          id_rol: 2 // 🔥 CLAVE
-        });
+        data.append('id_rol', 2);
+        await createResidente(data);
       }
 
       await fetchResidentes();
@@ -94,7 +84,6 @@ const fetchResidentes = async () => {
     }
   };
 
-  // 🔥 DELETE REAL
   const handleConfirmDelete = async () => {
     try {
       await deleteResidente(selectedResidente.id);
@@ -122,13 +111,13 @@ const fetchResidentes = async () => {
           <button onClick={handleOpenAdd} className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base">
             Agregar residente <UserPlus size={18} />
           </button>
-
         </div>
+
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-3 text-center min-w-[900px]">
             <thead>
               <tr className="text-gray-600 text-xs md:text-sm font-bold uppercase tracking-wider">
-                <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Nombre</th>
+                <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Residente</th>
                 <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Correo</th>
                 <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Fraccionamiento</th>
                 <th className="py-2 md:py-3 px-6 bg-gray-50 rounded-xl whitespace-nowrap">Lote</th>
@@ -141,14 +130,31 @@ const fetchResidentes = async () => {
             <tbody>
               {currentResidentes.map((res) => (
                 <tr key={res.id} className="bg-gray-50 group">
-                  <td className="py-2 md:py-5 px-6 font-semibold text-gray-700 whitespace-nowrap rounded-l-2xl">{res.nombre}</td>
-                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap"><div className="flex items-center justify-center gap-2">
+                  <td className="py-2 md:py-5 px-6 font-semibold text-gray-700 whitespace-nowrap rounded-l-2xl">
+                    <div className="flex items-center gap-3">
+                      {res.foto_perfil ? (
+                        <img
+                          src={res.foto_perfil}
+                          alt={res.nombre}
+                          className="w-10 h-10 rounded-full object-cover shrink-0 border border-gray-200"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-[#1632A6] flex items-center justify-center text-white font-bold text-sm shrink-0">
+                          {res.nombre?.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <span>{res.nombre}</span>
+                    </div>
+                  </td>
+                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
+                    <div className="flex items-center justify-center gap-2">
                       <Mail size={14} className="text-gray-400" />
                       {res.email}
-                    </div></td>
+                    </div>
+                  </td>
                   <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.fraccionamiento}</td>
                   <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.vivienda}</td>
-                  <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap rounded-l-2xl">
+                  <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap">
                     <span className="bg-gray-100 text-gray-700 px-6 py-2 rounded-full font-medium text-sm whitespace-nowrap inline-block">
                       {res.tipousuario}
                     </span>
