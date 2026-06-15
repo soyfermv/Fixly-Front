@@ -76,7 +76,7 @@ const SeguimientoReporte = () => {
       if (imagen) fd.append("imagen", imagen);
 
       await createSeguimiento(fd);
-
+      window.dispatchEvent(new CustomEvent('actualizar-notificaciones'));
       setNuevoComentario("");
       setNuevoEstatus("en_proceso");
       setImagen(null);
