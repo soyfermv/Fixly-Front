@@ -34,7 +34,6 @@ import PagosResidente from "./Residente/View/Pagos/PagosResidente";
 import PerfilResidente from "./Residente/View/Perfil/PerfilResidente";
 import SeguimientoReporteResidente from "./Residente/View/Reportes/SeguimientoReporteResidente";
 
-
 function App() {
   return (
     <BrowserRouter>

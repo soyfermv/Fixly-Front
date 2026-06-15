@@ -61,7 +61,13 @@ const AvisoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
       setLoading(true);
       setError('');
 
-      await onSave(form);
+      const payload = {
+        ...form,
+        fecha_expiracion: form.fecha_expiracion || null,
+        id_rol: form.id_rol || null,
+      };
+
+      await onSave(payload);
 
     } catch (err) {
       console.error(err);

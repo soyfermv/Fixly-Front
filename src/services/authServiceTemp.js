@@ -132,3 +132,8 @@ export const asignarLotesConcepto = (id, data) => api.post(`/conceptos-pago/${id
 
 //mapeo mapbox
 export const getClientConfig = () => api.get("/config/client");
+
+// Notificaciones 
+export const getNotificaciones = () => api.get("/notificaciones");
+export const marcarNotificacionLeida = (id) => api.patch(`/notificaciones/${id}/leer`);
+export const marcarTodasLeidas = () => api.patch("/notificaciones/leer-todas");
