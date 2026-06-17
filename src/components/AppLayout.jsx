@@ -9,6 +9,7 @@ import IconReportes from "../assets/Carpeta-icons/icon-reportes.png";
 import MenuDesplegable from "./MenuDesplegable";
 import { logoutService } from "../services/authServiceTemp";
 import { getInicialNombre } from "../helpers/helpers";
+import NotificacionesCampana from "./Residente/View/Notificaciones/NotificacionesCampana";
 
 const DashboardLayout = () => {
   const navigate = useNavigate();
@@ -184,6 +185,18 @@ const DashboardLayout = () => {
           </div>
 
           <div className="flex items-center gap-5">
+            <NotificacionesCampana
+              rutasTipo={{
+                reporte: "/reportes",
+                aviso: "/home",
+                pago: "/concepto/pagos",
+              }}
+              etiquetasBoton={{
+                reporte: "Ver reportes →",
+                aviso: "Ver avisos →",
+                pago: "Ver pagos →",
+              }}
+            />
             <div className="relative">
               <div
                 onClick={() => setIsProfileOpen(!isProfileOpen)}

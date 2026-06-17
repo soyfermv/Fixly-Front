@@ -7,17 +7,6 @@ import { getNotificaciones, marcarNotificacionLeida, marcarTodasLeidas } from ".
 
 const POLLING_INTERVAL = 5_000;
 
-const RUTAS_TIPO = {
-  reporte: "/residente/reportes",
-  aviso:   "/residente/home",
-  pago:    "/residente/pagos",
-};
-
-const ETIQUETAS_BOTON = {
-  reporte: "Ver mis reportes →",
-  aviso:   "Ver avisos →",
-  pago:    "Ver mis pagos →",
-};
 
 async function fetchNotificaciones() {
   const res = await getNotificaciones();
@@ -35,7 +24,7 @@ async function marcarTodasLeidasAPI() {
 // Referencia global al navigate para usarlo dentro del hook
 const navigateRef = { current: null };
 
-function useNotificaciones() {
+function useNotificaciones(rutasTipo, etiquetasBoton) {
   const [notificaciones, setNotificaciones] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
@@ -44,9 +33,9 @@ function useNotificaciones() {
   const noLeidas = notificaciones.filter((n) => !n.leida).length;
 
   const lanzarToast = useCallback((n) => {
-    const ruta = RUTAS_TIPO[n.tipo] ?? "/residente/home";
+    const ruta = rutasTipo[n.tipo] ?? "/home";
     const boton = {
-      title: ETIQUETAS_BOTON[n.tipo] ?? "Ver →",
+      title: etiquetasBoton[n.tipo] ?? "Ver →",
       onClick: () => navigateRef.current?.(ruta),
     };
     const opts = {
@@ -72,7 +61,7 @@ function useNotificaciones() {
       const data = await fetchNotificaciones();
 
       if (esPolling) {
-        data.filter((n) => !prevIdsRef.current.has(n.id)).forEach(lanzarToast);
+        data.filter((n) => !prevIdsRef.current.has(n.id)).forEach((n) => lanzarToast(n, etiquetasBoton));
       }
 
       prevIdsRef.current = new Set(data.map((n) => n.id));
@@ -250,18 +239,18 @@ function NotificacionesPanel({ notificaciones, noLeidas, cargando, error, onMarc
   );
 }
 
-export default function NotificacionesCampana({ residenteId }) {
+  export default function NotificacionesCampana({ rutasTipo, etiquetasBoton }) {
   const [abierto, setAbierto] = useState(false);
   const navigate = useNavigate();
 
   // Guardamos navigate en la ref global para que el hook pueda usarlo
   navigateRef.current = navigate;
 
-  const { notificaciones, noLeidas, cargando, error, marcarLeida, marcarTodasLeidas } = useNotificaciones();
-
+  const { notificaciones, noLeidas, cargando, error, marcarLeida, marcarTodasLeidas } =
+    useNotificaciones(rutasTipo, etiquetasBoton);
   const handleNavegar = (tipo) => {
     setAbierto(false);
-    navigate(RUTAS_TIPO[tipo] ?? "/residente/home");
+    navigate(rutasTipo[tipo] ?? "/home");
   };
 
   return (
