@@ -147,8 +147,18 @@ const ResidenteLayout = () => {
           <div className="flex items-center gap-3">
 
             {/* ── Campana de notificaciones ── */}
-            <NotificacionesCampana residenteId={user?.id} />
-
+              <NotificacionesCampana
+                rutasTipo={{
+                  reporte: "/residente/reportes",
+                  aviso: "/residente/home",
+                  pago: "/residente/pagos",
+                }}
+                etiquetasBoton={{
+                  reporte: "Ver mis reportes →",
+                  aviso: "Ver avisos →",
+                  pago: "Ver mis pagos →",
+                }}
+                />
             {/* ── Dropdown de perfil ── */}
             <div className="relative">
               <div
