@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Plus, DollarSign, MessageCircle, ArrowUpRight, ShieldAlert } from "lucide-react";
 import portadaResi from "../../../assets/portada-residentes/portadaResi.png";
 import NuevoReporteModal from "./Reportes/NuevoReporteModal";
+import RealizarPagoModal from "./Pagos/RealizarPagoModal";
 
 const HomeResidente = () => {
   // Quitamos los useState locales de user/fraccionamiento y usamos el contexto
@@ -10,12 +11,12 @@ const HomeResidente = () => {
 
   const [showPanico, setShowPanico] = useState(false);
   const [isReporteModalOpen, setIsReporteModalOpen] = useState(false);
-  // ... otros estados de modales iguales
-
+  const [isPagoModalOpen, setIsPagoModalOpen] = useState(false);
+  
   const actions = [
     { title: "Botón de pánico", subtitle: "Emergencias 24/7", icon: ShieldAlert, color: "bg-[#E53E3E]", shadow: "shadow-red-200", action: () => setShowPanico(true) },
     { title: "Nuevo reporte", subtitle: "Gestión de fallas", icon: Plus, color: "bg-[#1A56DB]", shadow: "shadow-blue-200", action: () => setIsReporteModalOpen(true) },
-    { title: "Realizar pago", subtitle: "Cuotas y servicios", icon: DollarSign, color: "bg-[#1E8449]", shadow: "shadow-green-200", action: () => { } },
+    { title: "Realizar pago", subtitle: "Cuotas y servicios", icon: DollarSign, color: "bg-[#1E8449]", shadow: "shadow-green-200", action: () => setIsPagoModalOpen(true) },
     { title: "Contacto", subtitle: "Atención admin", icon: MessageCircle, color: "bg-[#17A589]", shadow: "shadow-teal-200", action: () => { } }
   ];
 
@@ -36,7 +37,19 @@ const HomeResidente = () => {
       {/* Grid de Acciones con tu diseño exacto */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {actions.map((btn, idx) => (
-          <button key={idx} onClick={btn.action} className={`group relative flex flex-col items-start p-8 rounded-[2rem] transition-all duration-300 hover:-translate-y-2 ${btn.color} text-white shadow-xl ${btn.shadow}`}>
+          <button 
+            key={idx} 
+            onClick={() => {
+              if (btn.title === "Realizar pago") {
+                setIsPagoModalOpen(true);
+              } else if (btn.title === "Nuevo reporte") {
+                setIsReporteModalOpen(true);
+              } else {
+                btn.action();
+              }
+            }} 
+            className={`group relative flex flex-col items-start p-8 rounded-[2rem] transition-all duration-300 hover:-translate-y-2 ${btn.color} text-white shadow-xl ${btn.shadow}`}
+          >
             <ArrowUpRight className="absolute top-6 right-6 w-5 h-5 opacity-0 group-hover:opacity-40 transition-opacity" />
             <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-white/20 mb-6"><btn.icon size={28} strokeWidth={2.5} /></div>
             <div className="text-left">
@@ -55,6 +68,12 @@ const HomeResidente = () => {
         user={user}
         lote={lote}
         fraccionamiento={fraccionamiento}
+      />
+
+      <RealizarPagoModal
+        isOpen={isPagoModalOpen}
+        onClose={() => setIsPagoModalOpen(false)}
+        onSubmit={() => setIsPagoModalOpen(false)}
       />
     </div>
   );

@@ -1,38 +1,156 @@
-import React, { useState } from "react";
-import { X, DollarSign, CreditCard, Landmark } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { X, DollarSign, CreditCard, Landmark, AlertCircle, Loader2 } from "lucide-react";
+import api from "../../../../services/Api";
 
 const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
-  const [formData, setFormData] = useState({
-    monto: "", // Iniciamos vacío para que el usuario escriba
-    concepto: "Mantenimiento Mensual",
-    metodo: "Tarjeta"
+  const [listaLotes, setListaLotes] = useState([]);
+  const [loteSeleccionado, setLoteSeleccionado] = useState("");
+  const [cargosPendientes, setCargosPendientes] = useState([]);
+  const [loadingCargos, setLoadingCargos] = useState(false);
+  const [cargoActual, setCargoActual] = useState(null);
+  const [loadingSubmit, setLoadingSubmit] = useState(false);
+  const [error, setError] = useState("");
+
+  const [form, setForm] = useState({
+    id_cargo: "",
+    monto: "",
+    metodo_pago: "Tarjeta",
+    referencia: "",
+    concepto_info: ""
   });
+
+  useEffect(() => {
+    if (isOpen) {
+      obtenerLotesDesdeStorage();
+    } else {
+      resetForm();
+    }
+  }, [isOpen]);
+
+  const resetForm = () => {
+    setForm({ id_cargo: "", monto: "", metodo_pago: "Tarjeta", referencia: "", concepto_info: "" });
+    setCargoActual(null);
+    setLoteSeleccionado("");
+    setCargosPendientes([]);
+    setError("");
+  };
+
+  const obtenerLotesDesdeStorage = () => {
+    try {
+      const dataLote = JSON.parse(localStorage.getItem("lote"));
+      if (!dataLote) {
+        setError("No se encontró información de tus propiedades.");
+        return;
+      }
+      const arrayLotes = Array.isArray(dataLote) ? dataLote : [dataLote];
+      setListaLotes(arrayLotes);
+
+      if (arrayLotes.length === 1) {
+        const idUnico = arrayLotes[0].id_lote;
+        setLoteSeleccionado(idUnico);
+        fetchCargosDelLote(idUnico);
+      }
+    } catch (err) {
+      console.error("Error al leer el localStorage:", err);
+      setError("Error de sincronización de datos de usuario.");
+    }
+  };
+
+  const handleLoteChange = (e) => {
+    const idLote = e.target.value;
+    setLoteSeleccionado(idLote);
+    setCargoActual(null);
+    setForm({ ...form, id_cargo: "", monto: "", concepto_info: "" });
+    
+    if (idLote) {
+      fetchCargosDelLote(Number(idLote));
+    } else {
+      setCargosPendientes([]);
+    }
+  };
+
+  const fetchCargosDelLote = async (idLote) => {
+    setLoadingCargos(true);
+    setError("");
+    try {
+      const res = await api.get("/cargos");
+      const pendientes = res.data.filter(
+        (c) => c.id_lote === idLote && c.estatus !== "pagado"
+      );
+      setCargosPendientes(pendientes);
+    } catch (err) {
+      console.error("Error al cargar cargos:", err);
+      setError("Error al cargar las deudas del lote seleccionado.");
+    } finally {
+      setLoadingCargos(false);
+    }
+  };
+
+  const handleCargoChange = (e) => {
+    const id = e.target.value;
+    const cargoSelected = cargosPendientes.find((c) => c.id === parseInt(id));
+
+    if (cargoSelected) {
+      setCargoActual(cargoSelected);
+      setForm({
+        ...form,
+        id_cargo: id,
+        monto: String(cargoSelected.total_a_pagar),
+        concepto_info: cargoSelected.concepto_pago?.nombre ?? "Comisión por reporte"
+      });
+    } else {
+      setCargoActual(null);
+      setForm({ ...form, id_cargo: "", monto: "", concepto_info: "" });
+    }
+  };
+
+  const handleMontoChange = (e) => {
+    const val = e.target.value;
+    if (!form.id_cargo) {
+      if (/^\d*\.?\d{0,2}$/.test(val)) {
+        setForm({ ...form, monto: val });
+      }
+    }
+  };
+
+  const handleFormSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!form.monto || parseFloat(form.monto) <= 0) {
+      setError("Por favor ingresa un monto válido.");
+      return;
+    }
+
+    setLoadingSubmit(true);
+    try {
+      const payload = {
+        id_cargo: Number(form.id_cargo),
+        monto: parseFloat(form.monto),
+        metodo_pago: form.metodo_pago,
+        referencia: form.referencia || null,
+        fecha_pago: new Date().toISOString().slice(0, 19).replace("T", " ")
+      };
+
+      await api.post("/pagos", payload);
+      onSubmit();
+      onClose();
+    } catch (err) {
+      console.error("Error al registrar pago:", err);
+      setError("No se pudo procesar el registro del pago. Intenta de nuevo.");
+    } finally {
+      setLoadingSubmit(false);
+    }
+  };
 
   if (!isOpen) return null;
 
-  const handleMontoChange = (e) => {
-    // Solo permitimos números y un punto decimal
-    const val = e.target.value;
-    if (/^\d*\.?\d{0,2}$/.test(val)) {
-      setFormData({ ...formData, monto: val });
-    }
-  };
-
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    if (!formData.monto || parseFloat(formData.monto) <= 0) {
-      alert("Por favor ingresa un monto válido");
-      return;
-    }
-    onSubmit(formData);
-    onClose();
-  };
+  const tieneRecargoAplicado = cargoActual && parseFloat(cargoActual.total_a_pagar) > parseFloat(cargoActual.monto);
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="bg-white w-full max-w-md rounded-[2.5rem] shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-300">
         
-        {/* Header - Azul Fixly */}
         <div className="bg-[#1e3a6e] p-6 text-white flex justify-between items-center">
           <div className="flex items-center gap-3">
             <div className="bg-white/20 p-2 rounded-xl">
@@ -40,47 +158,112 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
             </div>
             <h3 className="font-bold text-lg">Realizar pago</h3>
           </div>
-          <button onClick={onClose} className="hover:bg-white/10 p-2 rounded-full transition-colors">
+          <button type="button" onClick={onClose} className="hover:bg-white/10 p-2 rounded-full transition-colors">
             <X size={24} />
           </button>
         </div>
 
-        {/* Formulario */}
-        <form onSubmit={handleFormSubmit} className="p-8 space-y-6">
+        <form onSubmit={handleFormSubmit} className="p-8 space-y-5 max-h-[80vh] overflow-y-auto">
           
-          {/* Input de Monto Estilizado */}
-          <div className="bg-gray-50 rounded-3xl p-6 text-center border-2 border-dashed border-gray-200 focus-within:border-[#1e8449] transition-all">
+          {error && <p className="text-red-500 text-sm text-center font-semibold">{error}</p>}
+
+          <div>
+            <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 ml-1">
+              Seleccionar Propiedad / Lote
+            </label>
+            <select
+              name="lote_selector"
+              required
+              value={loteSeleccionado}
+              onChange={handleLoteChange}
+              disabled={listaLotes.length <= 1}
+              className="w-full px-5 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-[#1e3a6e] outline-none text-gray-700 appearance-none cursor-pointer font-medium disabled:opacity-70"
+            >
+              {listaLotes.length > 1 && <option value="">Selecciona a qué lote corresponde...</option>}
+              {listaLotes.map((l) => {
+                const textoManzana = l.manzana || l.id_manzana ? `Mz. ${l.manzana || l.id_manzana}` : "";
+                const textoLote = l.numero ? `Lote ${l.numero}` : `Lote ID: ${l.id_lote}`;
+                const labelCompleto = textoManzana ? `${textoManzana} — ${textoLote}` : textoLote;
+                const fraccionamientoNombre = l.fraccionamiento?.nombre ? ` (${l.fraccionamiento.nombre})` : "";
+                return (
+                  <option key={l.id_lote} value={l.id_lote}>
+                    {labelCompleto}{fraccionamientoNombre}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 ml-1">
+              Cuenta / Cargo Pendiente
+            </label>
+            {loadingCargos ? (
+              <div className="flex items-center gap-2 py-3 px-5 bg-gray-50 rounded-2xl">
+                <Loader2 className="animate-spin text-[#1e3a6e]" size={16} />
+                <span className="text-sm text-gray-500 font-medium">Buscando deudas...</span>
+              </div>
+            ) : (
+              <select
+                name="id_cargo"
+                required
+                disabled={!loteSeleccionado}
+                value={form.id_cargo}
+                onChange={handleCargoChange}
+                className="w-full px-5 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-[#1e3a6e] outline-none text-gray-700 appearance-none cursor-pointer font-medium disabled:opacity-50"
+              >
+                <option value="">
+                  {!loteSeleccionado ? "Primero selecciona un lote..." : "Selecciona un cobro pendiente..."}
+                </option>
+                {cargosPendientes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.concepto_pago?.nombre ?? "Comisión por reporte"} — ${c.total_a_pagar}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          {form.id_cargo && tieneRecargoAplicado && (
+            <div className="p-4 rounded-2xl border bg-amber-50 border-amber-100 flex items-center gap-2 text-amber-700 font-bold text-[11px] uppercase tracking-wide animate-in fade-in">
+              <AlertCircle size={14} className="text-amber-600 shrink-0" />
+              <span>Incluye recargo por vencimiento (${cargoActual.monto_recargo})</span>
+            </div>
+          )}
+
+          <div className={`rounded-3xl p-5 text-center border-2 border-dashed transition-all ${
+            tieneRecargoAplicado 
+              ? "bg-amber-50/40 border-amber-200 text-amber-700 focus-within:border-amber-500" 
+              : "bg-gray-50 border-gray-200 text-[#1e8449] focus-within:border-[#1e8449]"
+          }`}>
             <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Monto a pagar</p>
-            <div className="flex items-center justify-center text-[#1e8449]">
+            <div className="flex items-center justify-center">
               <span className="text-2xl font-bold mr-1">$</span>
               <input
                 type="number"
                 step="0.01"
                 placeholder="0.00"
-                value={formData.monto}
+                required
+                disabled={!!form.id_cargo}
+                value={form.monto}
                 onChange={handleMontoChange}
-                className="bg-transparent text-4xl font-black w-full text-center outline-none border-none focus:ring-0 placeholder:text-gray-300"
-                autoFocus
+                className="bg-transparent text-4xl font-black w-full text-center outline-none border-none focus:ring-0 placeholder:text-gray-300 disabled:text-gray-700"
               />
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 ml-1">
-              Concepto
+              Referencia / Folio
             </label>
-            <select
-              name="concepto"
-              value={formData.concepto}
-              className="w-full px-5 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-[#1e3a6e] outline-none text-gray-700 appearance-none cursor-pointer"
-              onChange={(e) => setFormData({...formData, concepto: e.target.value})}
-            >
-              <option value="Mantenimiento Mensual">Mantenimiento Mensual</option>
-              <option value="Mantenimiento Anual">Mantenimiento Anual</option>
-              <option value="Seguridad y Vigilancia">Seguridad y Vigilancia</option>
-              <option value="Cuota Extraordinaria">Cuota Extraordinaria</option>
-              <option value="Multa / Recargo">Multa / Recargo</option>
-            </select>
+            <input
+              type="text"
+              name="referencia"
+              value={form.referencia}
+              onChange={(e) => setForm({ ...form, referencia: e.target.value })}
+              placeholder="Ej. # de transferencia o folio"
+              className="w-full px-5 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-[#1e3a6e] outline-none text-gray-700 font-medium"
+            />
           </div>
 
           <div>
@@ -90,41 +273,42 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setFormData({...formData, metodo: 'Tarjeta'})}
+                onClick={() => setForm({ ...form, metodo_pago: "Tarjeta" })}
                 className={`flex items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all ${
-                  formData.metodo === 'Tarjeta' ? "border-[#1e3a6e] bg-blue-50 text-[#1e3a6e]" : "border-gray-100 text-gray-400"
+                  form.metodo_pago === "Tarjeta" 
+                    ? "border-[#1e3a6e] bg-blue-50 text-[#1e3a6e]" 
+                    : "border-gray-100 text-gray-400 hover:bg-gray-50/50"
                 }`}
               >
                 <CreditCard size={18} />
                 <span className="text-sm font-bold">Tarjeta</span>
               </button>
+              
               <button
                 type="button"
-                onClick={() => setFormData({...formData, metodo: 'Transferencia'})}
+                onClick={() => setForm({ ...form, metodo_pago: "Transferencia" })}
                 className={`flex items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all ${
-                  formData.metodo === 'Transferencia' ? "border-[#1e3a6e] bg-blue-50 text-[#1e3a6e]" : "border-gray-100 text-gray-400"
+                  form.metodo_pago === "Transferencia" 
+                    ? "border-[#1e3a6e] bg-blue-50 text-[#1e3a6e]" 
+                    : "border-gray-100 text-gray-400 hover:bg-gray-50/50"
                 }`}
               >
                 <Landmark size={18} />
-                <span className="text-sm font-bold">SPEI</span>
+                <span className="text-sm font-bold">SPEI / Banco</span>
               </button>
             </div>
           </div>
 
-          {/* Botones */}
-          <div className="flex flex-col gap-3 pt-2">
+          <div className="flex flex-col gap-2 pt-2">
             <button
               type="submit"
-              className="w-full bg-[#1e8449] text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-[#166534] active:scale-95 transition-all shadow-lg"
+              disabled={loadingSubmit || !form.id_cargo || !form.metodo_pago}
+              className="w-full bg-[#1e8449] text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-[#166534] active:scale-95 transition-all shadow-lg disabled:opacity-50"
             >
-              <DollarSign size={20} />
-              Confirmar Pago
+              {loadingSubmit ? <Loader2 className="animate-spin" size={20} /> : <DollarSign size={20} />}
+              {loadingSubmit ? "Procesando..." : "Confirmar Pago"}
             </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-full text-gray-400 py-2 text-sm font-semibold hover:text-gray-600 transition-colors"
-            >
+            <button type="button" onClick={onClose} className="w-full text-gray-400 py-2 text-sm font-semibold hover:text-gray-600 transition-colors">
               Cancelar
             </button>
           </div>
