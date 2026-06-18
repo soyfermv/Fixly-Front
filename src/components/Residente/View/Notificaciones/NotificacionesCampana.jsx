@@ -75,7 +75,7 @@ function useNotificaciones(rutasTipo, etiquetasBoton) {
   }, [lanzarToast]);
 
   useEffect(() => { cargar(false); }, [cargar]);
-  useEffect(() => {
+  useEffect(() => {  
     const interval = setInterval(() => cargar(true), POLLING_INTERVAL);
     return () => clearInterval(interval);
   }, [cargar]);
