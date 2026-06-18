@@ -162,8 +162,8 @@ const SeguimientoReporte = () => {
               {reporte.lote ? ` — Mza ${reporte.lote.manzana}, Lote ${reporte.lote.numero}` : ""}
             </p>
             <div className="bg-gray-50 p-4 rounded-2xl mt-4 border border-gray-100">
-              <p className="text-gray-600 leading-relaxed italic">
-                "{reporte?.descripcion}"
+              <p className="text-gray-800 leading-relaxed font-normal text-lg">
+                {reporte?.descripcion}
               </p>
             </div>
 

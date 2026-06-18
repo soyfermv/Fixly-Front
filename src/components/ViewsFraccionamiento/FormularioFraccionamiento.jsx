@@ -1,4 +1,4 @@
-import React, { useState, useEffect,useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Save, Building2, Pencil } from "lucide-react";
 import { getFraccionamiento, updateFraccionamiento, getPlanes } from "../../services/authServiceTemp";
 import { getCodigosPostales } from "../../services/authServiceTemp";
@@ -6,7 +6,6 @@ import { getCodigosPostales } from "../../services/authServiceTemp";
 const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
   const [form, setForm] = useState({
-    
     nombre: "",
     calle: "",
     num_exterior: "",
@@ -16,14 +15,15 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
     codigo_postal: "",
     telefono_contacto: "",
     email_contacto: "",
+    telefono_emergencia: "",
     id_plan: "",
   });
-const timeoutRef = useRef(null);
+
+  const timeoutRef = useRef(null);
   const [planes, setPlanes] = useState([]);
   const [editando, setEditando] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mensaje, setMensaje] = useState("");
-
   const [colonias, setColonias] = useState([]);
   const [loadingCP, setLoadingCP] = useState(false);
 
@@ -39,6 +39,7 @@ const timeoutRef = useRef(null);
         codigo_postal: res.data.codigo_postal || "",
         telefono_contacto: res.data.telefono_contacto || "",
         email_contacto: res.data.email_contacto || "",
+        telefono_emergencia: res.data.telefono_emergencia || "",
         id_plan: res.data.id_plan || "",
       }))
       .catch(err => console.error(err));
@@ -54,30 +55,23 @@ const timeoutRef = useRef(null);
     setForm({ ...form, [name]: newValue });
 
     if (name === "codigo_postal") {
-  if (timeoutRef.current) clearTimeout(timeoutRef.current);
-
-  timeoutRef.current = setTimeout(() => {
-    buscarCodigoPostal(value);
-  }, 500);
-}
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => {
+        buscarCodigoPostal(value);
+      }, 500);
+    }
   };
 
   const buscarCodigoPostal = async (cp) => {
-    if (cp.length !== 5) { 
-  setColonias([]); 
-  setForm(prev => ({
-    ...prev,
-    estado: "",
-    municipio: "",
-    colonia: ""
-  }));
-  return; 
+    if (cp.length !== 5) {
+      setColonias([]);
+      setForm(prev => ({ ...prev, estado: "", municipio: "", colonia: "" }));
+      return;
     }
     setLoadingCP(true);
     try {
       const res = await getCodigosPostales(cp);
       const data = res.data;
-
       setColonias(data.colonias ?? []);
       setForm(prev => ({
         ...prev,
@@ -132,7 +126,8 @@ const timeoutRef = useRef(null);
             <Building2 size={20} />
           </div>
           <div>
-            <p className="text-xs text-gray-600 mb-0.5">En este apartado deberás completar los datos de tu fraccionamiento y gestionar tu plan.</p>            <h2 className="text-base font-semibold text-gray-700 leading-tight">
+            <p className="text-xs text-gray-600 mb-0.5">En este apartado deberás completar los datos de tu fraccionamiento y gestionar tu plan.</p>
+            <h2 className="text-base font-semibold text-gray-700 leading-tight">
               {form.nombre || "Fraccionamiento"}
             </h2>
             <span className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded-md mt-1
@@ -158,6 +153,7 @@ const timeoutRef = useRef(null);
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-6">
 
+        {/* Identificación */}
         <div className="mb-6">
           {sectionTitle("Identificación")}
           <div>
@@ -168,6 +164,7 @@ const timeoutRef = useRef(null);
           </div>
         </div>
 
+        {/* Dirección */}
         <div className="mb-6">
           {sectionTitle("Dirección")}
           <div className="grid grid-cols-1 gap-4">
@@ -227,11 +224,12 @@ const timeoutRef = useRef(null);
           </div>
         </div>
 
+        {/* Contacto */}
         <div className="mb-6">
           {sectionTitle("Contacto")}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>Teléfono</label>
+              <label className={labelClass}>Teléfono de contacto</label>
               <input type="tel" name="telefono_contacto" value={form.telefono_contacto} onChange={handleChange}
                 disabled={!editando} placeholder="(999) 123-4567"
                 className={inputClass(!editando)} />
@@ -245,6 +243,23 @@ const timeoutRef = useRef(null);
           </div>
         </div>
 
+        {/* Emergencias */}
+        <div className="mb-6">
+          {sectionTitle("Emergencias")}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className={labelClass}>Teléfono de emergencia</label>
+              <input type="tel" name="telefono_emergencia" value={form.telefono_emergencia} onChange={handleChange}
+                disabled={!editando} placeholder="(999) 911-0000"
+                className={inputClass(!editando)} />
+              <p className="text-xs text-gray-400 mt-1 ml-1">
+                Este número se usará en el botón de pánico de los residentes.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Configuración */}
         <div className="mb-8">
           {sectionTitle("Configuración")}
           <div className="grid grid-cols-2 gap-4 items-center">
