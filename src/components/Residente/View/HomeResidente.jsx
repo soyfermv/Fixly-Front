@@ -1,18 +1,19 @@
-import { useNavigate, useOutletContext } from "react-router-dom"; // Agregado useOutletContext
+import { useOutletContext } from "react-router-dom";
 import { useState } from "react";
 import { Plus, DollarSign, MessageCircle, ArrowUpRight, ShieldAlert } from "lucide-react";
 import portadaResi from "../../../assets/portada-residentes/portadaResi.png";
 import NuevoReporteModal from "./Reportes/NuevoReporteModal";
 import RealizarPagoModal from "./Pagos/RealizarPagoModal";
+import BotonPanicoModal from "./BotonPanico/BotonPanicoModal";
 
 const HomeResidente = () => {
-  // Quitamos los useState locales de user/fraccionamiento y usamos el contexto
   const { user, fraccionamiento, lote } = useOutletContext();
 
   const [showPanico, setShowPanico] = useState(false);
   const [isReporteModalOpen, setIsReporteModalOpen] = useState(false);
   const [isPagoModalOpen, setIsPagoModalOpen] = useState(false);
   
+
   const actions = [
     { title: "Botón de pánico", subtitle: "Emergencias 24/7", icon: ShieldAlert, color: "bg-[#E53E3E]", shadow: "shadow-red-200", action: () => setShowPanico(true) },
     { title: "Nuevo reporte", subtitle: "Gestión de fallas", icon: Plus, color: "bg-[#1A56DB]", shadow: "shadow-blue-200", action: () => setIsReporteModalOpen(true) },
@@ -22,7 +23,7 @@ const HomeResidente = () => {
 
   return (
     <div className="w-full animate-in fade-in duration-700">
-      {/* Hero Section con tu diseño exacto */}
+      {/* Hero Section */}
       <div className="relative w-full rounded-[2.5rem] overflow-hidden mb-8 h-[350px] shadow-2xl group">
         <img src={fraccionamiento?.imagen || portadaResi} className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="img" />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent" />
@@ -34,7 +35,7 @@ const HomeResidente = () => {
         </div>
       </div>
 
-      {/* Grid de Acciones con tu diseño exacto */}
+      {/* Grid de Acciones */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {actions.map((btn, idx) => (
           <button 
@@ -60,7 +61,7 @@ const HomeResidente = () => {
         ))}
       </div>
 
-      {/* PASAMOS LOS DATOS A LOS MODALES */}
+      {/* Modales */}
       <NuevoReporteModal
         isOpen={isReporteModalOpen}
         onClose={() => setIsReporteModalOpen(false)}
@@ -74,6 +75,10 @@ const HomeResidente = () => {
         isOpen={isPagoModalOpen}
         onClose={() => setIsPagoModalOpen(false)}
         onSubmit={() => setIsPagoModalOpen(false)}
+      <BotonPanicoModal
+        isOpen={showPanico}
+        onClose={() => setShowPanico(false)}
+        fraccionamiento={fraccionamiento}
       />
     </div>
   );
