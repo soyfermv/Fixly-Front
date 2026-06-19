@@ -75,9 +75,16 @@ const HomeResidente = () => {
         isOpen={isPagoModalOpen}
         onClose={() => setIsPagoModalOpen(false)}
         onSubmit={() => setIsPagoModalOpen(false)}
+        user={user}
+        lote={lote}
+        fraccionamiento={fraccionamiento}
+      />
       <BotonPanicoModal
+      
         isOpen={showPanico}
         onClose={() => setShowPanico(false)}
+        user={user}
+        lote={lote}
         fraccionamiento={fraccionamiento}
       />
     </div>
