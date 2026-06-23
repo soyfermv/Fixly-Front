@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import Logo from "../../assets/logo/logo.png";
 import { loginService } from "../../services/authServiceTemp";
+import { usePlan } from "../../context/PlanContext";
 
 
 
@@ -12,6 +13,7 @@ const Login = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ email: "", password: "" });
+  const { inicializarPlan } = usePlan();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -27,6 +29,7 @@ const Login = () => {
       localStorage.setItem("usuario", JSON.stringify(res.data.usuario));
       localStorage.setItem("fraccionamiento", JSON.stringify(res.data.fraccionamiento));
       localStorage.setItem("lote", JSON.stringify(res.data.lote));
+      inicializarPlan(res.data.plan);
 
 
       const usuario = res.data.usuario;
