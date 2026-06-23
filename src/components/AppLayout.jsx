@@ -10,6 +10,7 @@ import MenuDesplegable from "./MenuDesplegable";
 import { logoutService } from "../services/authServiceTemp";
 import { getInicialNombre } from "../helpers/helpers";
 import NotificacionesCampana from "./Residente/View/Notificaciones/NotificacionesCampana";
+import { usePlan } from "../context/PlanContext";
 
 const DashboardLayout = () => {
   const navigate = useNavigate();
@@ -19,6 +20,7 @@ const DashboardLayout = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const { limpiarPlan } = usePlan();
 
   useEffect(() => {
     const usuarioGuardado = localStorage.getItem("usuario");
@@ -106,6 +108,7 @@ const DashboardLayout = () => {
       setIsProfileOpen(false);
       setUser(null);
       navigate("/login");
+      limpiarPlan(); 
     }
   };
 

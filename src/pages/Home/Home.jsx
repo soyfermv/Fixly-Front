@@ -4,6 +4,7 @@ import GraficasDashboard from "./GraficasDashboard";
 import MapeoCard from "./MapeoDashboard";
 import Fraccionamiento from "../../components/ViewsFraccionamiento/FormularioFraccionamiento";
 import { getFraccionamiento } from "../../services/authServiceTemp";
+import FeatureGate from "../../components/FeatureGate";
 
 // Skeleton loader para mientras carga
 function DashboardSkeleton() {
@@ -146,9 +147,12 @@ export default function Home() {
           {!fraccionamientoCompleto && (
             <AlertaBanner onCompletar={() => setShowModal(true)} />
           )}
-
-          <GraficasDashboard />
-          <MapeoCard />
+          <FeatureGate feature="dashboard_metricas" showLocked>
+            <GraficasDashboard />
+          </FeatureGate>
+          <FeatureGate feature="mapa_lotes" showLocked>
+            <MapeoCard />
+          </FeatureGate>
         </>
       )}
 
