@@ -382,7 +382,7 @@ export default function MapaLotes() {
 
       // Plano
       if (fracRes.data.plano_imagen) {
-        setPlanoUrl(`${import.meta.env.VITE_STORAGE_URL}${fracRes.data.plano_imagen}`);
+        setPlanoUrl(fracRes.data.plano_imagen);
       }
 
       // Lotes — parsear coordenadas x/y
@@ -424,7 +424,7 @@ export default function MapaLotes() {
       const formData = new FormData();
       formData.append("plano", file);
       const res = await subirPlano(formData);
-      setPlanoUrl(`${import.meta.env.VITE_API_URL}${res.data.plano_imagen}`);
+      setPlanoUrl(res.data.plano_imagen);
     } catch (error) {
       console.error("Error subiendo plano:", error);
       console.error("Detalle:", error.response?.data);
