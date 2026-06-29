@@ -177,6 +177,7 @@ const CargoPago = () => {
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Usuario</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Monto</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Recargo</th>
+                <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Pago Total</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Fecha emisión</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Vencimiento</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Origen</th>
@@ -201,6 +202,9 @@ const CargoPago = () => {
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
                     ${Number(cargo.monto_recargo).toFixed(2)}
+                  </td>
+                  <td className="py-5 px-4 font-semibold text-gray-700 whitespace-nowrap">
+                    ${Number(cargo.pago_total).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
                     {formatFecha(cargo.fecha_emision)}
