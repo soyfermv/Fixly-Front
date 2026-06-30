@@ -4,6 +4,7 @@ import PagoFormModal from './PagoFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import Pagination from '../Paginacion';
 import { getPagos, createPago, updatePago, deletePago } from '../../services/authServiceTemp';
+import { generarPDFPagos } from '../../Utils/generarPDF';
 
 const ListadoPagos = () => {
 
@@ -16,9 +17,7 @@ const ListadoPagos = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pagosPerPage, setPagosPerPage] = useState(() => Number(localStorage.getItem('pagos_perPage')) || 5);
 
-  useEffect(() => {
-    fetchPagos();
-  }, []);
+  useEffect(() => { fetchPagos(); }, []);
 
   const fetchPagos = async () => {
     setLoading(true);
@@ -78,17 +77,16 @@ const ListadoPagos = () => {
 
   const getPagoBadge = (estatus) => {
     switch (estatus?.toLowerCase()) {
-      case 'pagado': return 'bg-blue-100 text-blue-800';
+      case 'pagado':    return 'bg-blue-100 text-blue-800';
       case 'pendiente': return 'bg-red-100 text-red-800';
-      case 'vencido': return 'bg-yellow-100 text-yellow-800';
-      default: return 'bg-gray-100 text-gray-700';
+      case 'vencido':   return 'bg-yellow-100 text-yellow-800';
+      default:          return 'bg-gray-100 text-gray-700';
     }
   };
 
-  // Obtiene el concepto del cargo (periódico o por reporte)
-  const getConcepto = (pago) => {
-    return pago.cargo?.concepto_pago?.nombre ?? 'Comisión por reporte';
-  };
+  const getConcepto = (pago) => pago.cargo?.concepto_pago?.nombre ?? 'Comisión por reporte';
+
+  const handleDownloadPDF = () => generarPDFPagos(pagos, currentPagos, getConcepto);
 
   if (loading) return (
     <div className="flex items-center justify-center min-h-screen">
@@ -123,7 +121,10 @@ const ListadoPagos = () => {
             </button>
 
             <div className="flex gap-2 w-full md:w-auto">
-              <button className="flex flex-1 items-center justify-center gap-2 bg-white border border-gray-200 text-gray-600 px-6 py-2 md:py-3 rounded-full font-semibold transition-all shadow-sm hover:bg-gray-50 text-sm md:text-base">
+              <button
+                onClick={handleDownloadPDF}
+                className="flex flex-1 items-center justify-center gap-2 bg-white border border-gray-200 text-gray-600 px-6 py-2 md:py-3 rounded-full font-semibold transition-all shadow-sm hover:bg-gray-50 text-sm md:text-base"
+              >
                 Descargar <Download size={18} />
               </button>
               <button
@@ -162,7 +163,6 @@ const ListadoPagos = () => {
                     <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
                       {pago.cargo?.lote?.numero ?? '---'}
                     </td>
-                    {/* corregido: concepto_pagoen camelCase */}
                     <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
                       {getConcepto(pago)}
                     </td>
