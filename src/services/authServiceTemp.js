@@ -136,6 +136,14 @@ export const subirPlano = (formData) => api.post("/fraccionamiento/plano", formD
 });
 export const updateLoteCoordenadas = (id, coordenadas) => api.put(`/lotes/${id}`, { coordenadas });
 
+
+//Subir imagen del fraccionamiento para que visualice el residente 
+export const subirImagenFraccionamiento = (formData) => api.post("/fraccionamiento/imagen", formData, {
+    headers: { "Content-Type": "multipart/form-data" }
+});
+
+//Eliminar imagen del fraccionamiento
+export const eliminarImagenFraccionamiento = () => api.delete("/fraccionamiento/imagen");
 // mapeo mapbox (ya no se usará, pero lo dejamos por si acaso)
 export const getClientConfig = () => api.get("/config/client");
 
