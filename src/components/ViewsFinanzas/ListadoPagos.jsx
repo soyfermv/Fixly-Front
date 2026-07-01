@@ -86,8 +86,7 @@ const ListadoPagos = () => {
 
   const getConcepto = (pago) => pago.cargo?.concepto_pago?.nombre ?? 'Comisión por reporte';
 
-  const handleDownloadPDF = () => generarPDFPagos(pagos, currentPagos, getConcepto);
-
+const handleDownloadPDF = () => generarPDFPagos(pagos, getConcepto);
   if (loading) return (
     <div className="flex items-center justify-center min-h-screen">
       <p className="text-gray-400 font-medium">Cargando...</p>
