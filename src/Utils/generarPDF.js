@@ -30,10 +30,9 @@ const COLORES = {
   AMARILLO:  [202, 138, 4],
 };
 
-// ── Dibuja el encabezado igual en todos los PDFs ──────────────────────────
 const dibujarEncabezado = async (doc, { titulo, subtitulo, infoIzq, infoDer }) => {
   const W = doc.internal.pageSize.getWidth();
-  const { AZUL, GRIS_MUT, GRIS, LINEA, BLANCO } = COLORES;
+  const { AZUL, GRIS_MUT, GRIS, LINEA } = COLORES;
 
   doc.setFontSize(28);
   doc.setFont("helvetica", "bold");
@@ -56,7 +55,6 @@ const dibujarEncabezado = async (doc, { titulo, subtitulo, infoIzq, infoDer }) =
   doc.setLineWidth(0.5);
   doc.line(14, 34, W - 14, 34);
 
-  // Info izquierda
   let y = 42;
   infoIzq.forEach(({ label, value }) => {
     doc.setFontSize(8.5);
@@ -69,7 +67,6 @@ const dibujarEncabezado = async (doc, { titulo, subtitulo, infoIzq, infoDer }) =
     y += 7;
   });
 
-  // Info derecha
   y = 42;
   infoDer.forEach(({ label, value }) => {
     doc.setFontSize(8.5);
@@ -86,10 +83,9 @@ const dibujarEncabezado = async (doc, { titulo, subtitulo, infoIzq, infoDer }) =
   doc.setDrawColor(...LINEA);
   doc.line(14, lineaY, W - 14, lineaY);
 
-  return lineaY; // retorna donde termina el encabezado
+  return lineaY;
 };
 
-// ── Dibuja el pie de página ───────────────────────────────────────────────
 const dibujarPie = (doc) => {
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
@@ -109,7 +105,6 @@ const dibujarPie = (doc) => {
   }
 };
 
-// ── Dibuja la banda de total ──────────────────────────────────────────────
 const dibujarBandaTotal = (doc, finalY, { label, value }) => {
   const W = doc.internal.pageSize.getWidth();
   const { AZUL, BLANCO, LINEA } = COLORES;
@@ -130,7 +125,7 @@ const dibujarBandaTotal = (doc, finalY, { label, value }) => {
 // ════════════════════════════════════════════════════════════════════════════
 // PDF BITÁCORA
 // ════════════════════════════════════════════════════════════════════════════
-export const generarPDFBitacora = async (logs, currentLogs) => {
+export const generarPDFBitacora = async (logs) => {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const { AZUL, AZUL_FILA, GRIS, LINEA, BLANCO } = COLORES;
 
@@ -162,7 +157,10 @@ export const generarPDFBitacora = async (logs, currentLogs) => {
     return;
   }
 
-  const tableData = currentLogs.map((log, i) => [
+  const W = doc.internal.pageSize.getWidth();
+
+  // ← Usa logs directamente, no currentLogs
+  const tableData = logs.map((log, i) => [
     i + 1,
     log.nombre_usuario,
     log.descripcion,
@@ -172,8 +170,6 @@ export const generarPDFBitacora = async (logs, currentLogs) => {
     }),
   ]);
 
-  const W = doc.internal.pageSize.getWidth();
-
   autoTable(doc, {
     startY: startY + 4,
     head: [["#", "Nombre", "Descripción", "Fecha y Hora"]],
@@ -181,8 +177,19 @@ export const generarPDFBitacora = async (logs, currentLogs) => {
     theme: "plain",
     tableWidth: W - 28,
     margin: { left: 14, right: 14 },
-    styles: { fontSize: 8.5, cellPadding: { top: 4, bottom: 4, left: 5, right: 5 }, textColor: GRIS, overflow: "linebreak" },
-    headStyles: { fillColor: AZUL, textColor: BLANCO, fontStyle: "bold", fontSize: 9, cellPadding: { top: 5, bottom: 5, left: 5, right: 5 } },
+    styles: {
+      fontSize: 8.5,
+      cellPadding: { top: 4, bottom: 4, left: 5, right: 5 },
+      textColor: GRIS,
+      overflow: "linebreak",
+    },
+    headStyles: {
+      fillColor: AZUL,
+      textColor: BLANCO,
+      fontStyle: "bold",
+      fontSize: 9,
+      cellPadding: { top: 5, bottom: 5, left: 5, right: 5 },
+    },
     alternateRowStyles: { fillColor: AZUL_FILA },
     columnStyles: {
       0: { halign: "center", cellWidth: 10 },
@@ -194,7 +201,12 @@ export const generarPDFBitacora = async (logs, currentLogs) => {
       if (data.section === "body") {
         doc.setDrawColor(...LINEA);
         doc.setLineWidth(0.2);
-        doc.line(data.cell.x, data.cell.y + data.cell.height, data.cell.x + data.cell.width, data.cell.y + data.cell.height);
+        doc.line(
+          data.cell.x,
+          data.cell.y + data.cell.height,
+          data.cell.x + data.cell.width,
+          data.cell.y + data.cell.height
+        );
       }
     },
   });
@@ -211,12 +223,12 @@ export const generarPDFBitacora = async (logs, currentLogs) => {
 // ════════════════════════════════════════════════════════════════════════════
 // PDF PAGOS
 // ════════════════════════════════════════════════════════════════════════════
-export const generarPDFPagos = async (pagos, currentPagos, getConcepto) => {
+export const generarPDFPagos = async (pagos, getConcepto) => {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const { AZUL, AZUL_FILA, GRIS, GRIS_MUT, LINEA, BLANCO, VERDE, ROJO, AMARILLO } = COLORES;
 
-  const totalMonto    = pagos.reduce((sum, p) => sum + Number(p.monto || 0), 0);
-  const totalPagados  = pagos.filter(p => p.estatus?.toLowerCase() === 'pagado').length;
+  const totalMonto      = pagos.reduce((sum, p) => sum + Number(p.monto || 0), 0);
+  const totalPagados    = pagos.filter(p => p.estatus?.toLowerCase() === 'pagado').length;
   const totalPendientes = pagos.filter(p => p.estatus?.toLowerCase() === 'pendiente').length;
 
   const lineaY = await dibujarEncabezado(doc, {
@@ -246,7 +258,10 @@ export const generarPDFPagos = async (pagos, currentPagos, getConcepto) => {
     return;
   }
 
-  const tableData = currentPagos.map((pago, i) => [
+  const W = doc.internal.pageSize.getWidth();
+
+  // ← Usa pagos directamente, no currentPagos
+  const tableData = pagos.map((pago, i) => [
     i + 1,
     `${pago.usuario?.nombre ?? ''} ${pago.usuario?.apellido_paterno ?? ''}`.trim(),
     pago.usuario?.email ?? '---',
@@ -258,8 +273,6 @@ export const generarPDFPagos = async (pagos, currentPagos, getConcepto) => {
     pago.estatus ?? '---',
   ]);
 
-  const W = doc.internal.pageSize.getWidth();
-
   autoTable(doc, {
     startY: startY + 4,
     head: [["#", "Usuario", "Correo", "Lote", "Concepto", "Monto", "Fecha", "Método", "Status"]],
@@ -267,8 +280,19 @@ export const generarPDFPagos = async (pagos, currentPagos, getConcepto) => {
     theme: "plain",
     tableWidth: W - 28,
     margin: { left: 14, right: 14 },
-    styles: { fontSize: 7.5, cellPadding: { top: 3, bottom: 3, left: 3, right: 3 }, textColor: GRIS, overflow: "linebreak" },
-    headStyles: { fillColor: AZUL, textColor: BLANCO, fontStyle: "bold", fontSize: 8, cellPadding: { top: 4, bottom: 4, left: 3, right: 3 } },
+    styles: {
+      fontSize: 7.5,
+      cellPadding: { top: 3, bottom: 3, left: 3, right: 3 },
+      textColor: GRIS,
+      overflow: "linebreak",
+    },
+    headStyles: {
+      fillColor: AZUL,
+      textColor: BLANCO,
+      fontStyle: "bold",
+      fontSize: 8,
+      cellPadding: { top: 4, bottom: 4, left: 3, right: 3 },
+    },
     alternateRowStyles: { fillColor: AZUL_FILA },
     columnStyles: {
       0: { halign: "center", cellWidth: 8 },
@@ -284,9 +308,9 @@ export const generarPDFPagos = async (pagos, currentPagos, getConcepto) => {
     didParseCell(data) {
       if (data.section === "body" && data.column.index === 8) {
         const val = data.cell.raw?.toLowerCase();
-        if (val === "pagado") data.cell.styles.textColor = VERDE;
+        if (val === "pagado")    data.cell.styles.textColor = VERDE;
         else if (val === "pendiente") data.cell.styles.textColor = ROJO;
-        else if (val === "vencido") data.cell.styles.textColor = AMARILLO;
+        else if (val === "vencido")   data.cell.styles.textColor = AMARILLO;
         data.cell.styles.fontStyle = "bold";
       }
     },
@@ -294,7 +318,12 @@ export const generarPDFPagos = async (pagos, currentPagos, getConcepto) => {
       if (data.section === "body") {
         doc.setDrawColor(...LINEA);
         doc.setLineWidth(0.2);
-        doc.line(data.cell.x, data.cell.y + data.cell.height, data.cell.x + data.cell.width, data.cell.y + data.cell.height);
+        doc.line(
+          data.cell.x,
+          data.cell.y + data.cell.height,
+          data.cell.x + data.cell.width,
+          data.cell.y + data.cell.height
+        );
       }
     },
   });

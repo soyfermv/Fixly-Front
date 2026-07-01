@@ -29,7 +29,7 @@ const Bitacora = () => {
     }
   };
 
-  // ── PAGINACIÓN ─────────────────────────────────────────────
+  // PAGINACIÓN 
   const indexOfLast = currentPage * logsPerPage;
   const indexOfFirst = indexOfLast - logsPerPage;
   const currentLogs = logs.slice(indexOfFirst, indexOfLast);
@@ -41,12 +41,17 @@ const Bitacora = () => {
     localStorage.setItem("bitacora_perPage", newSize);
   };
 
-  // ── PDF ───────────────────────────────────────────────────
-  const handleDownloadPDF = () => {
+  //  PDF 
+  /*const handleDownloadPDF = () => {
     generarPDFBitacora(logs, currentLogs);
   };
+  */
 
-  // ── UI ────────────────────────────────────────────────────
+  const handleDownloadPDF = () => {
+  generarPDFBitacora(logs, logs); 
+};
+
+  // UI 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
       <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative">
