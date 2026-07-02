@@ -126,6 +126,7 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                                     <option value="trimestral">Trimestral</option>
                                     <option value="semestral">Semestral</option>
                                     <option value="anual">Anual</option>
+                                    <option value="unico">Único</option>
                                 </select>
                             </div>
                         </div>

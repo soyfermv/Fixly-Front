@@ -21,13 +21,19 @@ export default function PlanoPickerModal({ isOpen, lote, onClose, onSaved }) {
     setLotesExistentes([]);
 
     Promise.all([getFraccionamiento(), getLotes()])
-        .then(([fracRes, lotesRes]) => {
-        if (fracRes.data.plano_imagen) {
-            setPlanoUrl(`${import.meta.env.VITE_API_URL}/storage/${fracRes.data.plano_imagen}`);
-        } else {
-            setSinPlano(true);
-        }
-
+    .then(([fracRes, lotesRes]) => {
+      const imagen = fracRes.data.plano_imagen;
+      
+      if (imagen) {
+          //  Si ya empieza con http (Cloudinary), úsala directa. Si no, concatena el storage local.
+          const urlFinal = imagen.startsWith('http') 
+              ? imagen 
+              : `${import.meta.env.VITE_API_URL}/storage/${imagen}`;
+              
+          setPlanoUrl(urlFinal);
+      } else {
+          setSinPlano(true);
+      }
         const conPin = lotesRes.data
             .filter((l) => {
             if (!l.coordenadas) return false;
