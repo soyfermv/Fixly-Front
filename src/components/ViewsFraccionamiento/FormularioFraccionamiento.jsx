@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Save, Building2, Pencil, ImagePlus, Loader2, Trash2, X } from "lucide-react";
-import { getFraccionamiento, updateFraccionamiento, getPlanes, getCodigosPostales, subirImagenFraccionamiento, eliminarImagenFraccionamiento } from "../../services/authServiceTemp";
+import { getFraccionamiento, updateFraccionamiento, getCodigosPostales, subirImagenFraccionamiento, eliminarImagenFraccionamiento } from "../../services/authServiceTemp";
 
 const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
   const [form, setForm] = useState({
     nombre: "", calle: "", num_exterior: "", estado: "", municipio: "",
     colonia: "", codigo_postal: "", telefono_contacto: "", email_contacto: "",
-    telefono_emergencia: "", id_plan: "",
+    telefono_emergencia: "",
   });
 
   const [imagenActual, setImagenActual] = useState(null);
@@ -18,7 +18,6 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
   const inputImagenRef = useRef(null);
 
   const timeoutRef = useRef(null);
-  const [planes, setPlanes] = useState([]);
   const [editando, setEditando] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mensaje, setMensaje] = useState("");
@@ -39,15 +38,11 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
           telefono_contacto: res.data.telefono_contacto || "",
           email_contacto: res.data.email_contacto || "",
           telefono_emergencia: res.data.telefono_emergencia || "",
-          id_plan: res.data.id_plan || "",
         });
         setImagenActual(res.data.imagen || null);
       })
       .catch(err => console.error(err));
 
-    getPlanes()
-      .then(res => setPlanes(res.data))
-      .catch(err => console.error(err));
   }, []);
 
   const handleChange = (e) => {
@@ -190,7 +185,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
           </div>
           <div>
             <p className="text-xs text-gray-600 mb-0.5">
-              En este apartado deberás completar los datos de tu fraccionamiento y gestionar tu plan.
+              En este apartado deberás completar los datos de tu fraccionamiento
             </p>
             <h2 className="text-base font-semibold text-gray-700 leading-tight">
               {form.nombre || "Fraccionamiento"}
@@ -441,21 +436,6 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
         </div>
 
         {/* ── CONFIGURACIÓN ── */}
-        <div className="mb-8">
-          {sectionTitle("Configuración")}
-          <div className="grid grid-cols-2 gap-4 items-center">
-            <div>
-              <label className={labelClass}>Plan</label>
-              <select name="id_plan" value={form.id_plan} onChange={handleChange}
-                disabled={!editando} className={inputClass(!editando)}>
-                <option value="">Seleccionar plan...</option>
-                {planes.map(plan => (
-                  <option key={plan.id} value={plan.id}>{plan.nombre}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
 
         {mensaje && (
           <p className={`text-sm text-center mb-4 font-medium ${mensaje.includes("Error") ? "text-red-500" : "text-green-600"}`}>
