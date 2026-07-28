@@ -123,9 +123,9 @@ const Login = () => {
 
           <p className="text-center text-base text-gray-700 mt-6">
             No tienes cuenta?{" "}
-            <span onClick={() => navigate("/registro")} className="font-semibold cursor-pointer hover:underline">
+            <button onClick={() => navigate("/registro")} className="font-semibold cursor-pointer hover:underline">
               Regístrate
-            </span>
+            </button>
           </p>
 
         </div>

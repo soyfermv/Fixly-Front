@@ -183,10 +183,10 @@ const Registro = () => {
 
           <p className="text-center text-base text-gray-700 mt-6">
             ¿Ya tienes cuenta?{" "}
-            <span onClick={() => navigate("/login")}
+            <button onClick={() => navigate("/login")}
               className="font-semibold cursor-pointer hover:underline">
               Iniciar sesión
-            </span>
+            </button>
           </p>
 
         </div>
