@@ -91,6 +91,7 @@ const PerfilResidente = () => {
       const userLocal = JSON.parse(localStorage.getItem('usuario') || '{}');
       const updated = { ...userLocal, ...res.data.usuario };
       localStorage.setItem('usuario', JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent('perfil-actualizado'));
 
       setUser(res.data.usuario);
       setFotoFile(null);
