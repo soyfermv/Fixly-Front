@@ -42,6 +42,10 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
         setImagenActual(res.data.imagen || null);
       })
       .catch(err => console.error(err));
+
+    getPlanes()
+      .then(res => setPlanes(res.data))
+      .catch(err => console.error(err));
   }, []);
 
   const handleChange = (e) => {
@@ -184,7 +188,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
           </div>
           <div>
             <p className="text-xs text-gray-600 mb-0.5">
-              En este apartado deberás completar los datos de tu fraccionamiento y gestionar tu plan.
+              En este apartado deberás completar los datos de tu fraccionamiento
             </p>
             <h2 className="text-base font-semibold text-gray-700 leading-tight">
               {form.nombre || "Fraccionamiento"}

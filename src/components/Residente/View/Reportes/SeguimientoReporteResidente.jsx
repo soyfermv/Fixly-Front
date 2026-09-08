@@ -143,10 +143,10 @@ const SeguimientoReporteResidente = () => {
                 Imagen adjunta
               </p>
               <img
-                src={`${STORAGE_URL}${reporte.imagen}`}
+                src={reporte.imagen}
                 alt="Imagen del reporte"
                 className="w-28 h-28 object-cover rounded-2xl border border-gray-200 cursor-pointer hover:opacity-80 hover:scale-105 transition-all shadow-sm"
-                onClick={() => setImagenAmpliada(`${STORAGE_URL}${reporte.imagen}`)}
+                onClick={() => setImagenAmpliada(reporte.imagen)}
               />
               <p className="text-[10px] text-gray-400 mt-1 ml-1">Toca para ampliar</p>
             </div>
@@ -215,10 +215,10 @@ const SeguimientoReporteResidente = () => {
                         {seg.imagen && (
                           <div>
                             <img
-                              src={`${STORAGE_URL}${seg.imagen}`}
+                              src={seg.imagen}
                               alt="Imagen del seguimiento"
                               className="w-24 h-24 object-cover rounded-2xl border border-gray-200 cursor-pointer hover:opacity-80 hover:scale-105 transition-all shadow-sm"
-                              onClick={() => setImagenAmpliada(`${STORAGE_URL}${seg.imagen}`)}
+                              onClick={() => setImagenAmpliada(seg.imagen)}
                             />
                             <p className="text-[10px] text-gray-400 mt-1">Toca para ampliar</p>
                           </div>

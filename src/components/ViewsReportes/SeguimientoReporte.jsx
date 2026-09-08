@@ -173,10 +173,10 @@ const SeguimientoReporte = () => {
                   Imagen del reporte
                 </p>
                 <img
-                  src={`${STORAGE_URL}${reporte.imagen}`}
+                  src={reporte.imagen}
                   alt="Imagen del reporte"
                   className="w-32 h-32 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition"
-                  onClick={() => window.open(`${STORAGE_URL}${reporte.imagen}`, "_blank")}
+                  onClick={() => window.open(reporte.imagen, "_blank")}
                 />
               </div>
             )}
@@ -316,10 +316,10 @@ const SeguimientoReporte = () => {
                     {item.imagen && (
                       <div className="mt-3">
                         <img
-                          src={`${STORAGE_URL}${item.imagen}`}
+                          src={item.imagen}
                           alt="Imagen del seguimiento"
                           className="w-24 h-24 object-cover rounded-xl border border-gray-200 cursor-pointer hover:opacity-80 transition"
-                          onClick={() => window.open(`${STORAGE_URL}${item.imagen}`, "_blank")}
+                          onClick={() => window.open(item.imagen, "_blank")}
                         />
                       </div>
                     )}
