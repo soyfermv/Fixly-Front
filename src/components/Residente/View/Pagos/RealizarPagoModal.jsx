@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { X, DollarSign, CreditCard, Landmark, AlertCircle, Loader2 } from "lucide-react";
 import api from "../../../../services/Api";
+import { getPagos } from "../../../../services/authServiceTemp";
 
 const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
   const [listaLotes, setListaLotes] = useState([]);
@@ -10,6 +11,7 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
   const [cargoActual, setCargoActual] = useState(null);
   const [loadingSubmit, setLoadingSubmit] = useState(false);
   const [error, setError] = useState("");
+  const [pagos, setPagos] = useState([]);
 
   const [form, setForm] = useState({
     id_cargo: "",
@@ -73,9 +75,12 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
     setLoadingCargos(true);
     setError("");
     try {
-      const res = await api.get("/cargos");
-      const pendientes = res.data.filter(
-        (c) => c.id_lote === idLote && c.estatus !== "pagado"
+      const [cargosRes, pagosRes] = await Promise.all([api.get("/cargos"), getPagos()]);
+      const pagosData = Array.isArray(pagosRes.data) ? pagosRes.data : [];
+      setPagos(pagosData);
+      const pendientes = cargosRes.data.filter((c) =>
+        c.id_lote === idLote && c.activo !== false && c.activo !== 0 && c.estatus?.toLowerCase() !== "pagado" &&
+        !pagosData.some((p) => Number(p.id_cargo) === c.id && (p.activo === true || p.activo === 1))
       );
       setCargosPendientes(pendientes);
     } catch (err) {
@@ -86,11 +91,27 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
     }
   };
 
-  const handleCargoChange = (e) => {
+  const handleCargoChange = async (e) => {
     const id = e.target.value;
-    const cargoSelected = cargosPendientes.find((c) => c.id === parseInt(id));
+    let cargoSelected = cargosPendientes.find((c) => c.id === parseInt(id));
 
     if (cargoSelected) {
+      try {
+        const cargoRes = await api.get(`/cargos/${id}`);
+        cargoSelected = cargoRes.data;
+      } catch (err) {
+        setError(err?.response?.status === 404 ? "El cargo ya no existe." : "No se pudo consultar el cargo seleccionado.");
+        return;
+      }
+    }
+
+    if (cargoSelected) {
+      const pagoActivo = pagos.some((p) => Number(p.id_cargo) === cargoSelected.id && (p.activo === true || p.activo === 1));
+      if (pagoActivo || cargoSelected.activo === false || cargoSelected.activo === 0 || cargoSelected.estatus?.toLowerCase() === "pagado") {
+        setError("Este cargo ya tiene un pago activo o no está disponible para pago.");
+        return;
+      }
+      setError("");
       setCargoActual(cargoSelected);
       setForm({
         ...form,
@@ -122,11 +143,27 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
       return;
     }
 
+    const total = Number(cargoActual?.total_a_pagar);
+    const monto = Number(form.monto);
+    const pagoActivo = pagos.some((p) => Number(p.id_cargo) === Number(form.id_cargo) && (p.activo === true || p.activo === 1));
+    if (!cargoActual || cargoActual.activo === false || cargoActual.activo === 0 || cargoActual.estatus?.toLowerCase() === "pagado") {
+      setError("El cargo está inactivo o ya fue pagado.");
+      return;
+    }
+    if (pagoActivo) {
+      setError("Este cargo ya tiene un pago activo.");
+      return;
+    }
+    if (Math.abs(monto - total) > 0.005) {
+      setError(`El monto debe ser exactamente $${total.toFixed(2)}.`);
+      return;
+    }
+
     setLoadingSubmit(true);
     try {
       const payload = {
         id_cargo: Number(form.id_cargo),
-        monto: parseFloat(form.monto),
+        monto,
         metodo_pago: form.metodo_pago,
         referencia: form.referencia || null,
         fecha_pago: new Date().toISOString().slice(0, 19).replace("T", " ")
@@ -137,7 +174,12 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
       onClose();
     } catch (err) {
       console.error("Error al registrar pago:", err);
-      setError("No se pudo procesar el registro del pago. Intenta de nuevo.");
+      const status = err?.response?.status;
+      setError(status === 404
+        ? "El cargo ya no existe. Actualiza la vista e inténtalo de nuevo."
+        : status === 422
+          ? (err.response?.data?.message || "El backend rechazó la validación del pago.")
+          : "No se pudo procesar el registro del pago. Intenta de nuevo.");
     } finally {
       setLoadingSubmit(false);
     }

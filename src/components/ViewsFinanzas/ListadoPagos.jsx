@@ -44,20 +44,25 @@ const ListadoPagos = () => {
 
   const handleSave = async (formData) => {
     try {
+      const monto = Number(formData.monto);
+      if (modalMode === 'edit' && pagoSeleccionado?.estatus?.toLowerCase() === 'pagado') {
+        throw new Error('No se puede editar el monto de un pago confirmado.');
+      }
       if (modalMode === 'add') {
         await createPago({
           id_cargo: formData.id_cargo,
-          monto: formData.monto,
+          monto,
           metodo_pago: formData.metodo_pago,
           referencia: formData.referencia
         });
       } else {
-        await updatePago(pagoSeleccionado.id, formData);
+        await updatePago(pagoSeleccionado.id, { ...formData, monto });
       }
       await fetchPagos();
       setIsFormOpen(false);
     } catch (error) {
       console.error('Error al procesar pago:', error);
+      throw error;
     }
   };
 

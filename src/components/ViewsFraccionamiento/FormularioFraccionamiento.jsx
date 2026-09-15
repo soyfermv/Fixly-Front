@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Save, Building2, Pencil, ImagePlus, Loader2, Trash2, X } from "lucide-react";
 import { getFraccionamiento, updateFraccionamiento, getCodigosPostales, subirImagenFraccionamiento, eliminarImagenFraccionamiento } from "../../services/authServiceTemp";
+import FeatureGate from "../FeatureGate";
+import imagenDefaultFraccionamiento from "../../assets/imagen-default/imagen-default-fraccionamiento.png";
 
 const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
@@ -213,121 +215,142 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-6">
 
-       {/* ── IMAGEN DEL FRACCIONAMIENTO ── */}
-<div className="mb-6">
-  {sectionTitle("Imagen del fraccionamiento")}
-  <p className="text-xs text-gray-400 mb-4">
-    Esta imagen se mostrará a los residentes en su pantalla de inicio. Máximo 5MB · JPG, PNG o WEBP.
-  </p>
+        {/* ── IMAGEN DEL FRACCIONAMIENTO ── */}
+        <div className="mb-6">
+          {sectionTitle("Imagen del fraccionamiento")}
+          <p className="text-xs text-gray-400 mb-4">
+            Esta imagen se mostrará a los residentes en su pantalla de inicio. Máximo 5MB · JPG, PNG o WEBP.
+          </p>
 
-  <div className="flex items-center gap-5">
+          <FeatureGate
+            feature="imagen_personalizada"
+            fallback={
+              <div className="flex items-center gap-5">
+                <div className="relative w-48 h-24 flex-shrink-0 rounded-xl overflow-hidden bg-gray-50 border-2 border-dashed border-gray-100 opacity-90">
+                  <img
+                    src={imagenDefaultFraccionamiento}
+                    alt="Imagen por default"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <p className="text-sm font-semibold text-gray-700">Imagen por default</p>
+                  <p className="text-xs text-gray-400 max-w-xs">
+                    Actualiza a <span className="font-semibold text-[#1632A6]">Plan Pro</span> para personalizar la imagen que ven tus residentes.
+                  </p>
+                </div>
+              </div>
+            }
+          >
+            <div className="flex items-center gap-5">
 
-    {/* Thumbnail rectangular */}
-    <div
-      onClick={() => editando && inputImagenRef.current.click()}
-      className={`relative w-48 h-24 flex-shrink-0 rounded-xl overflow-hidden bg-gray-50 border-2 border-dashed transition-all duration-200
-        ${editando
-          ? "border-gray-200 cursor-pointer group hover:border-[#1632A6]"
-          : "border-gray-100 cursor-not-allowed opacity-80"
-        }`}
-    >
-      {imagenPreview || imagenActual ? (
-        <>
-          <img
-            src={imagenPreview || imagenActual}
-            alt="Imagen del fraccionamiento"
-            className="w-full h-full object-cover"
-          />
-          {editando && (
-            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <div className="bg-white/90 text-gray-700 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow">
-                <ImagePlus size={11} /> Cambiar
+              {/* Thumbnail rectangular */}
+              <div
+                onClick={() => editando && inputImagenRef.current.click()}
+                className={`relative w-48 h-24 flex-shrink-0 rounded-xl overflow-hidden bg-gray-50 border-2 border-dashed transition-all duration-200
+                  ${editando
+                    ? "border-gray-200 cursor-pointer group hover:border-[#1632A6]"
+                    : "border-gray-100 cursor-not-allowed opacity-80"
+                  }`}
+              >
+                {imagenPreview || imagenActual ? (
+                  <>
+                    <img
+                      src={imagenPreview || imagenActual}
+                      alt="Imagen del fraccionamiento"
+                      className="w-full h-full object-cover"
+                    />
+                    {editando && (
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <div className="bg-white/90 text-gray-700 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow">
+                          <ImagePlus size={11} /> Cambiar
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className={`flex flex-col items-center justify-center h-full gap-1.5 transition-colors
+                    ${editando ? "text-gray-300 group-hover:text-[#1632A6]" : "text-gray-200"}`}>
+                    <ImagePlus size={22} strokeWidth={1.5} />
+                    <p className="text-[10px] font-medium">Subir imagen</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Info y botones */}
+              <div className="flex flex-col gap-1.5">
+                <p className="text-sm font-semibold text-gray-700">
+                  {imagenFile
+                    ? imagenFile.name
+                    : imagenActual
+                      ? "Imagen cargada"
+                      : "Sin imagen"
+                  }
+                </p>
+                {imagenFile && (
+                  <p className="text-xs text-gray-400">
+                    {(imagenFile.size / 1024 / 1024).toFixed(2)} MB
+                  </p>
+                )}
+                <p className="text-xs text-gray-400">JPG, PNG o WEBP · máx. 5MB</p>
+
+                {editando && (
+                  <div className="flex items-center gap-2 mt-2 flex-wrap">
+                    <button
+                      onClick={() => inputImagenRef.current.click()}
+                      className="flex items-center gap-1.5 border border-gray-300 text-gray-600 px-3 py-1.5 rounded-full text-xs font-semibold hover:bg-gray-50 transition"
+                    >
+                      <ImagePlus size={12} />
+                      {imagenActual || imagenPreview ? "Cambiar" : "Seleccionar"}
+                    </button>
+
+                    {imagenFile && (
+                      <>
+                        <button
+                          onClick={handleSubirImagen}
+                          disabled={subiendoImagen}
+                          className="flex items-center gap-1.5 bg-[#1632A6] hover:bg-[#1e40af] text-white px-3 py-1.5 rounded-full text-xs font-semibold transition shadow-sm disabled:opacity-70"
+                        >
+                          {subiendoImagen
+                            ? <><Loader2 size={12} className="animate-spin" /> Subiendo...</>
+                            : <><Save size={12} /> Guardar</>
+                          }
+                        </button>
+                        <button
+                          onClick={handleCancelarImagen}
+                          className="flex items-center gap-1 text-gray-400 hover:text-gray-600 text-xs font-medium transition"
+                        >
+                          <X size={12} /> Cancelar
+                        </button>
+                      </>
+                    )}
+
+                    {imagenActual && !imagenFile && (
+                      <button
+                        onClick={handleEliminarImagen}
+                        disabled={eliminandoImagen}
+                        className="flex items-center gap-1.5 border border-rose-200 text-rose-500 hover:bg-rose-50 px-3 py-1.5 rounded-full text-xs font-semibold transition disabled:opacity-70"
+                      >
+                        {eliminandoImagen
+                          ? <><Loader2 size={12} className="animate-spin" /> Eliminando...</>
+                          : <><Trash2 size={12} /> Eliminar</>
+                        }
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
-          )}
-        </>
-      ) : (
-        <div className={`flex flex-col items-center justify-center h-full gap-1.5 transition-colors
-          ${editando ? "text-gray-300 group-hover:text-[#1632A6]" : "text-gray-200"}`}>
-          <ImagePlus size={22} strokeWidth={1.5} />
-          <p className="text-[10px] font-medium">Subir imagen</p>
+          </FeatureGate>
+
+          <input
+            type="file"
+            accept="image/jpg,image/jpeg,image/png,image/webp"
+            ref={inputImagenRef}
+            onChange={handleImagenChange}
+            className="hidden"
+          />
         </div>
-      )}
-    </div>
-
-    {/* Info y botones */}
-    <div className="flex flex-col gap-1.5">
-      <p className="text-sm font-semibold text-gray-700">
-        {imagenFile
-          ? imagenFile.name
-          : imagenActual
-            ? "Imagen cargada"
-            : "Sin imagen"
-        }
-      </p>
-      {imagenFile && (
-        <p className="text-xs text-gray-400">
-          {(imagenFile.size / 1024 / 1024).toFixed(2)} MB
-        </p>
-      )}
-      <p className="text-xs text-gray-400">JPG, PNG o WEBP · máx. 5MB</p>
-
-      {editando && (
-        <div className="flex items-center gap-2 mt-2 flex-wrap">
-          <button
-            onClick={() => inputImagenRef.current.click()}
-            className="flex items-center gap-1.5 border border-gray-300 text-gray-600 px-3 py-1.5 rounded-full text-xs font-semibold hover:bg-gray-50 transition"
-          >
-            <ImagePlus size={12} />
-            {imagenActual || imagenPreview ? "Cambiar" : "Seleccionar"}
-          </button>
-
-          {imagenFile && (
-            <>
-              <button
-                onClick={handleSubirImagen}
-                disabled={subiendoImagen}
-                className="flex items-center gap-1.5 bg-[#1632A6] hover:bg-[#1e40af] text-white px-3 py-1.5 rounded-full text-xs font-semibold transition shadow-sm disabled:opacity-70"
-              >
-                {subiendoImagen
-                  ? <><Loader2 size={12} className="animate-spin" /> Subiendo...</>
-                  : <><Save size={12} /> Guardar</>
-                }
-              </button>
-              <button
-                onClick={handleCancelarImagen}
-                className="flex items-center gap-1 text-gray-400 hover:text-gray-600 text-xs font-medium transition"
-              >
-                <X size={12} /> Cancelar
-              </button>
-            </>
-          )}
-
-          {imagenActual && !imagenFile && (
-            <button
-              onClick={handleEliminarImagen}
-              disabled={eliminandoImagen}
-              className="flex items-center gap-1.5 border border-rose-200 text-rose-500 hover:bg-rose-50 px-3 py-1.5 rounded-full text-xs font-semibold transition disabled:opacity-70"
-            >
-              {eliminandoImagen
-                ? <><Loader2 size={12} className="animate-spin" /> Eliminando...</>
-                : <><Trash2 size={12} /> Eliminar</>
-              }
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  </div>
-
-  <input
-    type="file"
-    accept="image/jpg,image/jpeg,image/png,image/webp"
-    ref={inputImagenRef}
-    onChange={handleImagenChange}
-    className="hidden"
-  />
-</div>
 
         {/* ── IDENTIFICACIÓN ── */}
         <div className="mb-6">

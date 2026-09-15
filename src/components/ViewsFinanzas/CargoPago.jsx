@@ -9,7 +9,7 @@ import {
   getUsuarios,
   getFraccionamiento
 } from '../../services/authServiceTemp';
-import { Plus, Pencil, Trash2, Search } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, RotateCcw } from 'lucide-react';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import CargoFormModal from './CargoFormModal';
 import Pagination from '../Paginacion';
@@ -29,6 +29,8 @@ const CargoPago = () => {
   const [cargosPerPage, setCargosPerPage] = useState(
     () => Number(localStorage.getItem('cargos_perPage')) || 5
   );
+  const [statusFilter, setStatusFilter] = useState('activos');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     fetchData();
@@ -58,8 +60,17 @@ const CargoPago = () => {
 
   const indexOfLast = currentPage * cargosPerPage;
   const indexOfFirst = indexOfLast - cargosPerPage;
-  const currentCargos = cargos.slice(indexOfFirst, indexOfLast);
-  const totalPages = Math.ceil(cargos.length / cargosPerPage);
+  const isActivo = (cargo) => cargo.activo !== false && cargo.activo !== 0;
+  const getConcepto = (cargo) => cargo.concepto_pago || conceptos.find(c => c.id === Number(cargo.id_concepto_pago));
+  const cargosFiltrados = cargos.filter((cargo) => {
+    const activo = isActivo(cargo);
+    const matchesStatus = statusFilter === 'todos' || (statusFilter === 'activos' && activo) || (statusFilter === 'inactivos' && !activo) || cargo.estatus?.toLowerCase() === statusFilter;
+    const concepto = getConcepto(cargo);
+    const matchesSearch = !searchQuery || `${concepto?.nombre || ''} ${cargo.id_usuario || ''} ${cargo.id_lote || ''}`.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesStatus && matchesSearch;
+  });
+  const currentCargos = cargosFiltrados.slice(indexOfFirst, indexOfLast);
+  const totalPages = Math.ceil(cargosFiltrados.length / cargosPerPage);
 
   const handlePageSizeChange = (newSize) => {
     setCargosPerPage(newSize);
@@ -104,6 +115,15 @@ const CargoPago = () => {
     setIsDeleteOpen(false);
   };
 
+  const handleReactivate = async (cargo) => {
+    try {
+      await updateCargo(cargo.id, { activo: true });
+      await fetchData();
+    } catch (error) {
+      console.error('Error al reactivar cargo:', error);
+    }
+  };
+
   const handleOpenAdd = () => { setModalMode('add'); setCargoSeleccionado(null); setIsFormOpen(true); };
   const handleOpenEdit = (c) => { setModalMode('edit'); setCargoSeleccionado(c); setIsFormOpen(true); };
   const handleOpenDelete = (c) => { setCargoSeleccionado(c); setIsDeleteOpen(true); };
@@ -143,9 +163,13 @@ const CargoPago = () => {
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
       <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
 
+        {loading && <div className="mb-4 text-center text-sm font-medium text-blue-600">Cargando cargos...</div>}
+
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
-          <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
-            <option value="">Todos</option>
+          <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
+            <option value="activos">Activos</option>
+            <option value="inactivos">Inactivos</option>
+            <option value="todos">Todos</option>
             <option value="pagado">Pagado</option>
             <option value="pendiente">Por pagar</option>
             <option value="vencido">Vencido</option>
@@ -154,6 +178,8 @@ const CargoPago = () => {
           <div className="relative flex-grow w-full md:w-auto">
             <input
               type="text"
+              value={searchQuery}
+              onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
               className="w-full bg-gray-100 py-2 md:py-3 pl-10 pr-4 md:pr-6 rounded-2xl outline-none text-gray-600 placeholder-gray-400 text-sm md:text-base"
               placeholder="Buscar por usuario o concepto..."
             />
@@ -177,7 +203,8 @@ const CargoPago = () => {
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Usuario</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Monto</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Recargo</th>
-                <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Pago Total</th>
+                <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Total a pagar</th>
+                <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Frecuencia / Día</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Fecha emisión</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Vencimiento</th>
                 <th className="py-3 px-4 bg-gray-50 rounded-xl whitespace-nowrap">Origen</th>
@@ -189,7 +216,7 @@ const CargoPago = () => {
               {currentCargos.map((cargo, idx) => (
                 <tr key={cargo.id || idx} className="bg-gray-50 transition-colors">
                   <td className="py-5 px-4 font-semibold text-gray-700 whitespace-nowrap">
-                    {getConceptoNombre(cargo.id_concepto_pago)}
+                    {getConcepto(cargo)?.nombre || getConceptoNombre(cargo.id_concepto_pago)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
                     {getLoteLabel(cargo.lote)}
@@ -204,7 +231,10 @@ const CargoPago = () => {
                     ${Number(cargo.monto_recargo).toFixed(2)}
                   </td>
                   <td className="py-5 px-4 font-semibold text-gray-700 whitespace-nowrap">
-                    ${Number(cargo.pago_total).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                    ${Number(cargo.total_a_pagar ?? cargo.pago_total ?? 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
+                  </td>
+                  <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
+                    {getConcepto(cargo)?.periodicidad || '---'} / Día {getConcepto(cargo)?.dia_cobro || 1}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
                     {formatFecha(cargo.fecha_emision)}
@@ -221,15 +251,20 @@ const CargoPago = () => {
                     <span className={`px-4 py-1 rounded-full text-sm font-medium inline-block ${getStatusBadge(cargo.estatus)}`}>
                       {cargo.estatus === 'pendiente' ? 'Por pagar' : cargo.estatus}
                     </span>
+                      <span className={`ml-2 px-3 py-1 rounded-full text-xs font-bold ${isActivo(cargo) ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}>
+                        {isActivo(cargo) ? 'Activo' : 'Inactivo'}
+                      </span>
                   </td>
                   <td className="py-5 px-4 rounded-r-2xl whitespace-nowrap">
                     <div className="flex justify-center gap-3">
                       <button onClick={() => handleOpenEdit(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm">
                         <Pencil size={16} />
                       </button>
-                      <button onClick={() => handleOpenDelete(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm">
+                      {isActivo(cargo) ? <button onClick={() => handleOpenDelete(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm">
                         <Trash2 size={16} />
-                      </button>
+                      </button> : <button onClick={() => handleReactivate(cargo)} title="Reactivar cargo" className="w-10 h-10 flex items-center justify-center rounded-xl bg-green-100 hover:bg-green-500 hover:text-white text-green-600 transition-all shadow-sm">
+                        <RotateCcw size={16} />
+                      </button>}
                     </div>
                   </td>
                 </tr>
@@ -241,7 +276,7 @@ const CargoPago = () => {
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
-          totalRecords={cargos.length}
+          totalRecords={cargosFiltrados.length}
           pageSize={cargosPerPage}
           onPageChange={setCurrentPage}
           onPageSizeChange={handlePageSizeChange}

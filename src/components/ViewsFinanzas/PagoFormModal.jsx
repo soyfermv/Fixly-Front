@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { X, DollarSign, Save, Loader2, AlertCircle } from 'lucide-react';
-import { getCargos } from '../../services/authServiceTemp';
+import { getCargos, getCargo, getPagos } from '../../services/authServiceTemp';
 
 const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
     const [cargosPendientes, setCargosPendientes] = useState([]);
     const [loadingCargos, setLoadingCargos] = useState(false);
     const [cargoActual, setCargoActual] = useState(null);
+    const [pagos, setPagos] = useState([]);
+    const [error, setError] = useState('');
 
     const [form, setForm] = useState({
         id_cargo: '',
@@ -19,6 +21,7 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
     useEffect(() => {
         if (isOpen) {
             fetchCargos();
+            setError('');
             if (mode === 'edit' && initialData) {
                 setForm({
                     id_cargo: initialData.id_cargo || '',
@@ -29,6 +32,7 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                     // 🚀 Rescatado de V2: Fallback para reportes
                     concepto_info: initialData.cargo?.concepto_pago?.nombre ?? 'Comisión por reporte'
                 });
+                setCargoActual(initialData.cargo || null);
             } else {
                 setForm({ id_cargo: '', monto: '', metodo_pago: '', referencia: '', usuario_info: '', concepto_info: '' });
                 setCargoActual(null);
@@ -39,8 +43,16 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
     const fetchCargos = async () => {
         setLoadingCargos(true);
         try {
-            const res = await getCargos();
-            const pendientes = res.data.filter(c => c.estatus !== 'pagado');
+            const [cargosRes, pagosRes] = await Promise.all([getCargos(), getPagos()]);
+            setPagos(Array.isArray(pagosRes.data) ? pagosRes.data : []);
+            const cargos = Array.isArray(cargosRes.data) ? cargosRes.data : [];
+            if (mode === 'edit' && initialData?.id_cargo) {
+                const cargoRes = await getCargo(initialData.id_cargo);
+                setCargoActual(cargoRes.data);
+            }
+            const pendientes = cargos.filter(c =>
+                c.activo !== false && c.activo !== 0 && c.estatus?.toLowerCase() !== 'pagado'
+            );
             setCargosPendientes(pendientes);
         } catch (error) {
             console.error("Error al cargar cargos:", error);
@@ -54,6 +66,14 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
         const cargoSelected = cargosPendientes.find(c => c.id === parseInt(id));
 
         if (cargoSelected) {
+            const pagoActivo = pagos.some(p => Number(p.id_cargo) === cargoSelected.id && (p.activo === true || p.activo === 1));
+            if (pagoActivo || cargoSelected.activo === false || cargoSelected.activo === 0 || cargoSelected.estatus?.toLowerCase() === 'pagado') {
+                setError('Este cargo ya tiene un pago activo o no está disponible para pago.');
+                setCargoActual(null);
+                setForm({ ...form, id_cargo: '', monto: '', usuario_info: '', concepto_info: '' });
+                return;
+            }
+            setError('');
             setCargoActual(cargoSelected);
             setForm({
                 ...form,
@@ -73,6 +93,38 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
         const { name, value } = e.target;
         setForm(prev => ({ ...prev, [name]: value }));
     };
+
+    const handleSubmit = async () => {
+        const monto = Number(form.monto);
+        const total = Number(cargoActual?.total_a_pagar);
+        const pagoActivo = pagos.some(p => Number(p.id_cargo) === Number(form.id_cargo) && (p.activo === true || p.activo === 1) && p.id !== initialData?.id);
+
+        if (!cargoActual || cargoActual.activo === false || cargoActual.activo === 0 || cargoActual.estatus?.toLowerCase() === 'pagado') {
+            setError('El cargo está inactivo o ya fue pagado.');
+            return;
+        }
+        if (pagoActivo) {
+            setError('Este cargo ya tiene un pago activo.');
+            return;
+        }
+        if (!Number.isFinite(monto) || monto <= 0 || Math.abs(monto - total) > 0.005) {
+            setError(`El monto debe ser exactamente $${total.toFixed(2)}.`);
+            return;
+        }
+        setError('');
+        try {
+            await onSave({ ...form, monto });
+        } catch (submitError) {
+            const status = submitError?.response?.status;
+            setError(status === 404
+                ? 'El cargo ya no existe.'
+                : status === 422
+                    ? (submitError.response?.data?.message || 'El backend rechazó la validación del pago.')
+                    : submitError.message || 'No se pudo guardar el pago.');
+        }
+    };
+
+    const pagoConfirmado = mode === 'edit' && initialData?.estatus?.toLowerCase() === 'pagado';
 
     if (!isOpen) return null;
     const tieneRecargoAplicado = cargoActual && parseFloat(cargoActual.total_a_pagar) > parseFloat(cargoActual.monto);
@@ -97,6 +149,7 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                     </div>
 
                     <div className="space-y-4">
+                        {error && <p className="text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-4 py-3">{error}</p>}
                         {/* Selección de Cargo */}
                         <div>
                             <label className="text-xs font-bold text-gray-400 uppercase ml-2">Deuda / Cargo Pendiente</label>
@@ -145,6 +198,7 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                                     name="monto"
                                     value={form.monto}
                                     onChange={handleChange}
+                                    disabled={pagoConfirmado}
                                     className={`w-full border py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 font-bold mt-1 transition-colors ${tieneRecargoAplicado ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-gray-50 border-gray-200 text-gray-600'}`}
                                     placeholder="0.00"
                                 />
@@ -179,11 +233,11 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                     </div>
 
                     <button
-                        onClick={() => onSave(form)}
-                        disabled={!form.id_cargo || !form.metodo_pago}
+                        onClick={handleSubmit}
+                        disabled={!form.id_cargo || !form.metodo_pago || pagoConfirmado}
                         className="w-full bg-[#1632A6] hover:bg-[#1e40af] disabled:bg-gray-300 text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
                     >
-                        {mode === 'edit' ? 'Actualizar Pago' : 'Registrar Pago'} <Save size={18} />
+                        {pagoConfirmado ? 'Pago confirmado' : mode === 'edit' ? 'Actualizar Pago' : 'Registrar Pago'} <Save size={18} />
                     </button>
                 </div>
             </div>
