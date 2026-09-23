@@ -39,17 +39,22 @@ const PagosResidente = () => {
       const registrosUnificados = [];
 
       cargosDelResidente.forEach((cargo) => {
-        const pagoAsociado = pagosRealizados.find((p) => p.id_cargo === cargo.id);
+        const pagosAsociados = pagosRealizados.filter((pago) =>
+          Number(pago.id_cargo) === Number(cargo.id) &&
+          (pago.activo === true || pago.activo === 1)
+        );
 
-        if (pagoAsociado) {
-          registrosUnificados.push({
-            id: `pago-${pagoAsociado.id}`,
-            id_original: pagoAsociado.id,
-            tipo: "pago",
-            concepto: cargo.concepto_pago?.nombre ?? "Comisión por reporte",
-            monto: Number(pagoAsociado.monto),
-            fecha: pagoAsociado.fecha_pago,
-            estatus: cargo.estatus || "pagado"
+        if (pagosAsociados.length > 0) {
+          pagosAsociados.forEach((pago) => {
+            registrosUnificados.push({
+              id: `pago-${pago.id}`,
+              id_original: pago.id,
+              tipo: "pago",
+              concepto: cargo.concepto_pago?.nombre ?? "Comisión por reporte",
+              monto: Number(pago.monto),
+              fecha: pago.fecha_pago,
+              estatus: "pagado"
+            });
           });
         } else {
           registrosUnificados.push({
@@ -88,13 +93,18 @@ const PagosResidente = () => {
 
   const filteredItems = listaUnificada.filter((item) => {
     const matchesSearch = item.concepto.toLowerCase().includes(searchQuery.toLowerCase());
-    if (statusFilter === "realizados") return matchesSearch && (item.estatus === "pagado" || item.estatus === "realizado");
-    if (statusFilter === "pendientes") return matchesSearch && (item.estatus === "pendiente" || item.estatus === "vencido");
+    const estatus = item.estatus?.toLowerCase();
+    if (statusFilter === "realizados") return matchesSearch && (estatus === "pagado" || estatus === "realizado");
+    if (statusFilter === "pendientes") return matchesSearch && (estatus === "pendiente" || estatus === "vencido");
     return matchesSearch;
   });
 
-  const totalPagado = listaUnificada.filter((i) => i.estatus === "pagado" || i.estatus === "realizado").reduce((sum, i) => sum + i.monto, 0);
-  const totalPorPagar = listaUnificada.filter((i) => i.estatus === "pendiente" || i.estatus === "vencido").reduce((sum, i) => sum + i.monto, 0);
+  const totalPagado = listaUnificada
+    .filter((i) => ["pagado", "realizado"].includes(i.estatus?.toLowerCase()))
+    .reduce((sum, i) => sum + i.monto, 0);
+  const totalPorPagar = listaUnificada
+    .filter((i) => ["pendiente", "vencido"].includes(i.estatus?.toLowerCase()))
+    .reduce((sum, i) => sum + i.monto, 0);
 
   if (loading) return <div className="flex items-center justify-center min-h-screen"><p className="text-gray-400 font-medium">Sincronizando estado de cuenta...</p></div>;
 
@@ -115,11 +125,14 @@ const PagosResidente = () => {
           ))}
         </div>
         <div className="space-y-4">
-          {filteredItems.map((item) => {
+          {filteredItems.map((item, index) => {
             const statusConfig = getStatusConfig(item.estatus);
             return (
-              <div key={item.id} className="flex items-center justify-between p-5 border border-gray-100 rounded-3xl hover:bg-gray-50 transition-all group">
+              <div key={item.id} className="flex items-center justify-between gap-4 p-5 border border-gray-100 rounded-3xl hover:bg-gray-50 transition-all group">
                 <div className="flex items-center gap-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-black text-gray-500" title="Número de registro">
+                    {index + 1}
+                  </span>
                   <div className={`p-3 rounded-2xl ${statusConfig.badgeBg}`}><CreditCard size={20} /></div>
                   <div className="flex flex-col">
                     <span className="font-bold text-gray-700 group-hover:text-[#1e3a6e]">{item.concepto}</span>
