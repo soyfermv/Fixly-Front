@@ -11,7 +11,7 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
         descripcion: '',
         monto_base: '',
         periodicidad: 'mensual',
-        dia_cobro: '',
+        dia_cobro: 1,
         recargo: '',
         dias_gracia: '',
         id_fraccionamiento: '',
@@ -34,12 +34,14 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
     // Sincronizar el estado (Fusionado V1 + V2)
     useEffect(() => {
         if (isOpen) {
+            // El formulario se reinicia cuando cambia el registro editado o se abre el modal.
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setForm({
                 nombre: initialData?.nombre || '',
                 descripcion: initialData?.descripcion || '',
                 monto_base: initialData?.monto_base || '',
                 periodicidad: initialData?.periodicidad || 'mensual',
-                dia_cobro: initialData?.dia_cobro || '',
+                dia_cobro: initialData?.dia_cobro || 1,
                 recargo: initialData?.recargo || '',
                 dias_gracia: initialData?.dias_gracia || '',
                 id_fraccionamiento: initialData?.id_fraccionamiento || '',
@@ -50,6 +52,15 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
     const handleChange = (e) => {
         const { name, value } = e.target;
         setForm(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSave = () => {
+        const diaCobro = form.dia_cobro === '' ? 1 : Number(form.dia_cobro);
+        if (!Number.isInteger(diaCobro) || diaCobro < 1 || diaCobro > 31) {
+            window.alert('El día de cobro debe estar entre 1 y 31.');
+            return;
+        }
+        onSave({ ...form, dia_cobro: diaCobro });
     };
 
     if (!isOpen) return null;
@@ -143,6 +154,7 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                                     placeholder="Ej. 1"
                                     min={1}
                                     max={31}
+                                    required
                                 />
                             </div>
                             <div className="flex-1">
@@ -187,10 +199,14 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                                 </select>
                             </div>
                         </div>
+
+                        <p className="text-sm text-blue-700 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">
+                            Frecuencia seleccionada: <strong className="capitalize">{form.periodicidad}</strong>. Día de cobro: {form.dia_cobro || 1}.
+                        </p>
                     </div>
 
                     <button
-                        onClick={() => onSave(form)}
+                        onClick={handleSave}
                         className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
                     >
                         {isEdit ? 'Actualizar Concepto' : 'Registrar Concepto'} <Save size={18} />
