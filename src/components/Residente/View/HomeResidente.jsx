@@ -2,17 +2,27 @@ import { useOutletContext } from "react-router-dom";
 import { useState } from "react";
 import { Plus, DollarSign, MessageCircle, ArrowUpRight, ShieldAlert } from "lucide-react";
 import portadaResi from "../../../assets/portada-residentes/portadaResi.png";
+import imagenDefaultFraccionamiento from "../../../assets/imagen-default/imagen-default-fraccionamiento.png";
+import { usePlan } from "../../../context/PlanContext";
 import NuevoReporteModal from "./Reportes/NuevoReporteModal";
 import RealizarPagoModal from "./Pagos/RealizarPagoModal";
 import BotonPanicoModal from "./BotonPanico/BotonPanicoModal";
 
 const HomeResidente = () => {
   const { user, fraccionamiento, lote } = useOutletContext();
+  const { hasFeature } = usePlan();
 
   const [showPanico, setShowPanico] = useState(false);
   const [isReporteModalOpen, setIsReporteModalOpen] = useState(false);
   const [isPagoModalOpen, setIsPagoModalOpen] = useState(false);
-  
+
+  // Solo se muestra la imagen personalizada del fraccionamiento si el plan
+  // tiene la feature "imagen_personalizada" (Plan Pro). Si no, siempre se
+  // muestra la imagen default, sin importar lo que traiga fraccionamiento.imagen.
+  const tieneImagenPersonalizada = hasFeature("imagen_personalizada");
+  const imagenMostrar = tieneImagenPersonalizada
+    ? (fraccionamiento?.imagen || imagenDefaultFraccionamiento)
+    : imagenDefaultFraccionamiento;
 
   const actions = [
     { title: "Botón de pánico", subtitle: "Emergencias 24/7", icon: ShieldAlert, color: "bg-[#E53E3E]", shadow: "shadow-red-200", action: () => setShowPanico(true) },
@@ -24,8 +34,16 @@ const HomeResidente = () => {
   return (
     <div className="w-full animate-in fade-in duration-700">
       {/* Hero Section */}
-      <div className="relative w-full rounded-[2.5rem] overflow-hidden mb-8 h-[350px] shadow-2xl group">
-        <img src={fraccionamiento?.imagen || portadaResi} className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" alt="img" />
+      <div className={`relative w-full rounded-[2.5rem] overflow-hidden mb-8 h-[350px] shadow-2xl group ${!tieneImagenPersonalizada ? "bg-gradient-to-br from-slate-700 to-slate-900" : ""}`}>
+        <img
+          src={imagenMostrar}
+          className={
+            tieneImagenPersonalizada
+              ? "absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+              : "absolute inset-0 w-full h-full object-contain p-10 opacity-90"
+          }
+          alt="img"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/30 to-transparent" />
         <div className="absolute bottom-0 left-0 p-8 md:p-12 w-full flex justify-between items-end">
           <div className="max-w-2xl">

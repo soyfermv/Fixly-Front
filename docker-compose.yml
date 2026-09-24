@@ -18,4 +18,4 @@ services:
 
 networks:
   fixly-network:
-    external: true
+    driver: bridge
