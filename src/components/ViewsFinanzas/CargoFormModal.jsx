@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { X, ClipboardList, Save, Loader2 } from 'lucide-react';
-import { getConceptosPago, getLotes, getUsuarios, getFraccionamiento } from '../../services/authServiceTemp';
+import { getConceptosPago, getLotes, getUsuarios } from '../../services/authServiceTemp';
 
 const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
     const isEdit = mode === 'edit';
     const [conceptos, setConceptos] = useState([]);
     const [lotes, setLotes] = useState([]);
     const [usuarios, setUsuarios] = useState([]);
-    const [fraccionamientos, setFraccionamientos] = useState([]);
     const [loadingData, setLoadingData] = useState(false);
 
     const [form, setForm] = useState({
@@ -23,6 +22,33 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
     const formatDateForInput = (fecha) => {
         if (!fecha) return '';
         return fecha.split('T')[0];
+    };
+
+    const calcularFechaVencimiento = (fechaEmision, concepto) => {
+        if (!concepto) return '';
+        const fechaBase = fechaEmision ? new Date(`${fechaEmision}T00:00:00`) : new Date();
+        const diaCobro = Number(concepto.dia_cobro || 1);
+        const diasGracia = Number(concepto.dias_gracia || 0);
+        const ultimoDiaDelMes = (anio, mes) => new Date(anio, mes + 1, 0).getDate();
+        const diaAjustado = Math.min(diaCobro, ultimoDiaDelMes(fechaBase.getFullYear(), fechaBase.getMonth()));
+        let vencimiento = new Date(fechaBase.getFullYear(), fechaBase.getMonth(), diaAjustado);
+
+        // Si el día de cobro ya pasó, el vencimiento corresponde al siguiente mes.
+        if (vencimiento < fechaBase) {
+            const siguienteMes = fechaBase.getMonth() + 1;
+            const anioSiguiente = fechaBase.getFullYear() + Math.floor(siguienteMes / 12);
+            const mesSiguiente = siguienteMes % 12;
+            const diaSiguienteAjustado = Math.min(diaCobro, ultimoDiaDelMes(anioSiguiente, mesSiguiente));
+            vencimiento = new Date(anioSiguiente, mesSiguiente, diaSiguienteAjustado);
+        }
+
+        vencimiento.setDate(vencimiento.getDate() + diasGracia);
+
+        return [
+            vencimiento.getFullYear(),
+            String(vencimiento.getMonth() + 1).padStart(2, '0'),
+            String(vencimiento.getDate()).padStart(2, '0'),
+        ].join('-');
     };
 
     useEffect(() => {
@@ -41,16 +67,14 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
     const fetchData = async () => {
         setLoadingData(true);
         try {
-            const [resCon, resLot, resUsr, resFrac] = await Promise.all([
+            const [resCon, resLot, resUsr] = await Promise.all([
                 getConceptosPago(),
                 getLotes(),
-                getUsuarios(),
-                getFraccionamiento()
+                getUsuarios()
             ]);
             setConceptos(resCon.data?.data || resCon.data || []);
             setLotes(resLot.data?.data || resLot.data || []);
             setUsuarios(resUsr.data?.data || resUsr.data || []);
-            setFraccionamientos(Array.isArray(resFrac.data) ? resFrac.data : [resFrac.data]);
         } catch (error) {
             console.error("Error al cargar datos:", error);
         } finally {
@@ -73,14 +97,12 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
         const concepto = conceptos.find(c => c.id === parseInt(conceptoId));
 
         if (concepto) {
-            const hoy = new Date();
-            const vencimiento = new Date(hoy.getFullYear(), hoy.getMonth(), concepto.dia_cobro + concepto.dias_gracia);
             setForm(prev => ({
                 ...prev,
                 id_concepto_pago: conceptoId,
                 monto: concepto.monto_base,
                 monto_recargo: concepto.recargo,
-                fecha_vencimiento: vencimiento.toISOString().split('T')[0]
+                fecha_vencimiento: calcularFechaVencimiento(prev.fecha_emision, concepto)
             }));
         } else {
             setForm({
@@ -97,7 +119,16 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setForm(prev => ({ ...prev, [name]: value }));
+        setForm(prev => {
+            if (name !== 'fecha_emision') return { ...prev, [name]: value };
+
+            const concepto = conceptos.find(c => c.id === Number(prev.id_concepto_pago));
+            return {
+                ...prev,
+                fecha_emision: value,
+                fecha_vencimiento: concepto ? calcularFechaVencimiento(value, concepto) : prev.fecha_vencimiento,
+            };
+        });
     };
 
     const handleSubmit = () => {

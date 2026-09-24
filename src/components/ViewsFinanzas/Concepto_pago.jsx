@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Search, Loader2, Users } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Loader2, Users, RotateCcw } from 'lucide-react';
 import ConceptoFormModal from './ConceptoFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import AsignarLotesModal from './AsignarLotesModal';
@@ -37,6 +37,9 @@ const ConceptoPagos = () => {
   const [conceptosPerPage, setConceptosPerPage] = useState(
     () => Number(localStorage.getItem('conceptos_perPage')) || 5
   );
+  const [statusFilter, setStatusFilter] = useState('activos');
+  const [periodicidadFilter, setPeriodicidadFilter] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     if (activeTab === 'conceptos') {
@@ -58,8 +61,16 @@ const ConceptoPagos = () => {
 
   const indexOfLast = currentPage * conceptosPerPage;
   const indexOfFirst = indexOfLast - conceptosPerPage;
-  const currentConceptos = conceptos.slice(indexOfFirst, indexOfLast);
-  const totalPages = Math.ceil(conceptos.length / conceptosPerPage);
+  const isActivo = (concepto) => concepto.activo !== false && concepto.activo !== 0;
+  const conceptosFiltrados = conceptos.filter((concepto) => {
+    const activo = isActivo(concepto);
+    const matchesStatus = statusFilter === 'todos' || (statusFilter === 'activos' && activo) || (statusFilter === 'inactivos' && !activo);
+    const matchesPeriodicidad = !periodicidadFilter || concepto.periodicidad?.toLowerCase() === periodicidadFilter;
+    const matchesSearch = !searchQuery || `${concepto.nombre || ''} ${concepto.descripcion || ''}`.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesStatus && matchesPeriodicidad && matchesSearch;
+  });
+  const currentConceptos = conceptosFiltrados.slice(indexOfFirst, indexOfLast);
+  const totalPages = Math.ceil(conceptosFiltrados.length / conceptosPerPage);
 
   const handlePageSizeChange = (newSize) => {
     setConceptosPerPage(newSize);
@@ -91,6 +102,15 @@ const ConceptoPagos = () => {
       setIsDeleteOpen(false);
     } catch (error) {
       console.error('Error al eliminar concepto:', error);
+    }
+  };
+
+  const handleReactivate = async (concepto) => {
+    try {
+      await updateConceptoPago(concepto.id, { activo: true });
+      await fetchConceptos();
+    } catch (error) {
+      console.error('Error al reactivar concepto:', error);
     }
   };
 
@@ -137,15 +157,26 @@ const ConceptoPagos = () => {
             )}
 
             <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
-              <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
-                <option value="">Todos</option>
+              <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
+                <option value="activos">Activos</option>
+                <option value="inactivos">Inactivos</option>
+                <option value="todos">Todos</option>
+              </select>
+              <select value={periodicidadFilter} onChange={(e) => { setPeriodicidadFilter(e.target.value); setCurrentPage(1); }} className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
+                <option value="">Todas las frecuencias</option>
                 <option value="mensual">Mensual</option>
+                <option value="bimestral">Bimestral</option>
+                <option value="trimestral">Trimestral</option>
+                <option value="semestral">Semestral</option>
                 <option value="anual">Anual</option>
+                <option value="unico">Único</option>
               </select>
 
               <div className="relative flex-grow w-full md:w-auto">
                 <input
                   type="text"
+                  value={searchQuery}
+                  onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                   className="w-full bg-gray-100 py-2 md:py-3 pl-10 pr-4 md:pr-6 rounded-2xl outline-none text-gray-600 placeholder-gray-400 text-sm md:text-base"
                   placeholder="Buscar por descripción..."
                 />
@@ -180,12 +211,15 @@ const ConceptoPagos = () => {
                       <td className="py-5 px-6 font-semibold">{concepto.nombre}</td>
                       <td className="py-5 px-6">{concepto.descripcion}</td>
                       <td className="py-5 px-6">${concepto.monto_base}</td>
-                      <td className="py-5 px-6 capitalize">{concepto.periodicidad}</td>
-                      <td className="py-5 px-6">Día {concepto.dia_cobro}</td>
+                      <td className="py-5 px-6 capitalize">{concepto.periodicidad || 'mensual'}</td>
+                      <td className="py-5 px-6">Día {concepto.dia_cobro || 1}</td>
                       <td className="py-5 px-6">${concepto.recargo}</td>
                       <td className="py-5 px-6">{concepto.dias_gracia} días</td>
                       <td className="py-5 px-6 rounded-r-2xl whitespace-nowrap">
                         <div className="flex justify-center gap-3">
+                          <span className={`px-3 py-1 rounded-full text-xs font-bold ${isActivo(concepto) ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}>
+                            {isActivo(concepto) ? 'Activo' : 'Inactivo'}
+                          </span>
                           <button
                             onClick={() => handleOpenAssign(concepto)}
                             title="Asignar a lotes"
@@ -205,14 +239,20 @@ const ConceptoPagos = () => {
                             <Pencil size={16} />
                           </button>
 
-                          <button
+                          {isActivo(concepto) ? <button
                             onClick={() => handleOpenDelete(concepto)}
                             className="w-10 h-10 flex items-center justify-center rounded-xl 
                                      bg-rose-100 hover:bg-rose-500 hover:text-white 
                                      text-rose-600 transition-all shadow-sm"
                           >
                             <Trash2 size={16} />
-                          </button>
+                          </button> : <button
+                            onClick={() => handleReactivate(concepto)}
+                            title="Reactivar concepto"
+                            className="w-10 h-10 flex items-center justify-center rounded-xl bg-green-100 hover:bg-green-500 hover:text-white text-green-600 transition-all shadow-sm"
+                          >
+                            <RotateCcw size={16} />
+                          </button>}
                         </div>
                       </td>
                     </tr>
@@ -224,7 +264,7 @@ const ConceptoPagos = () => {
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
-              totalRecords={conceptos.length}
+              totalRecords={conceptosFiltrados.length}
               pageSize={conceptosPerPage}
               onPageChange={setCurrentPage}
               onPageSizeChange={handlePageSizeChange}
