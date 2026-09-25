@@ -1,290 +1,130 @@
-import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { CreditCard, Lock, ChevronLeft } from "lucide-react";
-import Logo from "../../assets/logo/logo.png";
+﻿import { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { CreditCard, Lock } from 'lucide-react';
+import { getPlanes } from '../../services/authServiceTemp';
+import { abrirPortal, contratarPlan, getSuscripcion, reconciliarSuscripcion, precioPlan } from '../../services/suscripcion';
+import MejoraPlan from './MejoraPlan';
+import { usePlan } from '../../context/PlanContext';
 
-const PagoSuscripcion = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const plan = location.state?.plan || { nombre: "Plan Estándar", precio: "$1,000", periodo: "/mes" };
-
-  const [form, setForm] = useState({
-    numero_tarjeta: "",
-    fecha_vencimiento: "",
-    cvv: "",
-    nombre_titular: "",
-    pais: "México",
-    direccion: "",
-    ciudad: "",
-    codigo_postal: "",
-  });
-
-  const [loading, setLoading] = useState(false);
-
-  const handleChange = (e) => {
-    let { name, value } = e.target;
-    if (name === "numero_tarjeta") {
-      value = value.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
-    }
-    if (name === "fecha_vencimiento") {
-      value = value.replace(/\D/g, "").slice(0, 4);
-      if (value.length >= 2) value = value.slice(0, 2) + "/" + value.slice(2);
-    }
-    if (name === "cvv") {
-      value = value.replace(/\D/g, "").slice(0, 3);
-    }
-    setForm({ ...form, [name]: value });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    // TODO: integrar Stripe aquí
-    setTimeout(() => {
-      setLoading(false);
-      navigate("/home");
-    }, 1500);
-  };
-
-  const inputClass =
-    "w-full py-3 px-4 rounded-xl outline-none text-sm transition " +
-    "bg-white/5 border border-white/10 text-white placeholder-gray-500 " +
-    "focus:border-blue-400/50 focus:ring-2 focus:ring-blue-400/10";
-
-  const labelClass = "text-xs font-semibold text-gray-400 mb-1 block";
-  const cardClass = "bg-white/5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm";
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-[#1f2c3a] to-[#0f1a25] flex flex-col">
-
-      {/* Header */}
-      {/* Header */}
-      <div className="px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-gray-400 hover:text-white text-sm transition bg-white/5 hover:bg-white/10 px-3 py-2 rounded-xl"
-          >
-            <ChevronLeft size={16} />
-            Volver
-          </button>
-          <span className="text-white/20 text-lg">·</span>
-          <h1 className="text-sm font-semibold text-white">Configura tu plan</h1>
-        </div>
-      </div>
-
-      <div className="flex-1 flex items-start justify-center px-4 py-10">
-        <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8">
-
-          {/* Formulario izquierda */}
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-
-            {/* Forma de pago */}
-            <div className={cardClass}>
-              <div className="flex items-center gap-2 mb-5">
-                <CreditCard size={16} className="text-blue-400" />
-                <h2 className="text-sm font-semibold text-white">Forma de pago</h2>
-              </div>
-
-              <div className="flex flex-col gap-4">
-                <div>
-                  <label className={labelClass}>Número de tarjeta</label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      name="numero_tarjeta"
-                      value={form.numero_tarjeta}
-                      onChange={handleChange}
-                      placeholder="1234 5678 9012 3456"
-                      className={inputClass}
-                    />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
-                      <div className="w-6 h-4 bg-blue-600 rounded-sm opacity-60"></div>
-                      <div className="w-6 h-4 bg-red-500 rounded-sm opacity-60"></div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelClass}>Fecha de vencimiento</label>
-                    <input
-                      type="text"
-                      name="fecha_vencimiento"
-                      value={form.fecha_vencimiento}
-                      onChange={handleChange}
-                      placeholder="MM/AA"
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelClass}>CVV</label>
-                    <input
-                      type="text"
-                      name="cvv"
-                      value={form.cvv}
-                      onChange={handleChange}
-                      placeholder="123"
-                      className={inputClass}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className={labelClass}>Nombre del titular</label>
-                  <input
-                    type="text"
-                    name="nombre_titular"
-                    value={form.nombre_titular}
-                    onChange={handleChange}
-                    placeholder="Como aparece en la tarjeta"
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Dirección de facturación */}
-            <div className={cardClass}>
-              <h2 className="text-sm font-semibold text-white mb-5">Dirección de facturación</h2>
-
-              <div className="flex flex-col gap-4">
-                <div>
-                  <label className={labelClass}>País o región</label>
-                  <select
-                    name="pais"
-                    value={form.pais}
-                    onChange={handleChange}
-                    className={inputClass}
-                  >
-                    <option style={{ background: "#1f2c3a" }}>México</option>
-                    <option style={{ background: "#1f2c3a" }}>Estados Unidos</option>
-                    <option style={{ background: "#1f2c3a" }}>Colombia</option>
-                    <option style={{ background: "#1f2c3a" }}>Argentina</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className={labelClass}>Dirección</label>
-                  <input
-                    type="text"
-                    name="direccion"
-                    value={form.direccion}
-                    onChange={handleChange}
-                    placeholder="Calle y número"
-                    className={inputClass}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className={labelClass}>Ciudad</label>
-                    <input
-                      type="text"
-                      name="ciudad"
-                      value={form.ciudad}
-                      onChange={handleChange}
-                      placeholder="Ciudad"
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Código postal</label>
-                    <input
-                      type="text"
-                      name="codigo_postal"
-                      value={form.codigo_postal}
-                      onChange={handleChange}
-                      placeholder="97000"
-                      className={inputClass}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          </form>
-
-          {/* Resumen del plan derecha */}
-          <div>
-            <div className={`${cardClass} sticky top-6`}>
-
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-[#1632A6] flex items-center justify-center">
-                  <CreditCard size={18} className="text-white" />
-                </div>
-                <div>
-                  <h2 className="text-base font-semibold text-white">{plan.nombre}</h2>
-                  <p className="text-xs text-gray-400">Suscripción mensual</p>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-3 mb-6">
-                {[
-                  "Acceso completo a todos los módulos",
-                  "Soporte prioritario",
-                  "Reportes y estadísticas",
-                  "Actualizaciones incluidas",
-                ].map((feat, i) => (
-                  <div key={i} className="flex items-center gap-2 text-sm text-gray-300">
-                    <div className="w-4 h-4 rounded-full bg-blue-900/50 flex items-center justify-center flex-shrink-0">
-                      <svg width="10" height="10" viewBox="0 0 10 10">
-                        <path d="M2 5l2.5 2.5L8 3" stroke="#60a5fa" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-                      </svg>
-                    </div>
-                    {feat}
-                  </div>
-                ))}
-              </div>
-
-              <div className="border-t border-white/10 pt-4 flex flex-col gap-2 mb-6">
-                <div className="flex justify-between text-sm text-gray-400">
-                  <span>Suscripción mensual</span>
-                  <span className="text-white">{plan.precio}</span>
-                </div>
-                <div className="flex justify-between text-sm text-gray-400">
-                  <span>IVA (16%)</span>
-                  <span className="text-white">$0.00</span>
-                </div>
-                <div className="flex justify-between text-base font-semibold text-white mt-2 pt-2 border-t border-white/10">
-                  <span>Monto a pagar hoy</span>
-                  <span>{plan.precio}</span>
-                </div>
-              </div>
-
-              <button
-                onClick={handleSubmit}
-                disabled={loading}
-                className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-3 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 disabled:opacity-70"
-              >
-                {loading ? (
-                  <>
-                    <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                    </svg>
-                    Procesando...
-                  </>
-                ) : (
-                  <>
-                    <Lock size={14} />
-                    Suscribirse
-                  </>
-                )}
-              </button>
-
-              <p className="text-xs text-gray-500 text-center mt-3 flex items-center justify-center gap-1">
-                <Lock size={10} />
-                Pago seguro con encriptación SSL
-              </p>
-
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
-  );
+const estados = {
+  active: 'Activa', past_due: 'Pago pendiente', unpaid: 'Pago pendiente', canceled: 'Cancelada',
+  incomplete: 'Pendiente de confirmación', incomplete_expired: 'Contratación vencida', trialing: 'Prueba',
 };
 
-export default PagoSuscripcion;
+export default function PagoSuscripcion() {
+  const [params] = useSearchParams();
+  const idPlan = Number(params.get('plan'));
+  const resultado = params.get('resultado');
+  const [planes, setPlanes] = useState([]);
+  const [estado, setEstado] = useState(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [enviando, setEnviando] = useState(false);
+  const { inicializarPlan } = usePlan();
+
+  const guardarEstado = useCallback((data) => {
+    setEstado(data);
+    inicializarPlan(data.plan);
+    localStorage.setItem('fraccionamiento', JSON.stringify(data.fraccionamiento));
+  }, [inicializarPlan]);
+
+  useEffect(() => {
+    let activo = true;
+    let timer;
+    let intentos = 0;
+    const cargar = async () => {
+      try {
+        const [catalogo, actual] = await Promise.all([
+          getPlanes(), resultado === 'exito' ? reconciliarSuscripcion() : getSuscripcion(),
+        ]);
+        if (!activo) return;
+        setPlanes(catalogo.data);
+        guardarEstado(actual.data);
+        if (resultado === 'exito' && (actual.data.checkout_pendiente || actual.data.mejora_pendiente) && intentos++ < 10) {
+          timer = setTimeout(cargar, 2500);
+        }
+      } catch (err) {
+        if (activo) setError(err.response?.data?.message || 'No se pudo consultar tu suscripción.');
+      } finally {
+        if (activo) setLoading(false);
+      }
+    };
+    cargar();
+    return () => { activo = false; clearTimeout(timer); };
+  }, [resultado, guardarEstado]);
+
+  const actualizar = async () => {
+    setEnviando(true);
+    setError('');
+    try { guardarEstado((await reconciliarSuscripcion()).data); }
+    catch (err) { setError(err.response?.data?.message || 'No se pudo actualizar el estado.'); }
+    finally { setEnviando(false); }
+  };
+
+  const abrir = async (accion) => {
+    setEnviando(true);
+    setError('');
+    try {
+      const { data } = await accion();
+      window.location.assign(data.url);
+    } catch (err) {
+      setError(err.response?.data?.message || 'No se pudo abrir el pago. Intenta nuevamente.');
+      setEnviando(false);
+    }
+  };
+
+  const elegido = planes.find((plan) => plan.id === idPlan);
+  const suscripcion = estado?.suscripcion;
+  const vigente = suscripcion?.pagado_hasta && new Date(suscripcion.pagado_hasta) > new Date();
+  const contratada = suscripcion && (vigente || !['canceled', 'incomplete_expired'].includes(suscripcion.estado));
+
+  const mejora = contratada && elegido && Number(elegido.precio) > Number(estado?.plan?.precio);
+
+  return (
+    <main className="min-h-screen bg-gradient-to-br from-[#1f2c3a] to-[#0f1a25] px-4 py-10 text-white">
+      <div className="max-w-3xl mx-auto space-y-6">
+        <nav className="flex justify-between text-blue-200"><Link to="/seleccionar-plan">Ver planes</Link><Link to="/home">Volver al inicio</Link></nav>
+        <h1 className="text-3xl font-bold">Suscripción de tu fraccionamiento a Fixly</h1>
+        <p className="text-gray-300">Administra el plan que tu fraccionamiento contrata con Fixly.</p>
+        {loading && <p role="status">Consultando tu suscripción...</p>}
+        {error && <p role="alert" className="rounded-xl bg-red-950 p-4 text-red-200">{error}</p>}
+        {resultado === 'cancelado' && <p className="text-amber-200">Saliste del pago. El plan no se activará hasta que Stripe confirme el cobro.</p>}
+        {resultado === 'exito' && <p role="status" className="rounded-xl bg-blue-950 p-4">
+          {vigente && !estado?.checkout_pendiente && !estado?.mejora_pendiente ? 'Tu suscripción está confirmada.' : 'Estamos esperando la confirmación del pago. Puedes actualizar el estado en unos momentos.'}
+        </p>}
+        {estado && <section className="rounded-2xl border border-white/20 bg-white/5 p-6 space-y-3">
+          <h2 className="text-xl font-semibold">Plan actual: {estado.plan?.nombre || 'Sin plan'}</h2>
+          {suscripcion ? <>
+            <p>Estado: {estados[suscripcion.estado] || suscripcion.estado}</p>
+            <p>Renovación automática: {suscripcion.renovacion_automatica ? 'activada' : 'desactivada'}</p>
+            {suscripcion.pagado_hasta && <p>Periodo pagado hasta: {new Date(suscripcion.pagado_hasta).toLocaleString('es-MX')}</p>}
+            {!vigente && <p className="text-amber-200">No hay un periodo pagado vigente. Puedes actualizar tu tarjeta desde la administración de la suscripción.</p>}
+          </> : <p>El plan gratuito no requiere tarjeta.</p>}
+          <div className="flex flex-wrap gap-3">
+            {estado.puede_gestionar && <button disabled={enviando} onClick={() => abrir(abrirPortal)} className="rounded-xl bg-blue-600 px-5 py-3 disabled:opacity-50">Administrar suscripción</button>}
+            <button disabled={enviando} onClick={actualizar} className="rounded-xl border border-white/30 px-5 py-3 disabled:opacity-50">Actualizar estado</button>
+          </div>
+          <p className="text-sm text-gray-400">Desde la administración puedes actualizar tu tarjeta, consultar recibos y cancelar la renovación.</p>
+        </section>}
+        {(estado?.mejora_pendiente || mejora) && <MejoraPlan key={idPlan} plan={elegido} pendiente={estado?.mejora_pendiente} onEstado={guardarEstado} onActualizar={actualizar} />}
+        {elegido && Number(elegido.precio) > 0 && !mejora && !estado?.mejora_pendiente && <section className="rounded-2xl border border-blue-400/40 bg-white/5 p-6 space-y-4">
+          <h2 className="text-xl font-semibold flex gap-2 items-center"><CreditCard size={22} />{elegido.nombre}</h2>
+          <p className="text-3xl font-bold">{precioPlan(elegido.precio)} <span className="text-sm font-normal">MXN / mes</span></p>
+          <p className="text-gray-300">Se cobrará este importe al contratar y cada mes hasta que canceles la renovación. La cancelación conserva el acceso hasta finalizar el periodo pagado.</p>
+          {contratada ? <p className="text-amber-200">Este plan ya está contratado o no es una mejora. Para pasar a uno inferior, cancela la renovación y espera a que termine el periodo actual.</p> :
+            <button disabled={enviando || loading || !estado} onClick={() => abrir(() => contratarPlan(elegido.id))} className="w-full rounded-xl bg-blue-600 hover:bg-blue-500 py-3 font-semibold disabled:opacity-50">
+              {enviando ? 'Abriendo pago...' : 'Suscribirme con tarjeta'}
+            </button>}
+          <p className="text-sm text-gray-400 flex gap-2 items-center"><Lock size={16} />Ingresarás los datos de tu tarjeta directamente en Stripe.</p>
+        </section>}
+        {!elegido && estado?.checkout_pendiente && !contratada && <Link className="block text-blue-200 underline" to={`/pago-suscripcion?plan=${estado.checkout_pendiente.id_plan}`}>Retomar contratación pendiente</Link>}
+        {estado?.pagos?.length > 0 && <section className="rounded-2xl bg-white/5 p-6 overflow-x-auto">
+          <h2 className="text-xl font-semibold mb-4">Últimos pagos de la suscripción</h2>
+          <table className="w-full text-sm text-left"><thead><tr><th className="p-2">Periodo</th><th className="p-2">Importe MXN</th><th className="p-2">Estado</th></tr></thead>
+            <tbody>{estado.pagos.map((pago, index) => <tr key={`${pago.periodo_inicio}-${index}`} className="border-t border-white/10"><td className="p-2">{pago.periodo_inicio} — {pago.periodo_fin}</td><td className="p-2">{precioPlan(pago.monto)}</td><td className="p-2">{pago.estado}</td></tr>)}</tbody>
+          </table>
+        </section>}
+      </div>
+    </main>
+  );
+}
