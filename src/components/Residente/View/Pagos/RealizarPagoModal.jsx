@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { X, DollarSign, CreditCard, Landmark, AlertCircle, Loader2, CheckCircle2 } from "lucide-react";
+import { X, CreditCard, AlertCircle, Loader2, CheckCircle2 } from "lucide-react";
 import api from "../../../../services/Api";
 import { getPagos } from "../../../../services/authServiceTemp";
 import StripeCardPayment from "../../../Residente/View/Pagos/StripeCardPayment";
@@ -10,7 +10,6 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
   const [cargosPendientes, setCargosPendientes] = useState([]);
   const [loadingCargos, setLoadingCargos] = useState(false);
   const [cargoActual, setCargoActual] = useState(null);
-  const [loadingSubmit, setLoadingSubmit] = useState(false);
   const [error, setError] = useState("");
   const [pagos, setPagos] = useState([]);
   const [pagoStripeExitoso, setPagoStripeExitoso] = useState(false);
@@ -18,8 +17,6 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
   const [form, setForm] = useState({
     id_cargo: "",
     monto: "",
-    metodo_pago: "Tarjeta",
-    referencia: "",
     concepto_info: ""
   });
 
@@ -32,7 +29,7 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
   }, [isOpen]);
 
   const resetForm = () => {
-    setForm({ id_cargo: "", monto: "", metodo_pago: "Tarjeta", referencia: "", concepto_info: "" });
+    setForm({ id_cargo: "", monto: "", concepto_info: "" });
     setCargoActual(null);
     setLoteSeleccionado("");
     setCargosPendientes([]);
@@ -128,66 +125,6 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
     }
   };
 
-  const handleMontoChange = (e) => {
-    const val = e.target.value;
-    if (!form.id_cargo) {
-      if (/^\d*\.?\d{0,2}$/.test(val)) {
-        setForm({ ...form, monto: val });
-      }
-    }
-  };
-
-  const handleFormSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-
-    if (!form.monto || parseFloat(form.monto) <= 0) {
-      setError("Por favor ingresa un monto válido.");
-      return;
-    }
-
-    const total = Number(cargoActual?.total_a_pagar);
-    const monto = Number(form.monto);
-    const pagoActivo = pagos.some((p) => Number(p.id_cargo) === Number(form.id_cargo) && (p.activo === true || p.activo === 1));
-    if (!cargoActual || cargoActual.activo === false || cargoActual.activo === 0 || cargoActual.estatus?.toLowerCase() === "pagado") {
-      setError("El cargo está inactivo o ya fue pagado.");
-      return;
-    }
-    if (pagoActivo) {
-      setError("Este cargo ya tiene un pago activo.");
-      return;
-    }
-    if (Math.abs(monto - total) > 0.005) {
-      setError(`El monto debe ser exactamente $${total.toFixed(2)}.`);
-      return;
-    }
-
-    setLoadingSubmit(true);
-    try {
-      const payload = {
-        id_cargo: Number(form.id_cargo),
-        monto,
-        metodo_pago: form.metodo_pago,
-        referencia: form.referencia || null,
-        fecha_pago: new Date().toISOString().slice(0, 19).replace("T", " ")
-      };
-
-      await api.post("/pagos", payload);
-      onSubmit();
-      onClose();
-    } catch (err) {
-      console.error("Error al registrar pago:", err);
-      const status = err?.response?.status;
-      setError(status === 404
-        ? "El cargo ya no existe. Actualiza la vista e inténtalo de nuevo."
-        : status === 422
-          ? (err.response?.data?.message || "El backend rechazó la validación del pago.")
-          : "No se pudo procesar el registro del pago. Intenta de nuevo.");
-    } finally {
-      setLoadingSubmit(false);
-    }
-  };
-
   const handleStripeSuccess = () => {
     setPagoStripeExitoso(true);
     setTimeout(async () => {
@@ -199,7 +136,6 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
   if (!isOpen) return null;
 
   const tieneRecargoAplicado = cargoActual && parseFloat(cargoActual.total_a_pagar) > parseFloat(cargoActual.monto);
-  const esTarjeta = form.metodo_pago === "Tarjeta";
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -224,7 +160,6 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
             <p className="text-sm text-gray-400">Actualizando tu estado de cuenta...</p>
           </div>
         ) : (
-          // Ya NO es <form> aquí — así evitamos el <form> anidado con StripeCardPayment
           <div className="p-8 space-y-5 max-h-[80vh] overflow-y-auto">
 
             {error && <p className="text-red-500 text-sm text-center font-semibold">{error}</p>}
@@ -303,90 +238,29 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
                   type="number"
                   step="0.01"
                   placeholder="0.00"
-                  disabled={!!form.id_cargo}
+                  readOnly
                   value={form.monto}
-                  onChange={handleMontoChange}
                   className="bg-transparent text-4xl font-black w-full text-center outline-none border-none focus:ring-0 placeholder:text-gray-300 disabled:text-gray-700"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 ml-1">
-                Método de pago
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setForm({ ...form, metodo_pago: "Tarjeta" })}
-                  className={`flex items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all ${
-                    esTarjeta
-                      ? "border-[#1e3a6e] bg-blue-50 text-[#1e3a6e]"
-                      : "border-gray-100 text-gray-400 hover:bg-gray-50/50"
-                  }`}
-                >
-                  <CreditCard size={18} />
-                  <span className="text-sm font-bold">Tarjeta</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setForm({ ...form, metodo_pago: "Transferencia" })}
-                  className={`flex items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all ${
-                    !esTarjeta
-                      ? "border-[#1e3a6e] bg-blue-50 text-[#1e3a6e]"
-                      : "border-gray-100 text-gray-400 hover:bg-gray-50/50"
-                  }`}
-                >
-                  <Landmark size={18} />
-                  <span className="text-sm font-bold">SPEI / Banco</span>
-                </button>
-              </div>
+            <div className="flex items-center justify-center gap-2 p-4 rounded-2xl border-2 border-[#1e3a6e] bg-blue-50 text-[#1e3a6e]">
+              <CreditCard size={18} />
+              <span className="text-sm font-bold">Pago con tarjeta</span>
             </div>
 
-            {esTarjeta ? (
-              form.id_cargo ? (
-                <StripeCardPayment
-                  idCargo={Number(form.id_cargo)}
-                  onSuccess={handleStripeSuccess}
-                  onCancel={onClose}
-                />
-              ) : (
-                <p className="text-center text-sm text-gray-400 py-4">
-                  Selecciona un cobro pendiente para continuar.
-                </p>
-              )
+            {form.id_cargo ? (
+              <StripeCardPayment
+                key={form.id_cargo}
+                idCargo={Number(form.id_cargo)}
+                onSuccess={handleStripeSuccess}
+                onCancel={onClose}
+              />
             ) : (
-              // El <form> real solo envuelve esta parte — aquí NO hay ningún form anidado
-              <form onSubmit={handleFormSubmit} className="space-y-5">
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 ml-1">
-                    Referencia / Folio
-                  </label>
-                  <input
-                    type="text"
-                    name="referencia"
-                    value={form.referencia}
-                    onChange={(e) => setForm({ ...form, referencia: e.target.value })}
-                    placeholder="Ej. # de transferencia o folio"
-                    className="w-full px-5 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-[#1e3a6e] outline-none text-gray-700 font-medium"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-2 pt-2">
-                  <button
-                    type="submit"
-                    disabled={loadingSubmit || !form.id_cargo}
-                    className="w-full bg-[#1e8449] text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-[#166534] active:scale-95 transition-all shadow-lg disabled:opacity-50"
-                  >
-                    {loadingSubmit ? <Loader2 className="animate-spin" size={20} /> : <DollarSign size={20} />}
-                    {loadingSubmit ? "Procesando..." : "Confirmar Pago"}
-                  </button>
-                  <button type="button" onClick={onClose} className="w-full text-gray-400 py-2 text-sm font-semibold hover:text-gray-600 transition-colors">
-                    Cancelar
-                  </button>
-                </div>
-              </form>
+              <p className="text-center text-sm text-gray-400 py-4">
+                Selecciona un cobro pendiente para continuar.
+              </p>
             )}
           </div>
         )}

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useCallback } from 'react';
 
 const PlanContext = createContext(null);
 
@@ -8,10 +8,10 @@ export function PlanProvider({ children }) {
         return stored ? JSON.parse(stored) : null;
     });
 
-    const inicializarPlan = (planData) => {
+    const inicializarPlan = useCallback((planData) => {
         localStorage.setItem('plan', JSON.stringify(planData));
         setPlan(planData);
-    };
+    }, []);
 
     const limpiarPlan = () => {
         localStorage.removeItem('plan');

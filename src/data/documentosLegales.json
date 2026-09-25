@@ -1,0 +1,641 @@
+{
+    "privacidad":  [
+                       {
+                           "text":  "FIXLY",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Aviso de Privacidad",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Tratamiento de datos personales de administradores y residentes",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "DOCUMENTO EN BORRADOR — PRIMERA VERSIÓN, SUJETA A CAMBIOS",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Versión 0.1 · Uso interno para revisión",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Última actualización: [fecha pendiente de definir]",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Nota para el equipo Fixly: este es un PRIMER BORRADOR, elaborado a partir del análisis de marco legal presentado en la materia Desarrollo de Equipos de Alto Rendimiento (DEAR). Los textos entre corchetes [así] deben completarse antes de publicar el documento. Se recomienda revisión por un abogado especializado en protección de datos antes de su uso en producción.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "1. Identidad y domicilio del responsable",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "Fixly (en adelante, \"Fixly\", \"la Empresa\" o \"el Responsable\"), con domicilio en [domicilio fiscal], en Mérida, Yucatán, México, es responsable del tratamiento de los datos personales que se recaban a través de la plataforma Fixly (panel de administración y aplicación/portal de residentes), de conformidad con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP) y su Reglamento.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Para cualquier duda relacionada con este Aviso de Privacidad, puede contactarnos en [correo electrónico de contacto de privacidad].",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "2. Datos personales que recabamos",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "Dependiendo de si usted es Administrador de un fraccionamiento o Residente, Fixly puede recabar las siguientes categorías de datos personales:",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Datos de identificación: nombre completo, correo electrónico y número telefónico.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Datos de contacto y de sistema: identificador de usuario (ID) y rol dentro de la plataforma (administrador, residente o vigilante, según aplique).",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Datos de ubicación: número de lote y fraccionamiento al que pertenece, utilizados para identificar el inmueble y su estatus dentro del sistema.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Datos financieros: información de pago procesada a través de Stripe e historial de cuotas, utilizados para la administración de cobros.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Imágenes: fotografías adjuntas a reportes de mantenimiento o incidencias, utilizadas como evidencia del proceso.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "No recabamos directamente datos sensibles (por ejemplo, datos de salud, origen étnico o creencias religiosas). Si en el futuro alguna funcionalidad llegara a requerir datos de esta naturaleza, se actualizará este Aviso y se solicitará el consentimiento expreso correspondiente.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "3. Finalidades del tratamiento",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "Los datos personales recabados se utilizan para las siguientes finalidades, necesarias para la relación jurídica entre usted y Fixly (finalidades primarias):",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Gestión administrativa del fraccionamiento (altas, bajas y actualización de lotes y residentes).",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Cobro y control de cuotas de mantenimiento.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Envío de notificaciones y avisos entre administración y residentes.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Atención y seguimiento de reportes de mantenimiento e incidencias.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Atención de emergencias reportadas a través del botón de pánico.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Fixly no utiliza los datos personales para finalidades secundarias (por ejemplo, mercadotecnia o prospección comercial) sin obtener previamente su consentimiento.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "4. Transferencia de datos a terceros",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "Para poder operar el Servicio, Fixly comparte ciertos datos personales con los siguientes proveedores, quienes actúan como encargados del tratamiento y están obligados contractualmente a proteger la información:",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "type":  "table",
+                           "rows":  [
+                                        [
+                                            "Tercero",
+                                            "Datos que recibe",
+                                            "Finalidad"
+                                        ],
+                                        [
+                                            "Stripe",
+                                            "Datos de pago (tokenizados, no se almacenan en servidores propios de Fixly)",
+                                            "Procesamiento seguro de cuotas y transacciones"
+                                        ],
+                                        [
+                                            "Cloudinary",
+                                            "Imágenes adjuntas a reportes de mantenimiento o incidencias",
+                                            "Almacenamiento en la nube de evidencia fotográfica"
+                                        ],
+                                        [
+                                            "Render",
+                                            "Base de datos general (identidad, contacto, historial, ubicación de lote)",
+                                            "Hospedaje del servidor y de la base de datos de la Plataforma"
+                                        ]
+                                    ]
+                       },
+                       {
+                           "text":  "Fixly no vende ni renta datos personales a terceros con fines publicitarios, y no realiza transferencias adicionales a las señaladas en este Aviso sin su consentimiento, salvo las excepciones previstas por la LFPDPPP (por ejemplo, requerimientos de autoridad competente).",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "5. Mapa de tratamiento y conservación de datos",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "La siguiente tabla detalla, por tipo de dato, dónde se almacena, quién tiene acceso, durante cuánto tiempo se conserva y cómo se elimina:",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "type":  "table",
+                           "rows":  [
+                                        [
+                                            "Dato",
+                                            "¿Para qué?",
+                                            "¿Dónde se almacena?",
+                                            "¿Cuánto tiempo?",
+                                            "¿Cómo se elimina?"
+                                        ],
+                                        [
+                                            "Nombre y correo electrónico",
+                                            "Registro e identificación del usuario",
+                                            "Base de datos (Render)",
+                                            "Mientras el usuario esté activo",
+                                            "A solicitud del usuario o por cancelación"
+                                        ],
+                                        [
+                                            "ID de usuario y rol",
+                                            "Control de acceso y permisos",
+                                            "Base de datos (Render)",
+                                            "Mientras el usuario esté activo",
+                                            "Por cancelación de la cuenta"
+                                        ],
+                                        [
+                                            "Datos de pago",
+                                            "Procesamiento de cuotas",
+                                            "Stripe (no en servidores propios de Fixly)",
+                                            "5 años, por obligación fiscal",
+                                            "Automático, gestionado por Stripe"
+                                        ],
+                                        [
+                                            "Imágenes de reportes",
+                                            "Evidencia de mantenimiento o incidencias",
+                                            "Cloudinary",
+                                            "1 año, o hasta la resolución del reporte",
+                                            "Eliminación manual desde Cloudinary"
+                                        ],
+                                        [
+                                            "Historial de reportes y pagos",
+                                            "Trazabilidad del fraccionamiento",
+                                            "Base de datos (Render)",
+                                            "Mientras el usuario esté activo",
+                                            "Por solicitud de cancelación"
+                                        ],
+                                        [
+                                            "Número de lote y fraccionamiento",
+                                            "Identificación del inmueble",
+                                            "Base de datos (Render)",
+                                            "Mientras el cliente esté activo",
+                                            "Por cancelación del plan"
+                                        ]
+                                    ]
+                       },
+                       {
+                           "text":  "6. Medidas de seguridad",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "Fixly implementa medidas técnicas y administrativas razonables para proteger sus datos personales, entre las que destacan:",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Autenticación y control de accesos por roles mediante Laravel Sanctum (administrador, residente, vigilante).",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Cifrado de la comunicación entre la aplicación y los servidores (HTTPS/TLS).",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Nulo almacenamiento de datos de tarjetas de pago: el procesamiento y la custodia de esta información se delegan por completo a Stripe, proveedor certificado en el nivel más alto de PCI DSS.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Resguardo de credenciales y llaves de API mediante variables de entorno.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Validación de datos en frontend y backend para mitigar vulnerabilidades comunes (referencia: OWASP Top 10).",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Internamente, Fixly toma como referencia los principios de las normas ISO/IEC 27001 (seguridad de la información) e ISO/IEC 27701 (privacidad), sin que ello implique una certificación formal en esta etapa del proyecto.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "7. Uso del botón de pánico y datos de emergencia",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "El botón de pánico es una herramienta de apoyo para la comunicación de emergencias entre residentes y administración del fraccionamiento. Al activarlo, se comparte el dato de ubicación del lote y la identidad del residente con el personal autorizado del fraccionamiento (administración y/o vigilancia), con la única finalidad de facilitar una respuesta oportuna. Esta herramienta no sustituye a los servicios oficiales de emergencia.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "8. Derechos ARCO",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "Usted tiene derecho, en todo momento, a ejercer los siguientes derechos respecto de sus datos personales:",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Acceso: conocer qué datos personales tiene Fixly sobre usted y para qué se utilizan.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Rectificación: solicitar la corrección de datos inexactos o incompletos.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Cancelación: solicitar la eliminación de sus datos cuando considere que no son necesarios para las finalidades señaladas en este Aviso.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Oposición: oponerse al uso de sus datos personales para finalidades específicas.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Para ejercer sus derechos ARCO, puede enviar una solicitud a [correo electrónico de contacto de privacidad], indicando su nombre completo, el derecho que desea ejercer y una descripción clara de su solicitud. Fixly dará respuesta dentro de los plazos establecidos por la LFPDPPP.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Si su cuenta es cancelada, sus datos se conservarán resguardados durante [60] días naturales antes de proceder a su eliminación definitiva, plazo durante el cual podrá solicitar la reactivación de su cuenta liquidando el saldo pendiente, en su caso.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "9. Uso de cookies y tecnologías similares",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "Sección pendiente de completar: indicar si la plataforma web y/o la aplicación de residentes utilizan cookies, almacenamiento local u otras tecnologías de rastreo, y con qué finalidad.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "[Fixly utiliza/no utiliza actualmente cookies u otras tecnologías de rastreo en su plataforma web. Esta sección se actualizará conforme se definan dichas funcionalidades.]",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "10. Cambios al Aviso de Privacidad",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "Fixly podrá modificar este Aviso de Privacidad en cualquier momento, particularmente ante cambios en la legislación aplicable, en el modelo de negocio o en las funcionalidades del Servicio. Los cambios se notificarán a través de la Plataforma o por correo electrónico, y la versión vigente estará siempre disponible dentro de la aplicación.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Cada vez que se publique una nueva versión de este Aviso, el sistema solicitará al usuario una nueva aceptación antes de continuar utilizando la Plataforma, conforme al mecanismo de control de versiones y consentimiento implementado en Fixly.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "11. Contacto",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "Si tiene dudas, comentarios o desea ejercer sus derechos ARCO, puede contactarnos en: [correo electrónico de contacto] o [teléfono/dirección de contacto].",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Pendientes para completar antes de publicar",
+                           "type":  "heading"
+                       },
+                       {
+                           "text":  "Domicilio fiscal completo del Responsable.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Correo electrónico oficial de contacto para temas de privacidad y derechos ARCO.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Confirmar plazo exacto de resguardo de datos tras cancelación (se usó 60 días conforme a la política de pagos).",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Definir si la plataforma usa cookies o tecnologías de rastreo similares.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Fecha de entrada en vigor del documento.",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Vincular formalmente este Aviso con los Términos y Condiciones (documento separado).",
+                           "type":  "paragraph"
+                       },
+                       {
+                           "text":  "Revisión por abogado especializado en protección de datos antes de publicarse.",
+                           "type":  "paragraph"
+                       }
+                   ],
+    "terminos":  [
+                     {
+                         "text":  "Fixly",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Términos y Condiciones de Uso",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Plataforma de administración de fraccionamientos y residencias privadas",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Version:0.1",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Ultima Actualización (11/09/2026)",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Introducción y aceptación de términos y condiciones",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Los presentes Términos y condiciones de uso regulan el acceso y uso de la plataforma “Fixly”, “la plataforma” o “el servicio” por la (Razon social de la empresa), con domicilio (Domicilio fiscal), Mexico (en adelante “la empresa”, “nosotros” o “Fixly”)",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Fixly es una plataforma de software como servicio SaaS diseñada para la administración de fraccionamientos y desarrollos residenciales privados, este incluye un panel web para Administradores, así como una aplicación móvil para residentes.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Al usuario crear una cuenta, acceder o utilizar la plataforma, usted (ya sea Administrador o residente según se define más adelante) declara que ha leído y aceptado estos Términos, así como el Aviso de privacidad de Fixly, si no está de acuerdo con alguna disposición de este documento deberá abstenerse de usar el servicio",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Definiciones",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Para efectos de estos términos se entenderá por:",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Administrador: Persona física o moral, o su personal autorizado, que contrata Fixly para gestionar uno o más fraccionamientos a través del panel web.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Residente: Persona física que habita o tiene un derecho sobre un lote dentro de un fraccionamiento administrado a través de Fixly, y que utiliza la aplicación móvil.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Fraccionamiento: Desarrollo residencial privado registrado en la plataforma por un Administrador.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Cuenta: Perfil individual creado por un Administrador o Residente para acceder al servicio",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Plan de suscripción: Nivel de servicio contratado por el Administrador (por ejemplo, Gratis, Estándar o Pro), con distintas funcionalidades, limitaciones y condiciones de facturación.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Contenido del usuario: Información, imágenes, reportes, incidencias y demás datos cargados por los usuarios a la plataforma",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Descripción del servicio",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Fixly ofrece las siguientes funcionalidades, cuya disponibilidad varía según el plan de suscripción contratado:",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Gestión de lotes y residentes, incluyendo su información de contacto e historial de cuotas.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Automatización de cobros y cuotas de mantenimiento.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Reportes y seguimiento de incidencias dentro del fraccionamiento.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Botón de pánico para situaciones de emergencia.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Mapeo y ubicación de lotes dentro del plano del fraccionamiento",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Fixly se reserva el derecho de modificar, agregar o descontinuar funcionalidades del servicio en cualquier momento, procurando notificar con antelación razonable de los cambios que afecten de forma sustancial a los usuarios.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Registro y cuentas de usuario",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Cuenta de administrador",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "El Administrador debe proporcionar información veraz, completa y actualizada al momento del registro y mantenerla vigente. El Administrador es responsable por las acciones realizadas desde su cuenta y desde las cuentas de su personal autorizado.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Cuentas de residente",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "El residente accede a la Plataforma mediante una invitación o alta realizada por el Administrador de su fraccionamiento, el Residente es responsable de la veracidad de la información personal que proporcione",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Seguridad de la cuenta",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Cada usuario es responsable por mantener la confidencialidad de sus credenciales de acceso y notificar de inmediato a Fixly cualquier uso no autorizado.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Planes, suscripciones y facturación",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "(Esta sección se redacta en términos genéricos porque el modelo comercial de fixly como precios, duración de periodos de prueba y condiciones especificas de cada plan aún están en definición)",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Fixly podría ofrecer distintos planes de suscripción con funcionalidades,limites de uso y condiciones de precio propias de cada uno,mismas que se describirán en la Plataforma o en la propuesta correspondiente.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Los administradores que contraten un plan de pago autorizan a fixly a realizar el cobro periódico correspondiente a través del procesador de pagos habilitado en la plataforma, los precios podrían modificarse con previa notificación, sin efecto sobre periodos ya pagados.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "El incumplimiento en el pago de las cuotas correspondientes a un plan podrá dar lugar a la suspensión o degradación del servicio a un nivel de menor funcionalidad.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Fixly podrá ofrecer un periodo de prueba o un plan gratuito con funcionalidades limitadas cuyas condiciones se detallarán en la plataforma.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Obligaciones y uso aceptable",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Los usuarios se comprometen a utilizar la Plataforma de forma lícita y conforme a estos Términos. En particular, se comprometen a no:",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Utilizar la Plataforma para fines distintos a la administración o habitación del fraccionamiento registrado.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Cargar contenido falso, ofensivo, difamatorio o que infrinja derechos de terceros.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Intentar vulnerar la seguridad de la Plataforma, realizar ingeniería inversa o acceder a datos de otros fraccionamientos sin autorización.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Utilizar el botón de pánico o el módulo de incidencias de forma dolosa, falsa o con fines distintos a los previstos.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Revender, sublicenciar o explotar comercialmente el Servicio sin autorización expresa de Fixly.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Botón de pánico y reportes de incidencias — limitación de responsabilidad",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "El botón de pánico y el módulo de incidencias son herramientas tecnológicas de apoyo para la comunicación entre residentes, administradores y, en su caso, personal de seguridad del fraccionamiento. Fixly no es una empresa de seguridad privada, no garantiza tiempos de respuesta ni la intervención de autoridades o cuerpos de emergencia, y no sustituye a los servicios de emergencia oficiales (por ejemplo, el número 911 en México).",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "El envío efectivo y la recepción oportuna de una alerta dependen de factores fuera del control de Fixly, tales como la conectividad a internet, el estado del dispositivo del usuario y la disponibilidad del personal del fraccionamiento. En consecuencia, Fixly no será responsable por daños derivados de fallas, retrasos o interrupciones en la transmisión de alertas.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Propiedad intelectual",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "La plataforma, su código fuente, diseño, marca, logotipos y demás elementos son propiedad de la empresa y están protegidos por la legislación mexicana e internacional de materia de propiedad intelectual. Estos términos no otorgan al usuario ningún derecho de propiedad sobre la plataforma, salvo por la licencia de uso limitada, no exclusiva e intransferible necesaria para utilizar el servicio.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "El contenido del usuario (fotografías, documentos, reportes) permanecen siendo propiedad del usuario que lo carga. El usuario otorga a Fixly una licencia limitada para almacenar, procesar y mostrar dicho contenido con el único fin de prestar el servicio.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Privacidad y protección de datos personales",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "El tratamiento de los datos personales de los usuarios de rige por el Aviso de Privacidad de Fixly, elaborado conforme a la Ley Federal de Protección de datos Personales en Posesión de los Particulares (LFPDPPP) y su reglamento. Al utilizar la plataforma el usuario reconoce haber leído dicho Aviso de privacidad.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Fixly implementa medidas técnicas y administrativas razonables para proteger los datos personales que trata, incluyendo almacenamiento de imágenes, documentos a través de proveedores de infraestructura en la nube.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Utilizar la Plataforma para fines distintos a la administración o habitación del fraccionamiento registrado.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Cargar contenido falso, ofensivo, difamatorio o que infrinja derechos de terceros.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Intentar vulnerar la seguridad de la Plataforma, realizar ingeniería inversa o acceder a datos de otros fraccionamientos sin autorización.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Utilizar el botón de pánico o el módulo de incidencias de forma dolosa, falsa o con fines distintos a los previstos.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Revender, sublicenciar o explotar comercialmente el Servicio sin autorización expresa de Fixly.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Disponibilidad del Servicio",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Fixly procurará mantener el Servicio disponible de forma continua; sin embargo, no garantiza la disponibilidad ininterrumpida de la Plataforma. Podrán existir periodos de mantenimiento programado o interrupciones no planificadas por causas técnicas o de fuerza mayor. En la medida de lo posible, Fixly notificará con anticipación los mantenimientos programados que puedan afectar el Servicio.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Limitación de responsabilidad",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "En la máxima medida permitida por la legislación mexicana aplicable, Fixly no será responsable por daños indirectos, incidentales, especiales o consecuentes derivados del uso o la imposibilidad de uso de la Plataforma, incluyendo, de forma enunciativa mas no limitativa, pérdida de datos, pérdida de ingresos o daños derivados de decisiones tomadas con base en la información contenida en la Plataforma.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "La responsabilidad total de Fixly frente a un Administrador, en su caso, no excederá el monto efectivamente pagado por dicho Administrador durante los [seis] meses previos al hecho que dio origen al reclamo.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Suspensión y terminación",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Fixly podrá suspender o cancelar el acceso de un usuario a la Plataforma en caso de incumplimiento de estos Términos, uso indebido del Servicio, falta de pago, o por requerimiento de autoridad competente.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "El Administrador podrá cancelar su suscripción en cualquier momento a través de los mecanismos disponibles en la Plataforma. La cancelación no genera derecho a reembolso de periodos ya pagados, salvo que se indique lo contrario en las condiciones del Plan contratado.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Al terminar la relación contractual, Fixly conservará los datos del fraccionamiento durante el plazo que se indique en el Aviso de Privacidad, tras el cual podrán ser eliminados o anonimizados, salvo obligación legal de conservarlos por un periodo mayor.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Modificaciones a los Términos",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Fixly podrá modificar estos Términos en cualquier momento. Los cambios sustanciales serán notificados a los usuarios a través de la Plataforma o por correo electrónico, con al menos [X] días de anticipación a su entrada en vigor. El uso continuado del Servicio después de dicha fecha implica la aceptación de los nuevos Términos.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Legislación aplicable y jurisdicción",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Estos Términos se rigen por las leyes de los Estados Unidos Mexicanos. Para la interpretación y cumplimiento de este documento, las partes se someten a la jurisdicción de los tribunales competentes de [Merida/Yucatan], renunciando expresamente a cualquier otro fuero que pudiera corresponderles por razón de su domicilio presente o futuro.",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Contacto",
+                         "type":  "paragraph"
+                     },
+                     {
+                         "text":  "Para dudas, aclaraciones o ejercicio de derechos relacionados con estos Términos, el usuario puede contactar a Fixly a través de: fixlyapp3@gmail.com",
+                         "type":  "paragraph"
+                     }
+                 ]
+}

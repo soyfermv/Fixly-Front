@@ -18,6 +18,7 @@ import ListadoResidentes from "./ViewsFraccionamiento/ListadoResidentes";
 import ListadoLotes from "./ViewsFraccionamiento/ListadoLotes";
 import Login from "./Login/Login";
 import Registro from "./Login/Registro";
+import DocumentoLegal from "./Login/DocumentoLegal";
 import ListadoPermisos from "./ViewsAdministracion/ListadoPermisos";
 import CargoPago from "./ViewsFinanzas/CargoPago";
 import Fraccionamiento from "./ViewsFraccionamiento/FormularioFraccionamiento";
@@ -42,17 +43,19 @@ function App() {
         {/* ── Rutas públicas (sin sesión) ──────────────────────────── */}
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
+        <Route path="/terminos-y-condiciones" element={<DocumentoLegal tipo="terminos" />} />
+        <Route path="/aviso-de-privacidad" element={<DocumentoLegal tipo="privacidad" />} />
         <Route path="/verificar-correo" element={<VerificarCorreo />} />
         <Route path="/correo-verificado" element={<CorreoVerificado />} />
 
         {/* ── Rutas con sesión pero sin plan obligatorio ───────────── */}
         <Route path="/seleccionar-plan" element={
-          <PrivateRoute>
+          <PrivateRoute soloRol={1}>
             <SeleccionarPlan />
           </PrivateRoute>
         } />
         <Route path="/pago-suscripcion" element={
-          <PrivateRoute>
+          <PrivateRoute soloRol={1}>
             <PagoSuscripcion />
           </PrivateRoute>
         } />

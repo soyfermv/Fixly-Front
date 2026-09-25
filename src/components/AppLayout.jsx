@@ -12,13 +12,9 @@ import { logoutService } from "../services/authServiceTemp";
 import { getInicialNombre } from "../helpers/helpers";
 import NotificacionesCampana from "./Residente/View/Notificaciones/NotificacionesCampana";
 import { usePlan } from "../context/PlanContext";
+import { precioPlan } from '../services/suscripcion';
 import SeleccionarPlanModal from "./ViewPlanes/SeleccionarPlanModal";
 
-const infoPlan = {
-  1: { nombre: "Básico",    precio: "Gratis",      features: ["Hasta 10 lotes", "Hasta 25 usuarios", "Reportes básicos"],       color: "#5f5e5a", bg: "#f1efe8", border: "#c9c7c0" },
-  2: { nombre: "Estándar",  precio: "$1,000/mes",  features: ["Hasta 50 lotes", "Hasta 500 usuarios", "Reportes avanzados"],    color: "#185fa5", bg: "#e6f1fb", border: "#a8ccee" },
-  3: { nombre: "Premium",   precio: "$2,000/mes",  features: ["Lotes ilimitados", "Usuarios ilimitados", "Soporte 24/7"],       color: "#854f0b", bg: "#faeeda", border: "#e8c48a" },
-};
 
 const DashboardLayout = () => {
   const navigate = useNavigate();
@@ -29,15 +25,15 @@ const DashboardLayout = () => {
   const [selectedMenu, setSelectedMenu] = useState(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isPlanOpen, setIsPlanOpen] = useState(false);
-  const [planActual, setPlanActual] = useState(null);
-  const { limpiarPlan } = usePlan();
+
+  const { limpiarPlan, plan } = usePlan();
+  const planActual = plan ? { nombre: plan.nombre, precio: precioPlan(plan.precio ?? 0) + (Number(plan.precio) > 0 ? '/mes' : ''), features: [] } : null;
 
   useEffect(() => {
     const usuarioGuardado = localStorage.getItem("usuario");
     if (usuarioGuardado) setUser(JSON.parse(usuarioGuardado));
 
-    const fracc = JSON.parse(localStorage.getItem("fraccionamiento") || "{}");
-    if (fracc?.id_plan) setPlanActual(infoPlan[fracc.id_plan]);
+
   }, []);
 
   const menuMap = {
@@ -109,9 +105,7 @@ const DashboardLayout = () => {
     }
   };
 
-  const handlePlanActualizado = (idPlan) => {
-    setPlanActual(infoPlan[idPlan] || null);
-  };
+
 
   return (
     <div className="flex min-h-screen bg-gray-100 font-sans overflow-hidden">
@@ -267,7 +261,6 @@ const DashboardLayout = () => {
       <SeleccionarPlanModal
         isOpen={isPlanOpen}
         onClose={() => setIsPlanOpen(false)}
-        onPlanActualizado={handlePlanActualizado}
       />
     </div>
   );
