@@ -12,6 +12,8 @@ const Registro = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [aceptaTerminos, setAceptaTerminos] = useState(false);
+  const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false);
 
   const [form, setForm] = useState({
     nombre: "",
@@ -29,7 +31,12 @@ const Registro = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setError("");
+    if (!aceptaTerminos || !aceptaPrivacidad) {
+      setError("Debes aceptar los Términos y Condiciones y el Aviso de Privacidad para registrarte.");
+      return;
+    }
     setLoading(true);
     try {
       const res = await registroService({ 
@@ -40,6 +47,10 @@ const Registro = () => {
         password: form.password,
         nombre_fraccionamiento: form.fraccionamiento,
         telefono: form.num_telefono,
+        acepta_terminos: aceptaTerminos,
+        acepta_privacidad: aceptaPrivacidad,
+        terminos_version: "0.1",
+        privacidad_version: "0.1-borrador",
       });
 
       localStorage.setItem("token", res.data.token);
@@ -67,7 +78,7 @@ const Registro = () => {
           </h2>
 
           {error && (
-            <p className="text-red-500 text-center text-sm mb-4">{error}</p>
+            <p role="alert" className="text-red-500 text-center text-sm mb-4">{error}</p>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -162,9 +173,33 @@ const Registro = () => {
               </button>
             </div>
 
+            <fieldset className="space-y-3 text-sm text-gray-700" disabled={loading}>
+              <legend className="font-semibold mb-2">Aceptación de documentos</legend>
+              <div className="flex items-start gap-3">
+                <input id="acepta-terminos" name="acepta_terminos" type="checkbox" required
+                  checked={aceptaTerminos} onChange={(e) => setAceptaTerminos(e.target.checked)}
+                  className="mt-1 h-4 w-4 shrink-0 accent-blue-700" />
+                <div>
+                  <label htmlFor="acepta-terminos">He leído y acepto los Términos y Condiciones.</label>{" "}
+                  <a href="/terminos-y-condiciones" target="_blank" rel="noopener noreferrer"
+                    className="text-blue-700 underline">Leer términos y condiciones</a>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <input id="acepta-privacidad" name="acepta_privacidad" type="checkbox" required
+                  checked={aceptaPrivacidad} onChange={(e) => setAceptaPrivacidad(e.target.checked)}
+                  className="mt-1 h-4 w-4 shrink-0 accent-blue-700" />
+                <div>
+                  <label htmlFor="acepta-privacidad">He leído y acepto el Aviso de Privacidad.</label>{" "}
+                  <a href="/aviso-de-privacidad" target="_blank" rel="noopener noreferrer"
+                    className="text-blue-700 underline">Leer aviso de privacidad</a>
+                </div>
+              </div>
+            </fieldset>
+
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !aceptaTerminos || !aceptaPrivacidad}
               className="w-full bg-blue-700 text-white py-3 rounded-xl text-lg font-semibold hover:bg-blue-800 transition disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading ? (

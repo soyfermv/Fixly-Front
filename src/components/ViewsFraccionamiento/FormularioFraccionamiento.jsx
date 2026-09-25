@@ -19,11 +19,14 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
   const [eliminandoImagen, setEliminandoImagen] = useState(false);
   const inputImagenRef = useRef(null);
 
-  const timeoutRef = useRef(null);
+  const consultaCPRef = useRef(0);
   const [editando, setEditando] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const [colonias, setColonias] = useState([]);
+  const [estados, setEstados] = useState([]);
+  const [municipios, setMunicipios] = useState([]);
+  const [errorCP, setErrorCP] = useState('');
   const [loadingCP, setLoadingCP] = useState(false);
 
   useEffect(() => {
@@ -47,40 +50,55 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
   }, []);
 
+  useEffect(() => {
+    const cp = String(form.codigo_postal);
+    const consulta = ++consultaCPRef.current;
+    let activo = true;
+    const timer = setTimeout(async () => {
+      if (!/^\d{5}$/.test(cp)) return;
+      setLoadingCP(true);
+      setErrorCP('');
+      try {
+        const { data } = await getCodigosPostales(cp);
+        if (!activo || consulta !== consultaCPRef.current) return;
+        const opciones = Array.isArray(data.colonias) ? data.colonias : [];
+        if (!data.estado || !data.municipio || !opciones.length) {
+          setErrorCP('No se encontraron datos para este código postal. Revisa el código o intenta nuevamente.');
+          return;
+        }
+        setEstados([data.estado]);
+        setMunicipios([data.municipio]);
+        setColonias(opciones);
+        setForm(prev => ({
+          ...prev,
+          estado: data.estado,
+          municipio: data.municipio,
+          colonia: opciones.includes(prev.colonia) ? prev.colonia : (opciones.length === 1 ? opciones[0] : ''),
+        }));
+      } catch {
+        if (activo && consulta === consultaCPRef.current) setErrorCP('No se pudo consultar el código postal. Intenta nuevamente.');
+      } finally {
+        if (activo && consulta === consultaCPRef.current) setLoadingCP(false);
+      }
+    }, 500);
+    return () => { activo = false; clearTimeout(timer); };
+  }, [form.codigo_postal]);
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    const newValue = type === "checkbox" ? checked : value;
-    setForm({ ...form, [name]: newValue });
-
-    if (name === "codigo_postal") {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      timeoutRef.current = setTimeout(() => buscarCodigoPostal(value), 500);
-    }
-  };
-
-  const buscarCodigoPostal = async (cp) => {
-    if (cp.length !== 5) {
+    if (name === 'codigo_postal') {
+      const cp = value.replace(/\D/g, '').slice(0, 5);
+      if (cp === form.codigo_postal) return;
+      consultaCPRef.current += 1;
+      setEstados([]);
+      setMunicipios([]);
       setColonias([]);
-      setForm(prev => ({ ...prev, estado: "", municipio: "", colonia: "" }));
+      setErrorCP('');
+      setLoadingCP(cp.length === 5);
+      setForm(prev => ({ ...prev, codigo_postal: cp, estado: '', municipio: '', colonia: '' }));
       return;
     }
-    setLoadingCP(true);
-    try {
-      const res = await getCodigosPostales(cp);
-      const data = res.data;
-      setColonias(data.colonias ?? []);
-      setForm(prev => ({
-        ...prev,
-        estado: data.estado ?? prev.estado,
-        municipio: data.municipio ?? prev.municipio,
-        colonia: data.colonias?.[0] ?? prev.colonia,
-      }));
-    } catch (err) {
-      console.error("CP no encontrado:", err);
-      setColonias([]);
-    } finally {
-      setLoadingCP(false);
-    }
+    setForm(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
   };
 
   const handleImagenChange = (e) => {
@@ -381,44 +399,39 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
                   className={inputClass(!editando)} />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className={labelClass}>Colonia</label>
-                {colonias.length > 0 ? (
-                  <select name="colonia" value={form.colonia} onChange={handleChange}
-                    disabled={!editando} className={inputClass(!editando)}>
-                    {colonias.map((c, i) => <option key={i} value={c}>{c}</option>)}
-                  </select>
-                ) : (
-                  <input type="text" name="colonia" value={form.colonia} onChange={handleChange}
-                    disabled={!editando} placeholder="Colonia" className={inputClass(!editando)} />
-                )}
+                <label htmlFor="fracc-cp" className={labelClass}>Código postal</label>
+                <input id="fracc-cp" type="text" inputMode="numeric" name="codigo_postal"
+                  value={form.codigo_postal} onChange={handleChange} disabled={!editando}
+                  placeholder="97000" maxLength={5} className={inputClass(!editando)} />
+                {loadingCP && <p role="status" className="text-xs text-gray-500 mt-1">Consultando código postal...</p>}
+                {errorCP && <p role="alert" className="text-xs text-red-500 mt-1">{errorCP}</p>}
               </div>
-              <div>
-                <label className={labelClass}>Código postal</label>
-                <div className="relative">
-                  <input type="text" name="codigo_postal" value={form.codigo_postal}
-                    onChange={handleChange} disabled={!editando} placeholder="97000"
-                    maxLength={5} className={inputClass(!editando)} />
-                  {loadingCP && (
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 mt-0.5">
-                      <div className="w-4 h-4 border-2 border-[#1632A6] border-t-transparent rounded-full animate-spin" />
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className={labelClass}>Municipio</label>
-                <input type="text" name="municipio" value={form.municipio} onChange={handleChange}
-                  disabled={!editando} placeholder="Municipio" className={inputClass(!editando)} />
-              </div>
-              <div>
-                <label className={labelClass}>Estado</label>
-                <input type="text" name="estado" value={form.estado} onChange={handleChange}
-                  disabled={!editando} placeholder="Estado" className={inputClass(!editando)} />
-              </div>
+              {[
+                ['estado', 'Estado', estados],
+                ['municipio', 'Municipio', municipios],
+                ['colonia', 'Colonia', colonias],
+              ].map(([campo, etiqueta, opciones]) => {
+                const disponibles = [...new Set([...opciones, form[campo]].filter(Boolean))];
+                const deshabilitado = !editando || loadingCP || !disponibles.length;
+                return (
+                  <div key={campo}>
+                    <label htmlFor={`fracc-${campo}`} className={labelClass}>{etiqueta}</label>
+                    {campo === 'colonia' && colonias.length === 0 ? (
+                      <input id="fracc-colonia" type="text" name="colonia" value={form.colonia}
+                        onChange={handleChange} disabled={!editando} placeholder="Colonia"
+                        className={inputClass(!editando)} />
+                    ) : (
+                    <select id={`fracc-${campo}`} name={campo} value={form[campo]} onChange={handleChange}
+                      disabled={deshabilitado} className={inputClass(deshabilitado)}>
+                      <option value="">{disponibles.length ? 'Selecciona una opción' : 'Ingresa un código postal válido'}</option>
+                      {disponibles.map(opcion => <option key={opcion} value={opcion}>{opcion}</option>)}
+                    </select>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -468,7 +481,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
         {editando && (
           <div className="flex justify-end border-t border-gray-100 pt-5">
-            <button onClick={handleSave} disabled={loading}
+            <button onClick={handleSave} disabled={loading || loadingCP || !form.estado || !form.municipio || !form.colonia}
               className="flex items-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-7 py-2.5 rounded-full text-sm font-semibold transition shadow-md disabled:opacity-70">
               {loading ? "Guardando..." : <><Save size={16} /> Guardar cambios</>}
             </button>
