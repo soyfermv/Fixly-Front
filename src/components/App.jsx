@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AppLayout from "./AppLayout";
 import PrivateRoute from "./PrivateRoute";
 import PlanRoute from "./Planroute";
+import ReloadPrompt from '../ReloadPrompt';
 
 import ListadoUsuario from "./ViewsAdministracion/ListadoUsuario";
 import Roles from "./ViewsAdministracion/Roles";
@@ -102,6 +103,7 @@ function App() {
         <Route path="*" element={<Navigate to="/login" replace />} />
 
       </Routes>
+      <ReloadPrompt/>
     </BrowserRouter>
   );
 }
