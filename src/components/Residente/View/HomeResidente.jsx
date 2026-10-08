@@ -7,6 +7,7 @@ import { usePlan } from "../../../context/PlanContext";
 import NuevoReporteModal from "./Reportes/NuevoReporteModal";
 import RealizarPagoModal from "./Pagos/RealizarPagoModal";
 import BotonPanicoModal from "./BotonPanico/BotonPanicoModal";
+import ContactoModal from "./Contacto/ContactoModal";
 
 const HomeResidente = () => {
   const { user, fraccionamiento, lote } = useOutletContext();
@@ -15,6 +16,7 @@ const HomeResidente = () => {
   const [showPanico, setShowPanico] = useState(false);
   const [isReporteModalOpen, setIsReporteModalOpen] = useState(false);
   const [isPagoModalOpen, setIsPagoModalOpen] = useState(false);
+  const [isContactoModalOpen, setIsContactoModalOpen] = useState(false); // <-- Nuevo estado
 
   // Solo se muestra la imagen personalizada del fraccionamiento si el plan
   // tiene la feature "imagen_personalizada" (Plan Pro). Si no, siempre se
@@ -28,7 +30,7 @@ const HomeResidente = () => {
     { title: "Botón de pánico", subtitle: "Emergencias 24/7", icon: ShieldAlert, color: "bg-[#E53E3E]", shadow: "shadow-red-200", action: () => setShowPanico(true) },
     { title: "Nuevo reporte", subtitle: "Gestión de fallas", icon: Plus, color: "bg-[#1A56DB]", shadow: "shadow-blue-200", action: () => setIsReporteModalOpen(true) },
     { title: "Realizar pago", subtitle: "Cuotas y servicios", icon: DollarSign, color: "bg-[#1E8449]", shadow: "shadow-green-200", action: () => setIsPagoModalOpen(true) },
-    { title: "Contacto", subtitle: "Atención admin", icon: MessageCircle, color: "bg-[#17A589]", shadow: "shadow-teal-200", action: () => { } }
+    { title: "Contacto", subtitle: "Atención admin", icon: MessageCircle, color: "bg-[#17A589]", shadow: "shadow-teal-200", action: () => setIsContactoModalOpen(true) } // <-- Acción vinculada
   ];
 
   return (
@@ -58,15 +60,7 @@ const HomeResidente = () => {
         {actions.map((btn, idx) => (
           <button 
             key={idx} 
-            onClick={() => {
-              if (btn.title === "Realizar pago") {
-                setIsPagoModalOpen(true);
-              } else if (btn.title === "Nuevo reporte") {
-                setIsReporteModalOpen(true);
-              } else {
-                btn.action();
-              }
-            }} 
+            onClick={btn.action} 
             className={`group relative flex flex-col items-start p-8 rounded-[2rem] transition-all duration-300 hover:-translate-y-2 ${btn.color} text-white shadow-xl ${btn.shadow}`}
           >
             <ArrowUpRight className="absolute top-6 right-6 w-5 h-5 opacity-0 group-hover:opacity-40 transition-opacity" />
@@ -97,12 +91,19 @@ const HomeResidente = () => {
         lote={lote}
         fraccionamiento={fraccionamiento}
       />
+
       <BotonPanicoModal
-      
         isOpen={showPanico}
         onClose={() => setShowPanico(false)}
         user={user}
         lote={lote}
+        fraccionamiento={fraccionamiento}
+      />
+
+      <ContactoModal
+        isOpen={isContactoModalOpen}
+        onClose={() => setIsContactoModalOpen(false)}
+        user={user}
         fraccionamiento={fraccionamiento}
       />
     </div>
