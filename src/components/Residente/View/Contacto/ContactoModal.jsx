@@ -1,7 +1,7 @@
 import React from "react";
 import { X, Phone, MessageCircle, ShieldCheck, Building2 } from "lucide-react";
 
-const ContactoModal = ({ isOpen, onClose }) => {
+const ContactoModal = ({ isOpen, onClose, fraccionamiento }) => {
   if (!isOpen) return null;
 
   const telefono = fraccionamiento?.telefono || "9999999999";
