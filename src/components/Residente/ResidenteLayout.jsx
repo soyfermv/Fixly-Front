@@ -7,6 +7,7 @@ import Logo from "../../assets/logo/logo.png";
 import { logoutService } from "../../services/authServiceTemp";
 import { getInicialNombre } from "../../helpers/helpers";
 import NotificacionesCampana from "./View/Notificaciones/NotificacionesCampana";
+import InstallPWAFloatingBanner from "./InstallPWAFloatingBanner";
 
 const ResidenteLayout = () => {
   const navigate = useNavigate();
@@ -77,8 +78,6 @@ const ResidenteLayout = () => {
   return (
     <div className="flex h-screen bg-slate-50 font-sans overflow-hidden">
 
-  
-
       {isOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm"
@@ -147,18 +146,19 @@ const ResidenteLayout = () => {
           <div className="flex items-center gap-3">
 
             {/* ── Campana de notificaciones ── */}
-              <NotificacionesCampana
-                rutasTipo={{
-                  reporte: "/residente/reportes",
-                  aviso: "/residente/home",
-                  pago: "/residente/pagos",
-                }}
-                etiquetasBoton={{
-                  reporte: "Ver mis reportes →",
-                  aviso: "Ver avisos →",
-                  pago: "Ver mis pagos →",
-                }}
-                />
+            <NotificacionesCampana
+              rutasTipo={{
+                reporte: "/residente/reportes",
+                aviso: "/residente/home",
+                pago: "/residente/pagos",
+              }}
+              etiquetasBoton={{
+                reporte: "Ver mis reportes →",
+                aviso: "Ver avisos →",
+                pago: "Ver mis pagos →",
+              }}
+            />
+
             {/* ── Dropdown de perfil ── */}
             <div className="relative">
               <div
@@ -219,6 +219,10 @@ const ResidenteLayout = () => {
           </div>
         </main>
       </div>
+
+      {/* ── Banner emergente flotante para instalar PWA ── */}
+      <InstallPWAFloatingBanner />
+
     </div>
   );
 };
