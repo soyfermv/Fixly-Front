@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Save, Building2, Pencil, ImagePlus, Loader2, Trash2, X } from "lucide-react";
 import { getFraccionamiento, updateFraccionamiento, getCodigosPostales, subirImagenFraccionamiento, eliminarImagenFraccionamiento } from "../../services/authServiceTemp";
+import StripeConnect from "./StripeConnect";
 import FeatureGate from "../FeatureGate";
 import imagenDefaultFraccionamiento from "../../assets/imagen-default/imagen-default-fraccionamiento.png";
 
@@ -197,6 +198,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
   return (
     <div className="w-full p-6">
+      {!isModal && <StripeConnect />}
 
       {!isModal && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-5 mb-4 flex items-center gap-4">

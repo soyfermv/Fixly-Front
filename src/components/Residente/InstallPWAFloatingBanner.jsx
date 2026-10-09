@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { pendingInstallPrompt, clearInstallPrompt } from "../../Utils/pwaInstall";
 import { Download, X } from "lucide-react";
 
 export default function InstallPWAFloatingBanner() {
@@ -6,33 +7,29 @@ export default function InstallPWAFloatingBanner() {
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
-    const handleBeforeInstallPrompt = (e) => {
-      // Previene el banner por defecto del navegador
-      e.preventDefault();
-      // Guarda el evento para ejecutarlo desde nuestro botón
-      setDeferredPrompt(e);
-      // Muestra la ventana emergente
-      setShowBanner(true);
+    const refresh = () => {
+      setDeferredPrompt(pendingInstallPrompt());
+      const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+      setShowBanner(!installed && Boolean(pendingInstallPrompt()));
     };
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-    };
+    refresh();
+    window.addEventListener('fixly-install-ready', refresh);
+    return () => window.removeEventListener('fixly-install-ready', refresh);
   }, []);
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;
 
     // Lanza la ventana emergente nativa del sistema operativo/navegador
-    deferredPrompt.prompt();
+    await deferredPrompt.prompt();
 
     const { outcome } = await deferredPrompt.userChoice;
     if (outcome === "accepted") {
       setShowBanner(false);
     }
+    clearInstallPrompt();
     setDeferredPrompt(null);
+    setShowBanner(false);
   };
 
   if (!showBanner) return null;

@@ -3,6 +3,7 @@ import AppLayout from "./AppLayout";
 import PrivateRoute from "./PrivateRoute";
 import PlanRoute from "./Planroute";
 import ReloadPrompt from '../ReloadPrompt';
+import OfflineNotice from './OfflineNotice';
 
 import ListadoUsuario from "./ViewsAdministracion/ListadoUsuario";
 import Roles from "./ViewsAdministracion/Roles";
@@ -156,6 +157,7 @@ function App() {
 
       </Routes>
       <ReloadPrompt/>
+      <OfflineNotice />
     </BrowserRouter>
   );
 }

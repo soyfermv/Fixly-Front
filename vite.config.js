@@ -11,14 +11,16 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.js',
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       injectManifest: {
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // Límite de 4 MB
       },
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
+      includeAssets: ['pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
         name: 'Fixly',
         short_name: 'Fixly',
+        start_url: '/',
+        scope: '/',
         description: 'Gestión de fraccionamientos residenciales',
         theme_color: '#1632A6',
         background_color: '#ffffff',

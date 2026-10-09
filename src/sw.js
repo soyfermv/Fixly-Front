@@ -3,8 +3,10 @@ import { registerRoute, NavigationRoute } from 'workbox-routing';
 import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
 
-// Activación e instalación inmediata del Service Worker
-self.addEventListener('install', () => self.skipWaiting());
+// Activar la actualización únicamente al confirmarla el usuario.
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+});
 self.addEventListener('activate', (event) => event.waitUntil(clients.claim()));
 
 // Precarga de archivos de la PWA
@@ -28,7 +30,7 @@ registerRoute(navigationRoute);
 
 // 1. Caché de imágenes (PNG, JPG, SVG, WebP, etc.)
 registerRoute(
-  /\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/i,
+  ({ url, request }) => url.origin === self.location.origin && request.destination === 'image' && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/pwa-')),
   new CacheFirst({
     cacheName: 'images-cache',
     plugins: [
@@ -56,7 +58,7 @@ registerRoute(
 
 // 3. Caché de scripts JS y estilos CSS
 registerRoute(
-  /\.(?:js|css)$/i,
+  ({ url, request }) => url.origin === self.location.origin && ['script', 'style'].includes(request.destination) && url.pathname.startsWith('/assets/'),
   new StaleWhileRevalidate({
     cacheName: 'static-resources',
   })
@@ -70,13 +72,16 @@ self.addEventListener('push', (event) => {
     return;
   }
 
-  const data = event.data ? event.data.json() : {};
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; }
+  catch { data = { body: event.data.text() }; }
   const title = data.title || 'Notificación de Fixly';
   const options = {
     body: data.body || 'Tienes un nuevo aviso en la plataforma.',
     icon: data.icon || '/pwa-192x192.png',
     badge: data.badge || '/pwa-192x192.png',
-    data: data.data || { url: '/' }
+    data: data.data || { url: '/' },
+    actions: data.actions || []
   };
 
   event.waitUntil(
@@ -86,19 +91,12 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const urlToOpen = event.notification.data?.url || '/';
-
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      for (let i = 0; i < windowClients.length; i++) {
-        const client = windowClients[i];
-        if (client.url.includes(urlToOpen) && 'focus' in client) {
-          return client.focus();
-        }
-      }
-      if (clients.openWindow) {
-        return clients.openWindow(urlToOpen);
-      }
-    })
-  );
+  const target = new URL(event.notification.data?.url || '/', self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const current = windows.find(client => new URL(client.url).origin === target.origin);
+    if (current) { await current.navigate(target.href); return current.focus(); }
+    return self.clients.openWindow(target.href);
+  })());
 });

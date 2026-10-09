@@ -8,19 +8,7 @@ import { logoutService } from "../../services/authServiceTemp";
 import { getInicialNombre } from "../../helpers/helpers";
 import NotificacionesCampana from "./View/Notificaciones/NotificacionesCampana";
 import InstallPWAFloatingBanner from "./InstallPWAFloatingBanner";
-import api from "../../services/Api";
-
-// Helper para convertir la clave pública VAPID de base64 a Uint8Array
-function urlBase64ToUint8Array(base64String) {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
+import PushNotificationsButton from "../PushNotificationsButton";
 
 const ResidenteLayout = () => {
   const navigate = useNavigate();
@@ -51,42 +39,6 @@ const ResidenteLayout = () => {
   }, []);
 
   // ── Suscripción automática a Notificaciones WebPush ────────────────
-  useEffect(() => {
-    const suscribirNotificaciones = async () => {
-      if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-
-      try {
-        // Solicitar permisos al usuario
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') return;
-
-        const registration = await navigator.serviceWorker.ready;
-        const publicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-
-        if (!publicKey) {
-          console.warn("Falta VITE_VAPID_PUBLIC_KEY en las variables de entorno.");
-          return;
-        }
-
-        // Crear o recuperar la suscripción activa
-        let subscription = await registration.pushManager.getSubscription();
-        if (!subscription) {
-          subscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(publicKey)
-          });
-        }
-
-        // Enviar credenciales al backend en Render
-        await api.post('/push/subscribe', subscription);
-      } catch (error) {
-        console.error("Error al registrar la suscripción WebPush:", error);
-      }
-    };
-
-    suscribirNotificaciones();
-  }, []);
-
   useEffect(() => {
     const path = location.pathname;
     if (path.includes("/residente/home")) setSelectedMenu("inicio");
@@ -196,6 +148,7 @@ const ResidenteLayout = () => {
           <div className="flex items-center gap-3">
 
             {/* ── Campana de notificaciones ── */}
+            <PushNotificationsButton />
             <NotificacionesCampana
               rutasTipo={{
                 reporte: "/residente/reportes",
