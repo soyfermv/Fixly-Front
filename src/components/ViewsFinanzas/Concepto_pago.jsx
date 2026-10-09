@@ -79,20 +79,22 @@ const ConceptoPagos = () => {
   };
 
   const handleSave = async (formData) => {
+    setLoading(true);
     try {
       if (modalMode === 'add') {
         await createConceptoPago(formData);
       } else {
         await updateConceptoPago(conceptoSeleccionado.id, formData);
       }
-      await fetchConceptos();
       setIsFormOpen(false);
+      await fetchConceptos();
     } catch (error) {
       console.error('Error al guardar concepto:', error);
+    } finally {
+      setLoading(false);
     }
-    setIsFormOpen(false);
   };
-
+  
   const handleConfirmDelete = async () => {
     try {
       if (conceptoSeleccionado) {

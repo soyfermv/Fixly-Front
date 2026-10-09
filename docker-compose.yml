@@ -15,6 +15,7 @@ services:
     tty: true
     networks:
       - fixly-network
+    command: sh -c "npm install vite-plugin-pwa -D && npm run dev"
 
 networks:
   fixly-network:
