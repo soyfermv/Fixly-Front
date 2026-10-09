@@ -1,9 +1,14 @@
 import api from "./Api";
+import { unsubscribeFromPushNotifications } from "../Utils/pushNotification";
 
 // ── Login - Registro ──
 export const loginService = (form) => api.post("/auth/login", form);
 export const registroService = (form) => api.post("/auth/registro", form);
-export const logoutService = () => api.post("/auth/logout");
+export const logoutService = async () => {
+  try { await unsubscribeFromPushNotifications(); }
+  catch (error) { console.error('No se pudo desvincular la suscripción Push:', error); }
+  return api.post('/auth/logout');
+};
 
 // ── Fraccionamiento ──
 export const getFraccionamiento = () => api.get("/fraccionamiento");

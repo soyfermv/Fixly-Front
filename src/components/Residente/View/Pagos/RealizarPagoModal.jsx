@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { X, CreditCard, AlertCircle, Loader2, CheckCircle2 } from "lucide-react";
 import api from "../../../../services/Api";
 import { getPagos } from "../../../../services/authServiceTemp";
@@ -19,6 +19,10 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
     monto: "",
     concepto_info: ""
   });
+
+  const actualizarMontoStripe = useCallback((idCargo, importe) => {
+    setForm(prev => Number(prev.id_cargo) === idCargo ? { ...prev, monto: String(importe) } : prev);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -135,7 +139,7 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
 
   if (!isOpen) return null;
 
-  const tieneRecargoAplicado = cargoActual && parseFloat(cargoActual.total_a_pagar) > parseFloat(cargoActual.monto);
+  const tieneRecargoAplicado = cargoActual && Number(form.monto) > Number(cargoActual.monto);
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -256,6 +260,7 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
                 idCargo={Number(form.id_cargo)}
                 onSuccess={handleStripeSuccess}
                 onCancel={onClose}
+                onAmountReady={actualizarMontoStripe}
               />
             ) : (
               <p className="text-center text-sm text-gray-400 py-4">

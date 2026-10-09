@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AppLayout from "./AppLayout";
 import PrivateRoute from "./PrivateRoute";
 import PlanRoute from "./Planroute";
+import ReloadPrompt from '../ReloadPrompt';
+import OfflineNotice from './OfflineNotice';
 
 import ListadoUsuario from "./ViewsAdministracion/ListadoUsuario";
 import Roles from "./ViewsAdministracion/Roles";
@@ -35,10 +37,37 @@ import PagosResidente from "./Residente/View/Pagos/PagosResidente";
 import PerfilResidente from "./Residente/View/Perfil/PerfilResidente";
 import SeguimientoReporteResidente from "./Residente/View/Reportes/SeguimientoReporteResidente";
 
+// ── Componente para redirigir la raíz (/) según el rol activo ──
+const RootRedirect = () => {
+  const token = localStorage.getItem("token");
+  const usuarioGuardado = localStorage.getItem("usuario");
+
+  if (!token || !usuarioGuardado) {
+    return <Navigate to="/login" replace />;
+  }
+
+  try {
+    const usuario = JSON.parse(usuarioGuardado);
+    if (usuario?.id_rol === 2) {
+      return <Navigate to="/residente/home" replace />;
+    }
+    if (usuario?.id_rol === 1) {
+      return <Navigate to="/home" replace />;
+    }
+  } catch (e) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Navigate to="/login" replace />;
+};
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+
+        {/* ── Redirección inteligente de la raíz / ──────────────────── */}
+        <Route path="/" element={<RootRedirect />} />
 
         {/* ── Rutas públicas (sin sesión) ──────────────────────────── */}
         <Route path="/login" element={<Login />} />
@@ -61,7 +90,7 @@ function App() {
         } />
 
         {/* ── Rutas ADMIN (sesión + plan activo) ───────────────────── */}
-        <Route path="/" element={
+        <Route path="/admin" element={
           <PlanRoute soloRol={1}>
             <AppLayout />
           </PlanRoute>
@@ -85,6 +114,30 @@ function App() {
           <Route path="lotes" element={<ListadoLotes />} />
         </Route>
 
+        {/* Mantener compatibilidad con las rutas directas de admin (/home, /usuarios, etc.) */}
+        <Route element={
+          <PlanRoute soloRol={1}>
+            <AppLayout />
+          </PlanRoute>
+        }>
+          <Route path="/home" element={<Home />} />
+          <Route path="/usuarios" element={<ListadoUsuario />} />
+          <Route path="/roles" element={<Roles />} />
+          <Route path="/permisos" element={<ListadoPermisos />} />
+          <Route path="/avisos" element={<Avisos />} />
+          <Route path="/bitacora" element={<Bitacora />} />
+          <Route path="/pagos" element={<ListadoPagos />} />
+          <Route path="/concepto/pagos" element={<ConceptoPagos />} />
+          <Route path="/cargo/pago" element={<CargoPago />} />
+          <Route path="/reportes" element={<Reportes />} />
+          <Route path="/reportes/seguimiento/:id" element={<SeguimientoReporte />} />
+          <Route path="/status" element={<ListadoStatus />} />
+          <Route path="/acciones" element={<AccionesPago />} />
+          <Route path="/fraccionamiento" element={<Fraccionamiento />} />
+          <Route path="/residentes" element={<ListadoResidentes />} />
+          <Route path="/lotes" element={<ListadoLotes />} />
+        </Route>
+
         {/* ── Rutas RESIDENTE (solo sesión) ─────────────────────────── */}
         <Route path="/residente" element={
           <PrivateRoute soloRol={2}>
@@ -96,12 +149,15 @@ function App() {
           <Route path="reportes" element={<ReportesResidente />} />
           <Route path="pagos" element={<PagosResidente />} />
           <Route path="perfil" element={<PerfilResidente />} />
-          <Route path="reportes/:id" element={<SeguimientoReporteResidente />} />        </Route>
+          <Route path="reportes/:id" element={<SeguimientoReporteResidente />} />
+        </Route>
 
         {/* ── Ruta desconocida → login ──────────────────────────────── */}
         <Route path="*" element={<Navigate to="/login" replace />} />
 
       </Routes>
+      <ReloadPrompt/>
+      <OfflineNotice />
     </BrowserRouter>
   );
 }

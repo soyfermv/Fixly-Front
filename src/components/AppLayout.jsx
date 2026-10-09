@@ -13,6 +13,8 @@ import { getInicialNombre } from "../helpers/helpers";
 import NotificacionesCampana from "./Residente/View/Notificaciones/NotificacionesCampana";
 import { usePlan } from "../context/PlanContext";
 import { precioPlan } from '../services/suscripcion';
+import PushNotificationsButton from "./PushNotificationsButton";
+import InstallPWAFloatingBanner from "./Residente/InstallPWAFloatingBanner";
 import SeleccionarPlanModal from "./ViewPlanes/SeleccionarPlanModal";
 
 
@@ -204,6 +206,7 @@ const DashboardLayout = () => {
   </div>
 )}
 
+            <PushNotificationsButton />
             <NotificacionesCampana
               rutasTipo={{ reporte: "/reportes", aviso: "/home", pago: "/concepto/pagos" }}
               etiquetasBoton={{ reporte: "Ver reportes →", aviso: "Ver avisos →", pago: "Ver pagos →" }}
@@ -252,7 +255,8 @@ const DashboardLayout = () => {
 
         <main className="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-100">
           <div className="max-w-[1600px] mx-auto min-h-full">
-            <Outlet />
+            <InstallPWAFloatingBanner />
+          <Outlet />
           </div>
         </main>
       </div>

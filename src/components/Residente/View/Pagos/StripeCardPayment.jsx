@@ -23,31 +23,43 @@ const CheckoutForm = ({ onSuccess, onCancel }) => {
     setSubmitting(true);
     setError("");
 
-    const { error: submitError, paymentIntent } = await stripe.confirmPayment({
-      elements,
-      redirect: "if_required",
-    });
+    try {
+      const { error: submitError, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        confirmParams: { return_url: new URL('/residente/pagos', window.location.origin).href },
+        redirect: "if_required",
+      });
 
-    if (submitError) {
-      setError(submitError.message || "No se pudo procesar la tarjeta.");
-      setSubmitting(false);
-      return;
-    }
-
-    if (paymentIntent?.status === "succeeded") {
-      try {
-        await onSuccess();
-      } catch {
-        setError('Stripe recibió el pago, pero falta actualizar el cargo. Cierra y vuelve a abrir este cobro para consultar su estado; no pagues otra vez.');
-        setLoadError(true);
+      if (submitError) {
+        if (['api_connection_error', 'api_error'].includes(submitError.type)) {
+          setError('No se pudo consultar el resultado. Cierra y vuelve a abrir este cobro para revisar su estado; no pagues otra vez.');
+          setLoadError(true);
+          return;
+        }
+        setError(submitError.message || "No se pudo procesar la tarjeta.");
+        return;
       }
-    } else if (paymentIntent?.status === "processing") {
-      setError("Tu pago está siendo procesado. Te avisaremos cuando se confirme.");
-    } else {
-      setError("El pago no pudo completarse. Intenta con otra tarjeta.");
-    }
 
-    setSubmitting(false);
+      if (paymentIntent?.status === "succeeded") {
+        try {
+          await onSuccess();
+        } catch {
+          setError('Stripe recibió el pago, pero falta actualizar el cargo. Cierra y vuelve a abrir este cobro para consultar su estado; no pagues otra vez.');
+          setLoadError(true);
+        }
+      } else if (paymentIntent?.status === "processing") {
+        setError("Tu pago está siendo procesado. Te avisaremos cuando se confirme.");
+        setLoadError(true);
+      } else {
+        setError("El pago no pudo completarse. Intenta con otra tarjeta.");
+      }
+
+    } catch {
+      setError('No se pudo consultar el resultado. Cierra y vuelve a abrir este cobro para revisar su estado; no pagues otra vez.');
+      setLoadError(true);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -86,7 +98,7 @@ const CheckoutForm = ({ onSuccess, onCancel }) => {
   );
 };
 
-const StripeCardPayment = ({ idCargo, onSuccess, onCancel }) => {
+const StripeCardPayment = ({ idCargo, onSuccess, onCancel, onAmountReady }) => {
   const [estado, setEstado] = useState(null);
   const [clientSecret, setClientSecret] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -105,6 +117,9 @@ const StripeCardPayment = ({ idCargo, onSuccess, onCancel }) => {
         if (activo) {
           setEstado(res.data);
           setClientSecret(res.data.client_secret || null);
+          if (res.data.client_secret && Number.isFinite(Number(res.data.amount))) {
+            onAmountReady?.(idCargo, Number(res.data.amount));
+          }
         }
       } catch (err) {
         if (activo) {
@@ -121,7 +136,7 @@ const StripeCardPayment = ({ idCargo, onSuccess, onCancel }) => {
     return () => {
       activo = false;
     };
-  }, [idCargo]);
+  }, [idCargo, onAmountReady]);
 
   if (loading) {
     return (
@@ -159,9 +174,18 @@ const StripeCardPayment = ({ idCargo, onSuccess, onCancel }) => {
   };
 
   return (
-    <Elements stripe={getStripe()} options={{ clientSecret }}>
-      <CheckoutForm onSuccess={confirmarEnServidor} onCancel={onCancel} />
-    </Elements>
+    <div className="space-y-4">
+      <p className="text-sm font-semibold text-gray-700">
+        Importe de este pago: {new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(estado.amount)} MXN
+      </p>
+      <Elements
+        key={`${estado.stripe_account_id || 'fixly'}:${estado.payment_intent_id}`}
+        stripe={getStripe(estado.stripe_account_id, estado.publishable_key)}
+        options={{ clientSecret }}
+      >
+        <CheckoutForm onSuccess={confirmarEnServidor} onCancel={onCancel} />
+      </Elements>
+    </div>
   );
 };
 

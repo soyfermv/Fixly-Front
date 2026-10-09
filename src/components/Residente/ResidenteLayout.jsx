@@ -7,6 +7,8 @@ import Logo from "../../assets/logo/logo.png";
 import { logoutService } from "../../services/authServiceTemp";
 import { getInicialNombre } from "../../helpers/helpers";
 import NotificacionesCampana from "./View/Notificaciones/NotificacionesCampana";
+import InstallPWAFloatingBanner from "./InstallPWAFloatingBanner";
+import PushNotificationsButton from "../PushNotificationsButton";
 
 const ResidenteLayout = () => {
   const navigate = useNavigate();
@@ -36,6 +38,7 @@ const ResidenteLayout = () => {
     return () => window.removeEventListener('perfil-actualizado', cargarUsuario);
   }, []);
 
+  // ── Suscripción automática a Notificaciones WebPush ────────────────
   useEffect(() => {
     const path = location.pathname;
     if (path.includes("/residente/home")) setSelectedMenu("inicio");
@@ -76,8 +79,6 @@ const ResidenteLayout = () => {
 
   return (
     <div className="flex h-screen bg-slate-50 font-sans overflow-hidden">
-
-  
 
       {isOpen && (
         <div
@@ -147,18 +148,20 @@ const ResidenteLayout = () => {
           <div className="flex items-center gap-3">
 
             {/* ── Campana de notificaciones ── */}
-              <NotificacionesCampana
-                rutasTipo={{
-                  reporte: "/residente/reportes",
-                  aviso: "/residente/home",
-                  pago: "/residente/pagos",
-                }}
-                etiquetasBoton={{
-                  reporte: "Ver mis reportes →",
-                  aviso: "Ver avisos →",
-                  pago: "Ver mis pagos →",
-                }}
-                />
+            <PushNotificationsButton />
+            <NotificacionesCampana
+              rutasTipo={{
+                reporte: "/residente/reportes",
+                aviso: "/residente/home",
+                pago: "/residente/pagos",
+              }}
+              etiquetasBoton={{
+                reporte: "Ver mis reportes →",
+                aviso: "Ver avisos →",
+                pago: "Ver mis pagos →",
+              }}
+            />
+
             {/* ── Dropdown de perfil ── */}
             <div className="relative">
               <div
@@ -219,6 +222,10 @@ const ResidenteLayout = () => {
           </div>
         </main>
       </div>
+
+      {/* ── Banner emergente flotante para instalar PWA ── */}
+      <InstallPWAFloatingBanner />
+
     </div>
   );
 };
