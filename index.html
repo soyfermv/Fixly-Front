@@ -5,6 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>fixlyfront</title>
+
+    <!-- Integración de Metabase SDK -->
+    <script defer src="http://localhost:3000/app/embed.js"></script>
+    <script>
+      window.metabaseConfig = {
+        "theme": { "preset": "light" },
+        "isGuest": true,
+        "instanceUrl": "http://localhost:3000"
+      };
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -5,7 +5,7 @@ import {
   ResponsiveContainer
 } from "recharts";
 import { getDashboard } from "../../services/authServiceTemp.js"; // ajusta la ruta según tu estructura
-
+import MetabaseDashboard from "../../components/ViewPrincipal/MetabaseDashboard";
 // ─── Constantes ──────────────────────────────────────────────────────────────
 const ESTADO_COLORS = {
   abierto:     { fill: "#FEE2E2", text: "#991B1B" },
@@ -150,6 +150,7 @@ export default function GraficasDashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showMetabaseModal, setShowMetabaseModal] = useState(false);
 
   // Fetch data cuando cambia el año
   useEffect(() => {
@@ -201,7 +202,18 @@ export default function GraficasDashboard() {
         <h2 className="text-base font-semibold text-gray-800">
           Dashboard del fraccionamiento
         </h2>
-        <YearSelector anio={anio} onChange={setAnio} disabled={loading} />
+        
+        <div className="flex items-center gap-3">
+          <YearSelector anio={anio} onChange={setAnio} disabled={loading} />
+          
+          {/* Botón Metabase */}
+          <button
+            onClick={() => setShowMetabaseModal(true)}
+            className="px-4 py-1.5 text-xs font-medium text-white bg-[#1632A6] hover:bg-[#112680] rounded-full transition-colors shadow-sm"
+          >
+            Dashboard Metabase
+          </button>
+        </div>
       </div>
 
       {/* Métricas resumen */}
@@ -308,6 +320,34 @@ export default function GraficasDashboard() {
         </ChartCard>
 
       </div>
+
+      {/* Modal Metabase */}
+      {showMetabaseModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl w-full max-w-6xl h-[85vh] flex flex-col overflow-hidden shadow-2xl relative">
+            
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <h3 className="text-lg font-semibold text-gray-800">
+                Dashboard de Metabase
+              </h3>
+              <button
+                onClick={() => setShowMetabaseModal(false)}
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition-colors text-xl font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="flex-1 p-4 overflow-y-auto">
+              <MetabaseDashboard />
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
