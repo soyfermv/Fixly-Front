@@ -1,6 +1,6 @@
-import { createContext, useContext, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
-const PlanContext = createContext(null);
+import { PlanContext } from './usePlan';
 
 export function PlanProvider({ children }) {
     const [plan, setPlan] = useState(() => {
@@ -55,10 +55,4 @@ export function PlanProvider({ children }) {
             {children}
         </PlanContext.Provider>
     );
-}
-
-export function usePlan() {
-    const context = useContext(PlanContext);
-    if (!context) throw new Error('usePlan debe usarse dentro de PlanProvider');
-    return context;
 }

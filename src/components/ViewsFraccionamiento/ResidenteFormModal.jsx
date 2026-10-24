@@ -1,38 +1,25 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { X, UserPlus, Save, Camera } from 'lucide-react';
 
-const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+const ResidenteFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   const isEdit = mode === 'edit';
   const fileInputRef = useRef(null);
 
-  const [form, setForm] = useState({
-    nombre: '',
-    apellido_paterno: '',
-    apellido_materno: '',
-    email: '',
-    telefono: '',
-    password: ''
-  });
-
-  const [fotoPreview, setFotoPreview] = useState(null);
-  const [fotoFile, setFotoFile] = useState(null);
-  const [errorTelefono, setErrorTelefono] = useState('');
-
-  useEffect(() => {
-    if (isOpen) {
-      setForm({
+  const [form, setForm] = useState(() => ({
         nombre: initialData?.nombre?.split(' ')[0] || '',
         apellido_paterno: initialData?.nombre?.split(' ')[1] || '',
         apellido_materno: initialData?.nombre?.split(' ')[2] || '',
         email: initialData?.email || '',
         telefono: initialData?.telefono || '',
+        activo: initialData?.activo ?? true,
         password: ''
-      });
-      setFotoPreview(initialData?.foto_perfil || null);
-      setFotoFile(null);
-      setErrorTelefono('');
-    }
-  }, [isOpen, initialData]);
+      }));
+
+  const [fotoPreview, setFotoPreview] = useState(initialData?.foto_perfil || null);
+  const [fotoFile, setFotoFile] = useState(null);
+  const [errorTelefono, setErrorTelefono] = useState('');
+
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -43,7 +30,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
       setErrorTelefono('');
       return;
     }
-    setForm(prev => ({ ...prev, [name]: value }));
+    setForm(prev => ({ ...prev, [name]: e.target.type === 'checkbox' ? e.target.checked : value }));
   };
 
   const handleFotoChange = (e) => {
@@ -72,6 +59,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
 
     const formData = new FormData();
     formData.append('nombre', form.nombre);
+    formData.append('activo', form.activo ? '1' : '0');
     formData.append('apellido_paterno', form.apellido_paterno);
     formData.append('apellido_materno', form.apellido_materno);
     formData.append('email', form.email);
@@ -143,6 +131,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
             />
           </div>
 
+          {isEdit && <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-700"><input type="checkbox" name="activo" checked={form.activo} onChange={handleChange} className="h-4 w-4 accent-blue-700" />Cuenta activa</label>}
           {/* FORM */}
           <div className="space-y-4">
 
@@ -240,4 +229,6 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
   );
 };
 
-export default ResidenteFormModal;
+export default function ResidenteFormModal(props) {
+  return props.isOpen ? <ResidenteFormModalContent key={props.initialData?.id ?? props.mode ?? 'new'} {...props} /> : null;
+}

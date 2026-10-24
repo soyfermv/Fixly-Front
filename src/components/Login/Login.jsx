@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import Logo from "../../assets/logo/logo.png";
 import { loginService } from "../../services/authServiceTemp";
-import { usePlan } from "../../context/PlanContext";
+import { usePlan } from "../../context/usePlan";
 
 
 

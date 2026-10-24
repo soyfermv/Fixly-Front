@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Bell, Search, Info, Edit, Trash2, Plus, MapPin } from 'lucide-react';
 import AvisoFormModal from './AvisoFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
@@ -13,28 +13,23 @@ import {
 
 const Avisos = () => {
   const [avisos, setAvisos] = useState([]);
+  const [error, setError] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedAviso, setSelectedAviso] = useState(null);
   const [modalMode, setModalMode] = useState('add');
 
-  useEffect(() => {
-    obtenerAvisos();
-  }, []);
 
-  const obtenerAvisos = async () => {
-    try {
-      const res = await getAvisos();
-      const data = Array.isArray(res.data)
-        ? res.data
-        : res.data.data || res.data.avisos || [];
 
-      setAvisos(data);
+  const obtenerAvisos = useCallback(() => getAvisos().then(({ data }) => {
+    setAvisos(Array.isArray(data) ? data : data.data || data.avisos || []);
+    setError('');
+  }).catch(() => {
+    setError('No se pudieron cargar los avisos. Vuelve a intentarlo.');
+    setAvisos([]);
+  }), []);
 
-    } catch (error) {
-      setAvisos([]);
-    }
-  };
+  useEffect(() => { obtenerAvisos(); }, [obtenerAvisos]);
 
   //  GUARDAR / EDITAR
   const handleSave = async (formData) => {
@@ -48,6 +43,7 @@ const Avisos = () => {
       obtenerAvisos();
       setIsFormOpen(false);
     } catch (error) {
+      setError(error.response?.data?.message || 'No se pudo guardar el cambio. Vuelve a intentarlo.');
     }
   };
 
@@ -58,6 +54,7 @@ const Avisos = () => {
       obtenerAvisos();
       setIsDeleteOpen(false);
     } catch (error) {
+      setError(error.response?.data?.message || 'No se pudo eliminar el aviso.');
     }
   };
 
@@ -80,6 +77,7 @@ const Avisos = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
+      {error && <p role="alert" className="mb-4 text-sm text-red-600">{error}</p>}
       <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
 
         {/* HEADER */}

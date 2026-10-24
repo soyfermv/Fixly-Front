@@ -11,12 +11,20 @@ import MenuDesplegable from "./MenuDesplegable";
 import { logoutService } from "../services/authServiceTemp";
 import { getInicialNombre } from "../helpers/helpers";
 import NotificacionesCampana from "./Residente/View/Notificaciones/NotificacionesCampana";
-import { usePlan } from "../context/PlanContext";
+import { usePlan } from "../context/usePlan";
 import { precioPlan } from '../services/suscripcion';
 import PushNotificationsButton from "./PushNotificationsButton";
 import InstallPWAFloatingBanner from "./Residente/InstallPWAFloatingBanner";
 import SeleccionarPlanModal from "./ViewPlanes/SeleccionarPlanModal";
 
+
+const menuMap = {
+    admin: ["/usuarios", "/roles", "/status", "/acciones", "/permisos"],
+    fracc: ["/residentes", "/lotes"],
+    operacion: ["/bitacora", "/avisos"],
+    reportes: ["/reportes"],
+    finanzas: ["/pagos", "/concepto/pagos", "/cargo/pago"],
+  };
 
 const DashboardLayout = () => {
   const navigate = useNavigate();
@@ -38,13 +46,7 @@ const DashboardLayout = () => {
 
   }, []);
 
-  const menuMap = {
-    admin: ["/usuarios", "/roles", "/status", "/acciones", "/permisos"],
-    fracc: ["/residentes", "/lotes"],
-    operacion: ["/bitacora", "/avisos"],
-    reportes: ["/reportes"],
-    finanzas: ["/pagos", "/concepto/pagos", "/cargo/pago"],
-  };
+
 
   useEffect(() => {
     const path = location.pathname;

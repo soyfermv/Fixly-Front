@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { 
-  Menu, Home, ClipboardList, CreditCard, User, X, LogOut, ChevronDown, HousePlus, MessageCircle
+  Bell, Menu, Home, ClipboardList, CreditCard, User, X, LogOut, ChevronDown, HousePlus, MessageCircle
 } from "lucide-react";
 import Logo from "../../assets/logo/logo.png";
 import { logoutService } from "../../services/authServiceTemp";
@@ -52,6 +52,7 @@ const ResidenteLayout = () => {
     const path = location.pathname;
     if (path.includes("/residente/home")) setSelectedMenu("inicio");
     else if (path.includes("/residente/reportes")) setSelectedMenu("reportes");
+    else if (path.includes("/residente/avisos")) setSelectedMenu("avisos");
     else if (path.includes("/residente/pagos")) setSelectedMenu("pagos");
     else if (path.includes("/residente/perfil")) setSelectedMenu("perfil");
   }, [location.pathname]);
@@ -120,6 +121,7 @@ const ResidenteLayout = () => {
           {[
             { key: "inicio", label: "Inicio", icon: Home, path: "/residente/home" },
             { key: "reportes", label: "Mis reportes", icon: ClipboardList, path: "/residente/reportes" },
+            { key: "avisos", label: "Mis avisos", icon: Bell, path: "/residente/avisos" },
             { key: "pagos", label: "Mis pagos", icon: CreditCard, path: "/residente/pagos" },
             { key: "perfil", label: "Mi perfil", icon: User, path: "/residente/perfil" },
           ].map((item) => (
@@ -161,7 +163,7 @@ const ResidenteLayout = () => {
             <NotificacionesCampana
               rutasTipo={{
                 reporte: "/residente/reportes",
-                aviso: "/residente/home",
+                aviso: "/residente/avisos",
                 pago: "/residente/pagos",
               }}
               etiquetasBoton={{

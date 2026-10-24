@@ -1,0 +1,28 @@
+.resident-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 16px; border: 1px solid transparent; border-radius: 12px;
+  font: inherit; font-size: 14px; line-height: 20px; font-weight: 600;
+  cursor: pointer; transition: background-color .18s, border-color .18s, box-shadow .18s, transform .12s;
+}
+.resident-action:focus-visible { outline: 3px solid #93b4ff; outline-offset: 3px; }
+.resident-action:active:not(:disabled) { transform: translateY(1px); }
+.resident-action:disabled { cursor: not-allowed; opacity: .5; }
+.resident-action[aria-busy="true"] { cursor: progress; opacity: .85; }
+.resident-action--primary { background: #2459e0; color: white; box-shadow: 0 3px 8px #2459e01a; }
+.resident-action--primary:hover:not(:disabled) { background: #1948c2; box-shadow: 0 5px 12px #2459e030; }
+.resident-action--secondary { background: white; color: #334155; border-color: #dce3ed; }
+.resident-action--secondary:hover:not(:disabled) { background: #f1f5fa; border-color: #b8c7dc; }
+.resident-action--quiet { background: transparent; color: #64748b; }
+.resident-action--quiet:hover:not(:disabled) { background: #edf2f8; color: #243b56; }
+.resident-action--danger { background: #fff; border-color: #fecdd3; color: #be123c; }
+.resident-action--danger:hover:not(:disabled) { background: #fff1f2; }
+.resident-action__spinner { flex-shrink: 0; animation: resident-spin .8s linear infinite; }
+.resident-icon-action { width: 44px; height: 44px; padding: 0; flex-shrink: 0; position: relative; }
+.resident-icon-action > span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.resident-icon-action.is-scheduled { background: #eaf0ff; border-color: #cadbff; color: #2459e0; }
+@keyframes resident-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .resident-action { transition: none; }
+  .resident-action:active:not(:disabled) { transform: none; }
+  .resident-action__spinner { animation-duration: 1.8s; }
+}

@@ -1,16 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { ShieldCheck, X, Check } from 'lucide-react';
 import { PERMISOS_DATA, ROLES_PERMISOS_DATA } from '../../data/mockData';
 
-const RolePermisosModal = ({ isOpen, onClose, rol }) => {
-  const [seleccionados, setSeleccionados] = useState(new Set());
+const RolePermisosContent = ({ isOpen, onClose, rol }) => {
+  const [seleccionados, setSeleccionados] = useState(() => new Set(ROLES_PERMISOS_DATA.find(r => r.rolId === rol.id)?.permisosIds ?? []));
 
   // Cargar permisos actuales del rol al abrir
-  useEffect(() => {
-    if (!rol) return;
-    const rolPermisos = ROLES_PERMISOS_DATA.find(r => r.rolId === rol.id);
-    setSeleccionados(new Set(rolPermisos?.permisosIds ?? []));
-  }, [rol]);
+
 
   if (!isOpen || !rol) return null;
 
@@ -71,7 +67,6 @@ const RolePermisosModal = ({ isOpen, onClose, rol }) => {
             const ids = grupo.permisos.map(p => p.id);
             const activos = ids.filter(id => seleccionados.has(id)).length;
             const todosActivos = activos === ids.length;
-            const algunoActivo = activos > 0 && !todosActivos;
 
             return (
               <div key={grupo.modulo} className="bg-gray-50 rounded-2xl p-4">
@@ -144,4 +139,6 @@ const RolePermisosModal = ({ isOpen, onClose, rol }) => {
   );
 };
 
-export default RolePermisosModal;
+export default function RolePermisosModal(props) {
+  return props.isOpen && props.rol ? <RolePermisosContent key={props.rol.id} {...props} /> : null;
+}

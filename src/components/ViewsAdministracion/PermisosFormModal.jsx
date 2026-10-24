@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, ShieldCheck, Save } from 'lucide-react';
 import { getModulos } from '../../services/authServiceTemp';
 
-const PermisoFormModal = ({ isOpen, onClose, onSave }) => {
+const PermisoFormContent = ({ isOpen, onClose, onSave }) => {
   const [form, setForm]       = useState({ nombre: '', clave: '', id_modulo: '' });
   const [errors, setErrors]   = useState({});
   const [modulos, setModulos] = useState([]);
@@ -20,12 +20,7 @@ const PermisoFormModal = ({ isOpen, onClose, onSave }) => {
     if (isOpen) fetchModulos();
   }, [isOpen]);
 
-  useEffect(() => {
-    if (isOpen) {
-      setForm({ nombre: '', clave: '', id_modulo: '' });
-      setErrors({});
-    }
-  }, [isOpen]);
+
 
   if (!isOpen) return null;
 
@@ -154,4 +149,6 @@ const PermisoFormModal = ({ isOpen, onClose, onSave }) => {
   );
 };
 
-export default PermisoFormModal;
+export default function PermisoFormModal(props) {
+  return props.isOpen ? <PermisoFormContent {...props} /> : null;
+}

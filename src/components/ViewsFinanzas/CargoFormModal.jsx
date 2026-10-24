@@ -62,7 +62,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData, er
                 });
             }
         }
-    }, [isOpen, initialData, mode]);
+    }, [isOpen, initialData, isEdit]);
 
     const fetchData = async () => {
         setLoadingData(true);
@@ -72,7 +72,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData, er
                 getLotes(),
                 getUsuarios()
             ]);
-            setConceptos(resCon.data?.data || resCon.data || []);
+            setConceptos((resCon.data?.data || resCon.data || []).filter(c => !c.es_automatico_reporte));
             setLotes(resLot.data?.data || resLot.data || []);
             setUsuarios(resUsr.data?.data || resUsr.data || []);
         } catch (error) {
@@ -88,7 +88,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData, er
         setForm(prev => ({
             ...prev,
             id_lote: loteId,
-            id_usuario: loteSeleccionado?.id_usuario || prev.id_usuario
+            id_usuario: (loteSeleccionado?.residentes_asignados || []).some(u => Number(u.id) === Number(prev.id_usuario)) ? prev.id_usuario : loteSeleccionado?.residentes_asignados?.length === 1 ? String(loteSeleccionado.residentes_asignados[0].id) : ''
         }));
     };
 
@@ -137,6 +137,9 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData, er
 
     if (!isOpen) return null;
 
+    const loteActual = lotes.find(l => Number(l.id) === Number(form.id_lote));
+    const residentesPermitidos = new Set((loteActual?.residentes_asignados || []).map(u => Number(u.id)));
+    const usuariosDelLote = usuarios.filter(u => residentesPermitidos.has(Number(u.id)) || (isEdit && Number(form.id_lote) === Number(initialData?.id_lote) && Number(u.id) === Number(initialData?.id_usuario)));
     const inputClass = "w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1";
     const labelClass = "text-xs font-bold text-gray-400 uppercase ml-2";
 
@@ -196,9 +199,9 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData, er
                                 </div>
                                 <div className="flex-1">
                                     <label className={labelClass}>Usuario (Residente)</label>
-                                    <select name="id_usuario" value={form.id_usuario} onChange={handleChange} className={inputClass}>
+                                    <select name="id_usuario" value={form.id_usuario} onChange={handleChange} disabled={!form.id_lote} className={inputClass}>
                                         <option value="">Seleccionar residente...</option>
-                                        {usuarios.map(u => <option key={u.id} value={u.id}>{u.nombre} {u.apellido_paterno}</option>)}
+                                        {usuariosDelLote.map(u => <option key={u.id} value={u.id}>{u.nombre} {u.apellido_paterno}</option>)}
                                     </select>
                                 </div>
                             </div>

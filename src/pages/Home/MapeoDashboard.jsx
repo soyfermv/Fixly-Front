@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { ImageOff, X } from "lucide-react";
 import ReporteFormModal from '../../components/ViewsReportes/ReporteFormModal';
 import PagoFormModal from '../../components/ViewsFinanzas/PagoFormModal';
-import {getLotes, getEstatusLote, getFraccionamiento, subirPlano, updateLoteCoordenadas, createReporte, createPago } from "../../services/authServiceTemp";
+import {getLotes, getFraccionamiento, subirPlano, createReporte, createPago } from "../../services/authServiceTemp";
 
 // ─── HELPERS ────────────────────────────────────────────────
 function getLoteStyle(lote) {
@@ -33,7 +33,7 @@ function parseCoordenadas(raw) {
     try {
       const parsed = JSON.parse(raw);
       if ("x" in parsed && "y" in parsed) return parsed;
-    } catch {}
+    } catch (error) { console.error('No se pudo cargar el plano:', error); }
   }
   // Coordenadas GeoJSON del sistema anterior — ignorar
   return null;

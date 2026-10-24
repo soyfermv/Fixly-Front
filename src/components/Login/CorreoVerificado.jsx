@@ -6,7 +6,7 @@ import Logo from "../../assets/logo/logo.png";
 
 const CorreoVerificado = () => {
   const [searchParams] = useSearchParams();
-  const [status, setStatus] = useState("cargando");
+  const [status, setStatus] = useState(() => searchParams.get("id") && searchParams.get("hash") ? "cargando" : "invalido");
 
   useEffect(() => {
     //Es una medida de seguridad para que nadie pueda
@@ -18,10 +18,8 @@ const CorreoVerificado = () => {
       axios.get(`${import.meta.env.VITE_API_URL}/api/auth/email/verify/${id}/${hash}`)
         .then(() => setStatus("exitoso"))
         .catch(() => setStatus("invalido"));
-    } else {
-      setStatus("invalido");
     }
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
     if (status === "exitoso") {

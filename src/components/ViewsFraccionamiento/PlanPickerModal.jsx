@@ -53,7 +53,7 @@ export default function PlanoPickerModal({ isOpen, lote, onClose, onSaved }) {
         })
         .catch(() => setSinPlano(true))
         .finally(() => setLoadingPlano(false));
-    }, [isOpen]);
+    }, [isOpen, lote?.id]);
 
   const handleImageClick = (e) => {
     const rect = imgRef.current.getBoundingClientRect();

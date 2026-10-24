@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { X, ChevronDown, ClipboardList, CreditCard, User, Home as HomeIcon } from "lucide-react";
+import { Bell, X, ChevronDown, ClipboardList, CreditCard, User, Home as HomeIcon } from "lucide-react";
 import Logo from "../../assets/logo/logo.png";
 
 export default function MenuResidente({ onClose, defaultActive }) {
@@ -81,6 +81,13 @@ export default function MenuResidente({ onClose, defaultActive }) {
           />
 
           <MenuItem
+            title="Mis avisos"
+            icon={Bell}
+            isActive={activeMenu === "avisos"}
+            onClick={() => handleNavigation("/residente/avisos", "avisos")}
+          />
+
+          <MenuItem
             title="Mis pagos"
             icon={CreditCard}
             isActive={activeMenu === "pagos"}
@@ -118,7 +125,8 @@ export default function MenuResidente({ onClose, defaultActive }) {
 /**
  * Componente interno para los items del menú
  */
-function MenuItem({ title, icon: Icon, isActive, onClick, isOpen, items = [], onNavigate }) {
+function MenuItem({ title, icon, isActive, onClick, isOpen, items = [], onNavigate }) {
+  const Icon = icon;
   const hasSubmenu = items.length > 0;
 
   return (

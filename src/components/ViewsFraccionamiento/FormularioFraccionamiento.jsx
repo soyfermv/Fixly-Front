@@ -142,7 +142,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
       setImagenPreview(null);
       setImagenFile(null);
       setMensaje("Imagen actualizada correctamente");
-    } catch (err) {
+    } catch {
       setMensaje("Error al subir la imagen");
     } finally {
       setSubiendoImagen(false);
@@ -159,7 +159,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
       setImagenPreview(null);
       setImagenFile(null);
       setMensaje("Imagen eliminada correctamente");
-    } catch (err) {
+    } catch {
       setMensaje("Error al eliminar la imagen");
     } finally {
       setEliminandoImagen(false);
@@ -188,7 +188,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
       setMensaje("Cambios guardados correctamente");
       setEditando(false);
       if (onGuardar) onGuardar();
-    } catch (err) {
+    } catch {
       setMensaje("Error al guardar los cambios");
     } finally {
       setLoading(false);

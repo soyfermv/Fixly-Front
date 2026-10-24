@@ -49,7 +49,7 @@ const CargoPago = () => {
         getFraccionamiento(),
       ]);
       setCargos(cargosRes.data);
-      setConceptos(conceptosRes.data);
+      setConceptos(conceptosRes.data.filter(c => !c.es_automatico_reporte));
       setLotes(lotesRes.data);
       setUsuarios(usuariosRes.data);
       setFraccionamientos(Array.isArray(fracRes.data) ? fracRes.data : [fracRes.data]);
@@ -261,6 +261,7 @@ const CargoPago = () => {
                   </td>
                   <td className="py-5 px-4 rounded-r-2xl whitespace-nowrap">
                     <div className="flex justify-center gap-3">
+                      {cargo.origen === 'reporte' ? <span className="self-center text-xs font-semibold text-purple-700">Comisión del reporte</span> : <>
                       <button onClick={() => handleOpenEdit(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm">
                         <Pencil size={16} />
                       </button>
@@ -269,6 +270,7 @@ const CargoPago = () => {
                       </button> : <button onClick={() => handleReactivate(cargo)} title="Reactivar cargo" className="w-10 h-10 flex items-center justify-center rounded-xl bg-green-100 hover:bg-green-500 hover:text-white text-green-600 transition-all shadow-sm">
                         <RotateCcw size={16} />
                       </button>}
+                      </>}
                     </div>
                   </td>
                 </tr>
