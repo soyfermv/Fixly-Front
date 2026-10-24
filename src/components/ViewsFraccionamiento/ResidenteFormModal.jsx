@@ -16,6 +16,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
 
   const [fotoPreview, setFotoPreview] = useState(null);
   const [fotoFile, setFotoFile] = useState(null);
+  const [errorTelefono, setErrorTelefono] = useState('');
 
   useEffect(() => {
     if (isOpen) {
@@ -29,11 +30,19 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
       });
       setFotoPreview(initialData?.foto_perfil || null);
       setFotoFile(null);
+      setErrorTelefono('');
     }
   }, [isOpen, initialData]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (name === 'telefono') {
+      const digitos = value.replace(/\D/g, '');
+      const nacional = digitos.length === 12 && digitos.startsWith('52') ? digitos.slice(2) : digitos;
+      setForm(prev => ({ ...prev, telefono: nacional.slice(0, 10) }));
+      setErrorTelefono('');
+      return;
+    }
     setForm(prev => ({ ...prev, [name]: value }));
   };
 
@@ -45,6 +54,10 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
   };
 
   const handleSubmit = () => {
+    if (form.telefono && !/^[0-9]{10}$/.test(form.telefono)) {
+      setErrorTelefono('El celular debe tener exactamente 10 dígitos, sin +52.');
+      return;
+    }
     if (!form.nombre || !form.email) {
       alert("Nombre y correo son obligatorios");
       return;
@@ -179,14 +192,22 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
             </div>
 
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Teléfono</label>
+              <label htmlFor="residente-telefono" className="text-xs font-bold text-gray-400 uppercase ml-2">Celular (México)</label>
               <input 
+                id="residente-telefono"
                 name="telefono"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                aria-invalid={Boolean(errorTelefono)}
+                aria-describedby="residente-telefono-ayuda residente-telefono-error"
                 value={form.telefono}
                 onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                placeholder="999..."
+                placeholder="9991234567"
               />
+              <p id="residente-telefono-ayuda" className="mt-1 ml-2 text-xs text-gray-500">10 dígitos, sin +52 · {String(form.telefono).length}/10</p>
+              <p id="residente-telefono-error" role="alert" className="mt-1 ml-2 text-xs text-red-600">{errorTelefono}</p>
             </div>
 
             {!isEdit && (

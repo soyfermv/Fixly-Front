@@ -26,7 +26,8 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
 
   useEffect(() => {
     if (isOpen) {
-      obtenerLotesDesdeStorage();
+      fetchCargosDelLote('todos');
+      setLoteSeleccionado('todos');
     } else {
       resetForm();
     }
@@ -41,27 +42,6 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
     setPagoStripeExitoso(false);
   };
 
-  const obtenerLotesDesdeStorage = () => {
-    try {
-      const dataLote = JSON.parse(localStorage.getItem("lote"));
-      if (!dataLote) {
-        setError("No se encontró información de tus propiedades.");
-        return;
-      }
-      const arrayLotes = Array.isArray(dataLote) ? dataLote : [dataLote];
-      setListaLotes(arrayLotes);
-
-      if (arrayLotes.length === 1) {
-        const idUnico = arrayLotes[0].id_lote;
-        setLoteSeleccionado(idUnico);
-        fetchCargosDelLote(idUnico);
-      }
-    } catch (err) {
-      console.error("Error al leer el localStorage:", err);
-      setError("Error de sincronización de datos de usuario.");
-    }
-  };
-
   const handleLoteChange = (e) => {
     const idLote = e.target.value;
     setLoteSeleccionado(idLote);
@@ -69,7 +49,7 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
     setForm({ ...form, id_cargo: "", monto: "", concepto_info: "" });
 
     if (idLote) {
-      fetchCargosDelLote(Number(idLote));
+      fetchCargosDelLote(idLote);
     } else {
       setCargosPendientes([]);
     }
@@ -82,8 +62,14 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
       const [cargosRes, pagosRes] = await Promise.all([api.get("/cargos"), getPagos()]);
       const pagosData = Array.isArray(pagosRes.data) ? pagosRes.data : [];
       setPagos(pagosData);
+      const lotes = new Map();
+      cargosRes.data.forEach((c) => {
+        if (c.id_lote != null) lotes.set(c.id_lote, { ...c.lote, id_lote: c.id_lote });
+      });
+      setListaLotes([...lotes.values()]);
       const pendientes = cargosRes.data.filter((c) =>
-        c.id_lote === idLote && c.activo !== false && c.activo !== 0 && c.estatus?.toLowerCase() !== "pagado" &&
+        (idLote === 'todos' || (idLote === 'sin-lote' ? c.id_lote == null : Number(c.id_lote) === Number(idLote))) &&
+        c.activo !== false && c.activo !== 0 && ['pendiente', 'vencido'].includes(c.estatus?.toLowerCase()) &&
         !pagosData.some((p) => Number(p.id_cargo) === c.id && (p.activo === true || p.activo === 1))
       );
       setCargosPendientes(pendientes);
@@ -111,7 +97,7 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
 
     if (cargoSelected) {
       const pagoActivo = pagos.some((p) => Number(p.id_cargo) === cargoSelected.id && (p.activo === true || p.activo === 1));
-      if (pagoActivo || cargoSelected.activo === false || cargoSelected.activo === 0 || cargoSelected.estatus?.toLowerCase() === "pagado") {
+      if (pagoActivo || cargoSelected.activo === false || cargoSelected.activo === 0 || !['pendiente', 'vencido'].includes(cargoSelected.estatus?.toLowerCase())) {
         setError("Este cargo ya tiene un pago activo o no está disponible para pago.");
         return;
       }
@@ -176,10 +162,10 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
                 name="lote_selector"
                 value={loteSeleccionado}
                 onChange={handleLoteChange}
-                disabled={listaLotes.length <= 1}
                 className="w-full px-5 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-[#1e3a6e] outline-none text-gray-700 appearance-none cursor-pointer font-medium disabled:opacity-70"
               >
-                {listaLotes.length > 1 && <option value="">Selecciona a qué lote corresponde...</option>}
+                <option value="todos">Todos mis cargos</option>
+                <option value="sin-lote">Cargos sin lote</option>
                 {listaLotes.map((l) => {
                   const textoManzana = l.manzana || l.id_manzana ? `Mz. ${l.manzana || l.id_manzana}` : "";
                   const textoLote = l.numero ? `Lote ${l.numero}` : `Lote ID: ${l.id_lote}`;

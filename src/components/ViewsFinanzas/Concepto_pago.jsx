@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Search, Loader2, Users, RotateCcw } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Loader2, Users, RotateCcw, FileText, Wallet } from 'lucide-react';
 import ConceptoFormModal from './ConceptoFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import AsignarLotesModal from './AsignarLotesModal';
@@ -21,6 +21,12 @@ const TABS = [
   { key: 'cargos', label: 'Cargo pago' },
   { key: 'pagos', label: 'Pagos' },
 ];
+
+// Nombres del concepto de reportes usados por el backend, incluida la versión histórica.
+const esConceptoReporte = (concepto) =>
+  ['comision por gestion de reporte', 'comision por reporte'].includes(
+    (concepto.nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+  );
 
 const ConceptoPagos = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -193,6 +199,10 @@ const ConceptoPagos = () => {
               </button>
             </div>
 
+            <div className="mb-3 flex flex-wrap gap-3 text-xs font-semibold" aria-label="Tipos de concepto">
+              <span className="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-purple-50 px-3 py-1.5 text-purple-800"><FileText size={14} />Reportes</span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-teal-800"><Wallet size={14} />Cuotas del fraccionamiento</span>
+            </div>
             <div className="overflow-x-auto scrollbar-hide">
               <table className="w-full border-separate border-spacing-y-4 text-center min-w-[1100px]">
                 <thead>
@@ -208,9 +218,22 @@ const ConceptoPagos = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {currentConceptos.map((concepto) => (
-                    <tr key={concepto.id} className="bg-gray-50">
-                      <td className="py-5 px-6 font-semibold">{concepto.nombre}</td>
+                  {currentConceptos.map((concepto) => {
+                    const esReporte = esConceptoReporte(concepto);
+                    const Icono = esReporte ? FileText : Wallet;
+                    return (
+                    <tr key={concepto.id} className={esReporte ? 'bg-purple-50/60 text-slate-700' : 'bg-teal-50/60 text-slate-700'}>
+                      <td className={`py-5 px-6 rounded-l-2xl border-l-4 ${esReporte ? 'border-purple-400' : 'border-teal-400'}`}>
+                        <div className="flex items-center gap-3 text-left">
+                          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${esReporte ? 'bg-purple-100 text-purple-700' : 'bg-teal-100 text-teal-700'}`}><Icono size={19} /></span>
+                          <div>
+                            <p className="font-semibold text-slate-800">{concepto.nombre}</p>
+                            <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${esReporte ? 'bg-purple-100 text-purple-800' : 'bg-teal-100 text-teal-800'}`}>
+                              {esReporte ? 'Reporte' : 'Cuota del fraccionamiento'}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
                       <td className="py-5 px-6">{concepto.descripcion}</td>
                       <td className="py-5 px-6">${concepto.monto_base}</td>
                       <td className="py-5 px-6 capitalize">{concepto.periodicidad || 'mensual'}</td>
@@ -258,7 +281,7 @@ const ConceptoPagos = () => {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  );})}
                 </tbody>
               </table>
             </div>

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, ClipboardList, Save, Loader2 } from 'lucide-react';
 import { getConceptosPago, getLotes, getUsuarios } from '../../services/authServiceTemp';
 
-const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData, error }) => {
     const isEdit = mode === 'edit';
     const [conceptos, setConceptos] = useState([]);
     const [lotes, setLotes] = useState([]);
@@ -15,7 +15,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
         id_usuario: '',
         monto: '',
         monto_recargo: 0,
-        fecha_emision: new Date().toISOString().split('T')[0],
+        fecha_emision: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date()),
         fecha_vencimiento: '',
     });
 
@@ -149,6 +149,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                 </button>
 
                 <div className="flex flex-col gap-6">
+                    {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
                     <div className="flex items-center gap-3">
                         <div className="bg-[#1632A6] text-white p-2 rounded-xl">
@@ -220,7 +221,8 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                                 </div>
                                 <div className="flex-1">
                                     <label className={labelClass}>Vencimiento</label>
-                                    <input type="date" name="fecha_vencimiento" value={form.fecha_vencimiento} onChange={handleChange} className={`${inputClass} border-blue-200`} />
+                                    <input type="date" name="fecha_vencimiento" value={form.fecha_vencimiento} readOnly className={`${inputClass} border-blue-200`} />
+                                    <p className="mt-1 text-xs text-gray-500">Se calcula con el día de cobro y los días de gracia del concepto.</p>
                                 </div>
                             </div>
 

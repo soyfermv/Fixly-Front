@@ -3,6 +3,7 @@ import { Search, ChevronRight, DollarSign, Calendar, CreditCard } from "lucide-r
 import RealizarPagoModal from "./RealizarPagoModal";
 import api from "../../../../services/Api";
 import { getPagos } from "../../../../services/authServiceTemp";
+import { fechaFinanciera } from '../../../../Utils/fechasFinanzas';
 
 const PagosResidente = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -18,12 +19,6 @@ const PagosResidente = () => {
   const fetchDatosFinancieros = async () => {
     setLoading(true);
     try {
-      const dataLoteStorage = JSON.parse(localStorage.getItem("lote"));
-      if (!dataLoteStorage) return;
-      const idsLotesResidente = Array.isArray(dataLoteStorage)
-        ? dataLoteStorage.map((l) => l.id_lote)
-        : [dataLoteStorage.id_lote];
-
       const [resPagos, resCargos] = await Promise.all([
         getPagos(),
         api.get("/cargos")
@@ -32,9 +27,8 @@ const PagosResidente = () => {
       const pagosRealizados = resPagos.data || [];
       const todosLosCargos = resCargos.data || [];
 
-      const cargosDelResidente = todosLosCargos.filter((c) =>
-        idsLotesResidente.includes(c.id_lote)
-      );
+      // La API filtra por residente, incluidos sus cargos sin lote.
+      const cargosDelResidente = todosLosCargos.filter((c) => c.activo !== false && c.activo !== 0);
 
       const registrosUnificados = [];
 
@@ -53,7 +47,7 @@ const PagosResidente = () => {
               concepto: cargo.concepto_pago?.nombre ?? "Comisión por reporte",
               monto: Number(pago.monto),
               fecha: pago.fecha_pago,
-              estatus: "pagado"
+              estatus: pago.estatus || "pendiente"
             });
           });
         } else {
@@ -64,7 +58,7 @@ const PagosResidente = () => {
             concepto: cargo.concepto_pago?.nombre ?? "Comisión por reporte",
             monto: Number(cargo.total_a_pagar),
             fecha: cargo.fecha_vencimiento,
-            estatus: cargo.estatus?.toLowerCase() === "pagado" ? "pendiente" : (cargo.estatus || "pendiente")
+            estatus: cargo.estatus || "pendiente"
           });
         }
       });
@@ -136,7 +130,7 @@ const PagosResidente = () => {
                   <div className={`p-3 rounded-2xl ${statusConfig.badgeBg}`}><CreditCard size={20} /></div>
                   <div className="flex flex-col">
                     <span className="font-bold text-gray-700 group-hover:text-[#1e3a6e]">{item.concepto}</span>
-                    <div className="flex items-center gap-2 text-[10px] text-gray-400 font-bold uppercase"><Calendar size={12} /><span>{item.tipo === "pago" ? "Pagado: " : "Vence: "}{item.fecha ? new Date(item.fecha).toLocaleDateString('es-MX') : '---'}</span></div>
+                    <div className="flex items-center gap-2 text-[10px] text-gray-400 font-bold uppercase"><Calendar size={12} /><span>{item.tipo === "pago" ? "Pagado: " : "Vence: "}{fechaFinanciera(item.fecha, item.tipo !== 'pago')}</span></div>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">

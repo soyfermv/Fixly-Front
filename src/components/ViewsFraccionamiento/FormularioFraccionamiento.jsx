@@ -87,6 +87,12 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    if (name === 'telefono_contacto' || name === 'telefono_emergencia') {
+      const digitos = value.replace(/\D/g, '');
+      const nacional = digitos.length === 12 && digitos.startsWith('52') ? digitos.slice(2) : digitos;
+      setForm(prev => ({ ...prev, [name]: nacional.slice(0, 10) }));
+      return;
+    }
     if (name === 'codigo_postal') {
       const cp = value.replace(/\D/g, '').slice(0, 5);
       if (cp === form.codigo_postal) return;
@@ -167,6 +173,14 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
   };
 
   const handleSave = async () => {
+    if (form.telefono_contacto && !/^[0-9]{10}$/.test(form.telefono_contacto)) {
+      setMensaje('Error: el teléfono de contacto debe tener 10 dígitos, sin +52.');
+      return;
+    }
+    if (form.telefono_emergencia && form.telefono_emergencia !== '911' && !/^[0-9]{10}$/.test(form.telefono_emergencia)) {
+      setMensaje('Error: el teléfono de emergencia debe tener 10 dígitos, o ser 911.');
+      return;
+    }
     setLoading(true);
     setMensaje("");
     try {
@@ -445,8 +459,11 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
             <div>
               <label className={labelClass}>Teléfono de contacto</label>
               <input type="tel" name="telefono_contacto" value={form.telefono_contacto} onChange={handleChange}
-                disabled={!editando} placeholder="(999) 123-4567"
+                inputMode="numeric" autoComplete="tel-national"
+                aria-describedby="fracc-contacto-ayuda"
+                disabled={!editando} placeholder="9991234567"
                 className={inputClass(!editando)} />
+              <p id="fracc-contacto-ayuda" className="text-xs text-gray-500 mt-1 ml-1">10 dígitos, sin +52 · {String(form.telefono_contacto).length}/10</p>
             </div>
             <div>
               <label className={labelClass}>Correo electrónico</label>
@@ -464,10 +481,11 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
             <div>
               <label className={labelClass}>Teléfono de emergencia</label>
               <input type="tel" name="telefono_emergencia" value={form.telefono_emergencia} onChange={handleChange}
-                disabled={!editando} placeholder="(999) 911-0000"
+                inputMode="numeric" aria-describedby="fracc-emergencia-ayuda"
+                disabled={!editando} placeholder="9991234567 o 911"
                 className={inputClass(!editando)} />
-              <p className="text-xs text-gray-400 mt-1 ml-1">
-                Este número se usará en el botón de pánico de los residentes.
+              <p id="fracc-emergencia-ayuda" className="text-xs text-gray-500 mt-1 ml-1">
+                10 dígitos, sin +52, o 911. Se usará en el botón de pánico de los residentes.
               </p>
             </div>
           </div>

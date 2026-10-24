@@ -51,7 +51,7 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                 setCargoActual(cargoRes.data);
             }
             const pendientes = cargos.filter(c =>
-                c.activo !== false && c.activo !== 0 && c.estatus?.toLowerCase() !== 'pagado'
+                c.activo !== false && c.activo !== 0 && ['pendiente', 'vencido'].includes(c.estatus?.toLowerCase())
             );
             setCargosPendientes(pendientes);
         } catch (error) {

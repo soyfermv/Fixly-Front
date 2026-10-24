@@ -13,6 +13,7 @@ import { Plus, Pencil, Trash2, Search, RotateCcw } from 'lucide-react';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import CargoFormModal from './CargoFormModal';
 import Pagination from '../Paginacion';
+import { fechaFinanciera } from '../../Utils/fechasFinanzas';
 
 const CargoPago = () => {
   const [cargos, setCargos] = useState([]);
@@ -21,6 +22,7 @@ const CargoPago = () => {
   const [usuarios, setUsuarios] = useState([]);
   const [fraccionamientos, setFraccionamientos] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [errorAccion, setErrorAccion] = useState('');
   const [cargoSeleccionado, setCargoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -79,6 +81,7 @@ const CargoPago = () => {
   };
 
   const handleSave = async (formData) => {
+    setErrorAccion('');
     const processedData = {
       ...formData,
       id_concepto_pago: formData.id_concepto_pago && formData.id_concepto_pago !== "0"
@@ -100,27 +103,32 @@ const CargoPago = () => {
       setIsFormOpen(false);
     } catch (error) {
       console.error('Error guardando cargo:', error.response?.data || error);
+      setErrorAccion(error.response?.data?.message || 'No se pudo guardar el cargo.');
     }
   };
 
   const handleConfirmDelete = async () => {
+    setErrorAccion('');
     if (cargoSeleccionado) {
       try {
         await deleteCargo(cargoSeleccionado.id);
         await fetchData();
       } catch (error) {
         console.error('Error eliminando cargo:', error);
+        setErrorAccion(error.response?.data?.message || 'No se pudo eliminar el cargo.');
       }
     }
     setIsDeleteOpen(false);
   };
 
   const handleReactivate = async (cargo) => {
+    setErrorAccion('');
     try {
       await updateCargo(cargo.id, { activo: true });
       await fetchData();
     } catch (error) {
       console.error('Error al reactivar cargo:', error);
+      setErrorAccion(error.response?.data?.message || 'No se pudo reactivar el cargo.');
     }
   };
 
@@ -152,11 +160,6 @@ const CargoPago = () => {
       case 'cancelado': return 'bg-gray-100 text-gray-600';
       default: return 'bg-gray-100 text-gray-600';
     }
-  };
-
-  const formatFecha = (fecha) => {
-    if (!fecha) return '---';
-    return fecha.split('T')[0];
   };
 
   return (
@@ -194,6 +197,7 @@ const CargoPago = () => {
           </button>
         </div>
 
+        {errorAccion && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-red-700">{errorAccion}</p>}
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-4 text-center min-w-[1500px]">
             <thead>
@@ -237,10 +241,10 @@ const CargoPago = () => {
                     {getConcepto(cargo)?.periodicidad || '---'} / Día {getConcepto(cargo)?.dia_cobro || 1}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {formatFecha(cargo.fecha_emision)}
+                    {fechaFinanciera(cargo.fecha_emision)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {formatFecha(cargo.fecha_vencimiento)}
+                    {fechaFinanciera(cargo.fecha_vencimiento, true)}
                   </td>
                   <td className="py-5 px-4 whitespace-nowrap text-xs">
                     <span className={`px-3 py-1 rounded-full font-bold uppercase ${cargo.origen === 'reporte' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
@@ -289,6 +293,7 @@ const CargoPago = () => {
         mode={modalMode}
         initialData={cargoSeleccionado}
         onSave={handleSave}
+        error={errorAccion}
         conceptos={conceptos}
         lotes={lotes}
         usuarios={usuarios}

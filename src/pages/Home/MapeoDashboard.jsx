@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { ImageOff, X } from "lucide-react";
 import ReporteFormModal from '../../components/ViewsReportes/ReporteFormModal';
 import PagoFormModal from '../../components/ViewsFinanzas/PagoFormModal';
 import {getLotes, getEstatusLote, getFraccionamiento, subirPlano, updateLoteCoordenadas, createReporte, createPago } from "../../services/authServiceTemp";
@@ -45,10 +46,6 @@ function PlanoUploader({ onUpload, uploading }) {
 
   const handleFile = (file) => {
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      alert("Solo se aceptan imágenes JPG, PNG o WEBP.");
-      return;
-    }
     onUpload(file);
   };
 
@@ -105,7 +102,7 @@ function PlanoUploader({ onUpload, uploading }) {
         type="file"
         accept="image/jpeg,image/png,image/webp"
         className="hidden"
-        onChange={(e) => handleFile(e.target.files[0])}
+        onChange={(e) => { handleFile(e.target.files[0]); e.target.value = ''; }}
       />
     </div>
   );
@@ -360,6 +357,7 @@ export default function MapaLotes() {
   const [loading, setLoading] = useState(true);
   const [planoUrl, setPlanoUrl] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [errorPlano, setErrorPlano] = useState('');
   const [hovered, setHovered] = useState(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [selected, setSelected] = useState(null);
@@ -419,6 +417,16 @@ export default function MapaLotes() {
   };
 
   const handleSubirPlano = async (file) => {
+    if (!file || uploading) return;
+    setErrorPlano('');
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setErrorPlano('Selecciona una imagen en formato JPG, PNG o WEBP.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorPlano('El límite de tamaño de la imagen es de 5 MB. Reduce su peso y vuelve a seleccionarla.');
+      return;
+    }
     try {
       setUploading(true);
       const formData = new FormData();
@@ -428,7 +436,7 @@ export default function MapaLotes() {
     } catch (error) {
       console.error("Error subiendo plano:", error);
       console.error("Detalle:", error.response?.data);
-      alert("No se pudo subir el plano. Intenta de nuevo.");
+      setErrorPlano('El límite de tamaño de la imagen es de 5 MB. Revisa el archivo y tu conexión antes de intentar nuevamente.');
     } finally {
       setUploading(false);
     }
@@ -481,6 +489,24 @@ export default function MapaLotes() {
     <>
     <div className="w-full flex justify-center mt-6 relative" onMouseMove={handleMouseMove}>
       <div className="relative w-full max-w-7xl flex flex-col gap-4">
+        {errorPlano && (
+          <section role="alert" className="flex items-start gap-4 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50 to-white p-5 shadow-sm">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+              <ImageOff size={25} aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-bold text-slate-900">No se pudo subir el plano</h3>
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">{errorPlano}</p>
+              <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+                <span className="rounded-full border border-rose-200 bg-white px-3 py-1 text-rose-700">Máximo 5 MB</span>
+                <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-slate-600">JPG · PNG · WEBP</span>
+              </div>
+            </div>
+            <button type="button" aria-label="Cerrar aviso del plano" onClick={() => setErrorPlano('')} className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-rose-100 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600">
+              <X size={18} aria-hidden="true" />
+            </button>
+          </section>
+        )}
 
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -509,16 +535,8 @@ export default function MapaLotes() {
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files[0];
-                  if (!file) return;
-                  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-                    alert("Solo se aceptan imágenes JPG, PNG o WEBP.");
-                    return;
-                  }
-                  if (file.size > 5 * 1024 * 1024) {
-                    alert("La imagen no puede pesar más de 5 MB.");
-                    return;
-                  }
                   handleSubirPlano(file);
+                  e.target.value = '';
                 }}
               />
             </label>
