@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { fechaFinanciera } from './fechasFinanzas';
 
 const LOGO_URL = "https://res.cloudinary.com/vh896qkn/image/upload/v1782777654/logo_a2rpfu.png";
 
@@ -268,7 +269,7 @@ export const generarPDFPagos = async (pagos, getConcepto) => {
     pago.cargo?.lote?.numero ?? '---',
     getConcepto(pago),
     `$${Number(pago.monto).toFixed(2)}`,
-    new Date(pago.fecha_pago).toLocaleDateString('es-MX'),
+    fechaFinanciera(pago.fecha_pago),
     pago.metodo_pago ?? '---',
     pago.estatus ?? '---',
   ]);

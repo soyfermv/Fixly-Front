@@ -1,14 +1,18 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { X, CreditCard, AlertCircle, Loader2, CheckCircle2 } from "lucide-react";
 import api from "../../../../services/Api";
 import { getPagos } from "../../../../services/authServiceTemp";
 import StripeCardPayment from "../../../Residente/View/Pagos/StripeCardPayment";
 
-const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
+const RealizarPagoModal = ({ isOpen, onClose, onSubmit, initialCargoId = null }) => {
+  const requestSequence = useRef(0);
+  const invalidateRequests = useCallback(() => { requestSequence.current++; }, []);
   const [listaLotes, setListaLotes] = useState([]);
+  const [haySinLote, setHaySinLote] = useState(false);
   const [loteSeleccionado, setLoteSeleccionado] = useState("");
   const [cargosPendientes, setCargosPendientes] = useState([]);
   const [loadingCargos, setLoadingCargos] = useState(false);
+  const [loadingSeleccion, setLoadingSeleccion] = useState(false);
   const [cargoActual, setCargoActual] = useState(null);
   const [error, setError] = useState("");
   const [pagos, setPagos] = useState([]);
@@ -24,43 +28,19 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
     setForm(prev => Number(prev.id_cargo) === idCargo ? { ...prev, monto: String(importe) } : prev);
   }, []);
 
-  useEffect(() => {
-    if (isOpen) {
-      obtenerLotesDesdeStorage();
-    } else {
-      resetForm();
-    }
-  }, [isOpen]);
-
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
+    invalidateRequests();
     setForm({ id_cargo: "", monto: "", concepto_info: "" });
     setCargoActual(null);
     setLoteSeleccionado("");
     setCargosPendientes([]);
     setError("");
     setPagoStripeExitoso(false);
-  };
-
-  const obtenerLotesDesdeStorage = () => {
-    try {
-      const dataLote = JSON.parse(localStorage.getItem("lote"));
-      if (!dataLote) {
-        setError("No se encontró información de tus propiedades.");
-        return;
-      }
-      const arrayLotes = Array.isArray(dataLote) ? dataLote : [dataLote];
-      setListaLotes(arrayLotes);
-
-      if (arrayLotes.length === 1) {
-        const idUnico = arrayLotes[0].id_lote;
-        setLoteSeleccionado(idUnico);
-        fetchCargosDelLote(idUnico);
-      }
-    } catch (err) {
-      console.error("Error al leer el localStorage:", err);
-      setError("Error de sincronización de datos de usuario.");
-    }
-  };
+    setLoadingCargos(false);
+    setLoadingSeleccion(false);
+    setListaLotes([]);
+    setHaySinLote(false);
+  }, [invalidateRequests]);
 
   const handleLoteChange = (e) => {
     const idLote = e.target.value;
@@ -69,49 +49,89 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
     setForm({ ...form, id_cargo: "", monto: "", concepto_info: "" });
 
     if (idLote) {
-      fetchCargosDelLote(Number(idLote));
+      fetchCargosDelLote(idLote);
     } else {
       setCargosPendientes([]);
     }
   };
 
-  const fetchCargosDelLote = async (idLote) => {
+  const fetchCargosDelLote = useCallback(async (idLote, idInicial = null) => {
+    const sequence = ++requestSequence.current;
     setLoadingCargos(true);
     setError("");
     try {
       const [cargosRes, pagosRes] = await Promise.all([api.get("/cargos"), getPagos()]);
+      if (sequence !== requestSequence.current) return;
       const pagosData = Array.isArray(pagosRes.data) ? pagosRes.data : [];
       setPagos(pagosData);
-      const pendientes = cargosRes.data.filter((c) =>
-        c.id_lote === idLote && c.activo !== false && c.activo !== 0 && c.estatus?.toLowerCase() !== "pagado" &&
+      const disponibles = cargosRes.data.filter((c) =>
+        c.activo !== false && c.activo !== 0 && ['pendiente', 'vencido'].includes(c.estatus?.toLowerCase()) &&
         !pagosData.some((p) => Number(p.id_cargo) === c.id && (p.activo === true || p.activo === 1))
       );
+      const lotes = new Map();
+      disponibles.forEach(c => {
+        if (c.id_lote != null) lotes.set(c.id_lote, { ...c.lote, id_lote: c.id_lote });
+      });
+      setListaLotes([...lotes.values()]);
+      setHaySinLote(disponibles.some(c => c.id_lote == null));
+      const pendientes = disponibles.filter(c => idLote === 'todos' || (idLote === 'sin-lote' ? c.id_lote == null : Number(c.id_lote) === Number(idLote)));
       setCargosPendientes(pendientes);
+      if (idInicial != null) {
+        const inicial = pendientes.find(c => Number(c.id) === Number(idInicial));
+        if (!inicial) { setError('Este cargo ya no está disponible para pago. Actualiza tus movimientos.'); return; }
+        const { data: vigente } = await api.get(`/cargos/${idInicial}`);
+        if (sequence !== requestSequence.current) return;
+        if (!vigente.activo || !['pendiente', 'vencido'].includes(vigente.estatus?.toLowerCase())) {
+          setError('Este cargo ya no está disponible para pago.'); return;
+        }
+        setCargoActual(vigente);
+        setForm({ id_cargo: String(vigente.id), monto: String(vigente.total_a_pagar), concepto_info: vigente.concepto_pago?.nombre ?? 'Comisión por reporte' });
+      }
     } catch (err) {
+      if (sequence !== requestSequence.current) return;
       console.error("Error al cargar cargos:", err);
       setError("Error al cargar las deudas del lote seleccionado.");
     } finally {
-      setLoadingCargos(false);
+      if (sequence === requestSequence.current) setLoadingCargos(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchCargosDelLote('todos', initialCargoId);
+      setLoteSeleccionado('todos');
+    } else {
+      resetForm();
+    }
+    return invalidateRequests;
+  }, [isOpen, initialCargoId, fetchCargosDelLote, resetForm, invalidateRequests]);
 
   const handleCargoChange = async (e) => {
     const id = e.target.value;
+    const sequence = ++requestSequence.current;
+    setCargoActual(null);
+    setForm({ id_cargo: '', monto: '', concepto_info: '' });
+    setError('');
     let cargoSelected = cargosPendientes.find((c) => c.id === parseInt(id));
 
     if (cargoSelected) {
+      setLoadingSeleccion(true);
       try {
         const cargoRes = await api.get(`/cargos/${id}`);
+        if (sequence !== requestSequence.current) return;
         cargoSelected = cargoRes.data;
       } catch (err) {
+        if (sequence !== requestSequence.current) return;
         setError(err?.response?.status === 404 ? "El cargo ya no existe." : "No se pudo consultar el cargo seleccionado.");
         return;
+      } finally {
+        if (sequence === requestSequence.current) setLoadingSeleccion(false);
       }
     }
 
     if (cargoSelected) {
       const pagoActivo = pagos.some((p) => Number(p.id_cargo) === cargoSelected.id && (p.activo === true || p.activo === 1));
-      if (pagoActivo || cargoSelected.activo === false || cargoSelected.activo === 0 || cargoSelected.estatus?.toLowerCase() === "pagado") {
+      if (pagoActivo || cargoSelected.activo === false || cargoSelected.activo === 0 || !['pendiente', 'vencido'].includes(cargoSelected.estatus?.toLowerCase())) {
         setError("Este cargo ya tiene un pago activo o no está disponible para pago.");
         return;
       }
@@ -152,7 +172,7 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
             </div>
             <h3 className="font-bold text-lg">Realizar pago</h3>
           </div>
-          <button type="button" onClick={onClose} className="hover:bg-white/10 p-2 rounded-full transition-colors">
+          <button type="button" aria-label="Cerrar pago" onClick={onClose} className="cursor-pointer hover:bg-white/10 p-2 rounded-full transition-colors">
             <X size={24} />
           </button>
         </div>
@@ -168,18 +188,20 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
 
             {error && <p className="text-red-500 text-sm text-center font-semibold">{error}</p>}
 
-            <div>
+            {initialCargoId == null && <><div>
               <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 ml-1">
                 Seleccionar Propiedad / Lote
               </label>
               <select
                 name="lote_selector"
+                aria-label="Propiedad o lote"
+                disabled={loadingCargos || loadingSeleccion}
                 value={loteSeleccionado}
                 onChange={handleLoteChange}
-                disabled={listaLotes.length <= 1}
                 className="w-full px-5 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-[#1e3a6e] outline-none text-gray-700 appearance-none cursor-pointer font-medium disabled:opacity-70"
               >
-                {listaLotes.length > 1 && <option value="">Selecciona a qué lote corresponde...</option>}
+                <option value="todos">Todos mis cargos</option>
+                {haySinLote && <option value="sin-lote">Cargos sin lote</option>}
                 {listaLotes.map((l) => {
                   const textoManzana = l.manzana || l.id_manzana ? `Mz. ${l.manzana || l.id_manzana}` : "";
                   const textoLote = l.numero ? `Lote ${l.numero}` : `Lote ID: ${l.id_lote}`;
@@ -206,13 +228,14 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
               ) : (
                 <select
                   name="id_cargo"
-                  disabled={!loteSeleccionado}
+                  aria-label="Cargo pendiente"
+                  disabled={!loteSeleccionado || !cargosPendientes.length || loadingSeleccion}
                   value={form.id_cargo}
                   onChange={handleCargoChange}
                   className="w-full px-5 py-3 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-[#1e3a6e] outline-none text-gray-700 appearance-none cursor-pointer font-medium disabled:opacity-50"
                 >
                   <option value="">
-                    {!loteSeleccionado ? "Primero selecciona un lote..." : "Selecciona un cobro pendiente..."}
+                    {!cargosPendientes.length ? 'No hay cargos pendientes' : 'Selecciona un cobro pendiente…'}
                   </option>
                   {cargosPendientes.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -221,7 +244,11 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
                   ))}
                 </select>
               )}
-            </div>
+            </div></>}
+
+            {initialCargoId != null && (loadingCargos ? <div role="status" className="flex items-center justify-center gap-2 py-5 text-slate-500"><Loader2 className="animate-spin" size={19} />Consultando tu cargo…</div> : cargoActual && <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5"><p className="mb-2 text-xs text-slate-400">Concepto</p><p className="font-semibold text-slate-800">{form.concepto_info}</p>{cargoActual.lote?.numero && <p className="mt-2 text-sm text-slate-500">Lote {cargoActual.lote.numero}</p>}</div>)}
+
+            {loadingSeleccion && <p role="status" className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="animate-spin" size={17} />Consultando el importe…</p>}
 
             {form.id_cargo && tieneRecargoAplicado && (
               <div className="p-4 rounded-2xl border bg-amber-50 border-amber-100 flex items-center gap-2 text-amber-700 font-bold text-[11px] uppercase tracking-wide animate-in fade-in">
@@ -230,29 +257,21 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
               </div>
             )}
 
-            <div className={`rounded-3xl p-5 text-center border-2 border-dashed transition-all ${
+            {form.id_cargo && <div className={`rounded-3xl p-5 text-center border transition-all ${
               tieneRecargoAplicado
                 ? "bg-amber-50/40 border-amber-200 text-amber-700 focus-within:border-amber-500"
                 : "bg-gray-50 border-gray-200 text-[#1e8449] focus-within:border-[#1e8449]"
             }`}>
               <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Monto a pagar</p>
               <div className="flex items-center justify-center">
-                <span className="text-2xl font-bold mr-1">$</span>
-                <input
-                  type="number"
-                  step="0.01"
-                  placeholder="0.00"
-                  readOnly
-                  value={form.monto}
-                  className="bg-transparent text-4xl font-black w-full text-center outline-none border-none focus:ring-0 placeholder:text-gray-300 disabled:text-gray-700"
-                />
+                <output aria-label="Monto a pagar" className="text-3xl font-bold tracking-tight">{new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(form.monto))}</output><span className="ml-2 text-xs font-medium text-slate-400">MXN</span>
               </div>
-            </div>
+            </div>}
 
-            <div className="flex items-center justify-center gap-2 p-4 rounded-2xl border-2 border-[#1e3a6e] bg-blue-50 text-[#1e3a6e]">
+            {form.id_cargo && <div className="flex items-center justify-center gap-2 py-2 text-[#1e3a6e]">
               <CreditCard size={18} />
               <span className="text-sm font-bold">Pago con tarjeta</span>
-            </div>
+            </div>}
 
             {form.id_cargo ? (
               <StripeCardPayment
@@ -263,9 +282,7 @@ const RealizarPagoModal = ({ isOpen, onClose, onSubmit }) => {
                 onAmountReady={actualizarMontoStripe}
               />
             ) : (
-              <p className="text-center text-sm text-gray-400 py-4">
-                Selecciona un cobro pendiente para continuar.
-              </p>
+              !loadingCargos && !loadingSeleccion && !error && initialCargoId == null && <p className="text-center text-sm text-gray-400 py-4">{cargosPendientes.length ? 'Selecciona el concepto que quieres pagar.' : 'No tienes cargos pendientes en esta selección.'}</p>
             )}
           </div>
         )}

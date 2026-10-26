@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, ClipboardList, Save, Loader2 } from 'lucide-react';
 import { getConceptosPago, getLotes, getUsuarios } from '../../services/authServiceTemp';
 
-const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData, error }) => {
     const isEdit = mode === 'edit';
     const [conceptos, setConceptos] = useState([]);
     const [lotes, setLotes] = useState([]);
@@ -15,7 +15,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
         id_usuario: '',
         monto: '',
         monto_recargo: 0,
-        fecha_emision: new Date().toISOString().split('T')[0],
+        fecha_emision: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date()),
         fecha_vencimiento: '',
     });
 
@@ -62,7 +62,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                 });
             }
         }
-    }, [isOpen, initialData, mode]);
+    }, [isOpen, initialData, isEdit]);
 
     const fetchData = async () => {
         setLoadingData(true);
@@ -72,7 +72,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                 getLotes(),
                 getUsuarios()
             ]);
-            setConceptos(resCon.data?.data || resCon.data || []);
+            setConceptos((resCon.data?.data || resCon.data || []).filter(c => !c.es_automatico_reporte));
             setLotes(resLot.data?.data || resLot.data || []);
             setUsuarios(resUsr.data?.data || resUsr.data || []);
         } catch (error) {
@@ -88,7 +88,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
         setForm(prev => ({
             ...prev,
             id_lote: loteId,
-            id_usuario: loteSeleccionado?.id_usuario || prev.id_usuario
+            id_usuario: (loteSeleccionado?.residentes_asignados || []).some(u => Number(u.id) === Number(prev.id_usuario)) ? prev.id_usuario : loteSeleccionado?.residentes_asignados?.length === 1 ? String(loteSeleccionado.residentes_asignados[0].id) : ''
         }));
     };
 
@@ -137,6 +137,9 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
 
     if (!isOpen) return null;
 
+    const loteActual = lotes.find(l => Number(l.id) === Number(form.id_lote));
+    const residentesPermitidos = new Set((loteActual?.residentes_asignados || []).map(u => Number(u.id)));
+    const usuariosDelLote = usuarios.filter(u => residentesPermitidos.has(Number(u.id)) || (isEdit && Number(form.id_lote) === Number(initialData?.id_lote) && Number(u.id) === Number(initialData?.id_usuario)));
     const inputClass = "w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1";
     const labelClass = "text-xs font-bold text-gray-400 uppercase ml-2";
 
@@ -149,6 +152,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                 </button>
 
                 <div className="flex flex-col gap-6">
+                    {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
                     <div className="flex items-center gap-3">
                         <div className="bg-[#1632A6] text-white p-2 rounded-xl">
@@ -195,9 +199,9 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                                 </div>
                                 <div className="flex-1">
                                     <label className={labelClass}>Usuario (Residente)</label>
-                                    <select name="id_usuario" value={form.id_usuario} onChange={handleChange} className={inputClass}>
+                                    <select name="id_usuario" value={form.id_usuario} onChange={handleChange} disabled={!form.id_lote} className={inputClass}>
                                         <option value="">Seleccionar residente...</option>
-                                        {usuarios.map(u => <option key={u.id} value={u.id}>{u.nombre} {u.apellido_paterno}</option>)}
+                                        {usuariosDelLote.map(u => <option key={u.id} value={u.id}>{u.nombre} {u.apellido_paterno}</option>)}
                                     </select>
                                 </div>
                             </div>
@@ -220,7 +224,8 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
                                 </div>
                                 <div className="flex-1">
                                     <label className={labelClass}>Vencimiento</label>
-                                    <input type="date" name="fecha_vencimiento" value={form.fecha_vencimiento} onChange={handleChange} className={`${inputClass} border-blue-200`} />
+                                    <input type="date" name="fecha_vencimiento" value={form.fecha_vencimiento} readOnly className={`${inputClass} border-blue-200`} />
+                                    <p className="mt-1 text-xs text-gray-500">Se calcula con el día de cobro y los días de gracia del concepto.</p>
                                 </div>
                             </div>
 

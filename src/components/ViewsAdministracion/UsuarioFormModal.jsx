@@ -3,11 +3,17 @@ import ReactDOM from 'react-dom';
 import { X, UserPlus, Save } from 'lucide-react';
 import { getRoles } from '../../services/authServiceTemp';
 
-const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-  const [form, setForm] = useState({
-    nombre: '', apellido_paterno: '', apellido_materno: '',
-    email: '', password: '', id_rol: '', telefono: '',
-  });
+const UsuarioFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+  const [form, setForm] = useState(() => ({
+        activo: initialData?.activo ?? true,
+        nombre:           initialData?.nombre           || '',
+        apellido_paterno: initialData?.apellido_paterno || '',
+        apellido_materno: initialData?.apellido_materno || '',
+        email:            initialData?.email            || '',
+        password:         '', // nunca pre-llenar password
+        id_rol:           initialData?.id_rol           || '',
+        telefono:         initialData?.telefono         || '',
+      }));
   const [roles, setRoles] = useState([]);
 
   // Cargar roles de la API
@@ -16,23 +22,11 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
   }, []);
 
   // Llenar formulario al abrir modal
-  useEffect(() => {
-    if (isOpen) {
-      setForm({
-        nombre:           initialData?.nombre           || '',
-        apellido_paterno: initialData?.apellido_paterno || '',
-        apellido_materno: initialData?.apellido_materno || '',
-        email:            initialData?.email            || '',
-        password:         '', // nunca pre-llenar password
-        id_rol:           initialData?.id_rol           || '',
-        telefono:         initialData?.telefono         || '',
-      });
-    }
-  }, [isOpen, initialData]);
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    setForm(prev => ({ ...prev, [name]: e.target.type === 'checkbox' ? e.target.checked : value }));
   };
 
   const isEdit = mode === 'edit';
@@ -73,6 +67,7 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
           </div>
 
           <div className="space-y-4">
+            {isEdit && <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-700"><input type="checkbox" name="activo" checked={form.activo} onChange={handleChange} className="h-4 w-4 accent-blue-700" />Cuenta activa</label>}
             {/* Nombre */}
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Nombre</label>
@@ -142,4 +137,6 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
   );
 };
 
-export default UsuarioFormModal;
+export default function UsuarioFormModal(props) {
+  return props.isOpen ? <UsuarioFormModalContent key={props.initialData?.id ?? props.mode ?? 'new'} {...props} /> : null;
+}

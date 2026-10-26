@@ -7,7 +7,7 @@ import { ExpirationPlugin } from 'workbox-expiration';
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
-self.addEventListener('activate', (event) => event.waitUntil(clients.claim()));
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
 // Precarga de archivos de la PWA
 precacheAndRoute(self.__WB_MANIFEST || []);
@@ -81,7 +81,8 @@ self.addEventListener('push', (event) => {
     icon: data.icon || '/pwa-192x192.png',
     badge: data.badge || '/pwa-192x192.png',
     data: data.data || { url: '/' },
-    actions: data.actions || []
+    actions: data.actions || [],
+    ...(data.tag ? { tag: data.tag, renotify: false } : {})
   };
 
   event.waitUntil(

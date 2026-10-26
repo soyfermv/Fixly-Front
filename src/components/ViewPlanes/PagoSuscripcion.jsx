@@ -4,7 +4,7 @@ import { CreditCard, Lock } from 'lucide-react';
 import { getPlanes } from '../../services/authServiceTemp';
 import { abrirPortal, contratarPlan, getSuscripcion, reconciliarSuscripcion, precioPlan } from '../../services/suscripcion';
 import MejoraPlan from './MejoraPlan';
-import { usePlan } from '../../context/PlanContext';
+import { usePlan } from '../../context/usePlan';
 
 const estados = {
   active: 'Activa', past_due: 'Pago pendiente', unpaid: 'Pago pendiente', canceled: 'Cancelada',

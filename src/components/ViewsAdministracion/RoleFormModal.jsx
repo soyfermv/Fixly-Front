@@ -1,19 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, UserCog, Save } from 'lucide-react';
 
-const RoleFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-  const [formData, setFormData] = useState({ nombre: '', descripcion: '' });
+const RoleFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+  const [formData, setFormData] = useState(() => ({
+        nombre:      initialData?.nombre      || '',
+        descripcion: initialData?.descripcion || '',
+      }));
 
-  useEffect(() => {
-    if (initialData) {
-      setFormData({
-        nombre:      initialData.nombre      || '',
-        descripcion: initialData.descripcion || '',
-      });
-    } else {
-      setFormData({ nombre: '', descripcion: '' });
-    }
-  }, [initialData]);
+
 
   if (!isOpen) return null;
 
@@ -78,4 +72,6 @@ const RoleFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
   );
 };
 
-export default RoleFormModal;
+export default function RoleFormModal(props) {
+  return props.isOpen ? <RoleFormModalContent key={props.initialData?.id ?? props.mode ?? 'new'} {...props} /> : null;
+}

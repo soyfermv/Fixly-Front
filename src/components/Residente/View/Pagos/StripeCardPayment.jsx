@@ -9,7 +9,7 @@ import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import api from "../../../../services/Api";
 import { getStripe } from "../../../../services/stripe";
 
-const CheckoutForm = ({ onSuccess, onCancel }) => {
+const CheckoutForm = ({ onSuccess, onCancel, beforeConfirm }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [submitting, setSubmitting] = useState(false);
@@ -24,6 +24,7 @@ const CheckoutForm = ({ onSuccess, onCancel }) => {
     setError("");
 
     try {
+      if (!await beforeConfirm()) return;
       const { error: submitError, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: { return_url: new URL('/residente/pagos', window.location.origin).href },
@@ -103,6 +104,7 @@ const StripeCardPayment = ({ idCargo, onSuccess, onCancel, onAmountReady }) => {
   const [clientSecret, setClientSecret] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [avisoImporte, setAvisoImporte] = useState('');
 
   useEffect(() => {
     let activo = true;
@@ -112,11 +114,13 @@ const StripeCardPayment = ({ idCargo, onSuccess, onCancel, onAmountReady }) => {
       setError("");
       setClientSecret(null);
       setEstado(null);
+      setAvisoImporte('');
       try {
         const res = await api.post("/pagos/stripe/intent", { id_cargo: idCargo });
         if (activo) {
           setEstado(res.data);
           setClientSecret(res.data.client_secret || null);
+          if (res.data.amount_updated) setAvisoImporte('El importe se actualizó por vencimiento. Revisa el nuevo total antes de pagar.');
           if (res.data.client_secret && Number.isFinite(Number(res.data.amount))) {
             onAmountReady?.(idCargo, Number(res.data.amount));
           }
@@ -170,11 +174,33 @@ const StripeCardPayment = ({ idCargo, onSuccess, onCancel, onAmountReady }) => {
   const confirmarEnServidor = async () => {
     const { data } = await api.post('/pagos/stripe/intent', { id_cargo: idCargo });
     if (data.status !== 'succeeded') throw new Error('Confirmación pendiente');
-    onSuccess();
+    await onSuccess();
+  };
+
+  const verificarAntesDePagar = async () => {
+    const { data } = await api.post('/pagos/stripe/intent', { id_cargo: idCargo });
+    if (data.status === 'succeeded') {
+      await onSuccess();
+      return false;
+    }
+    if (!data.client_secret) {
+      setEstado(data);
+      setClientSecret(null);
+      return false;
+    }
+    if (data.payment_intent_id !== estado.payment_intent_id || Number(data.amount) !== Number(estado.amount)) {
+      setEstado(data);
+      setClientSecret(data.client_secret);
+      onAmountReady?.(idCargo, Number(data.amount));
+      setAvisoImporte('El importe cambió por vencimiento. Revisa el nuevo total y vuelve a confirmar el pago.');
+      return false;
+    }
+    return true;
   };
 
   return (
     <div className="space-y-4">
+      {avisoImporte && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{avisoImporte}</p>}
       <p className="text-sm font-semibold text-gray-700">
         Importe de este pago: {new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(estado.amount)} MXN
       </p>
@@ -183,7 +209,7 @@ const StripeCardPayment = ({ idCargo, onSuccess, onCancel, onAmountReady }) => {
         stripe={getStripe(estado.stripe_account_id, estado.publishable_key)}
         options={{ clientSecret }}
       >
-        <CheckoutForm onSuccess={confirmarEnServidor} onCancel={onCancel} />
+        <CheckoutForm onSuccess={confirmarEnServidor} onCancel={onCancel} beforeConfirm={verificarAntesDePagar} />
       </Elements>
     </div>
   );

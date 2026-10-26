@@ -19,7 +19,7 @@ const ListadoStatus = () => {
     if (currentPage > totalPages && totalPages > 0) {
       setCurrentPage(totalPages);
     }
-  }, [statusList]);
+  }, [currentPage, totalPages]);
 
   const fetchEstatus = async () => {
     setLoadingTable(true);

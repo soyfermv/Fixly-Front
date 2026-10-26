@@ -1,4 +1,5 @@
-import { loadStripe } from "@stripe/stripe-js";
+// Load Stripe.js only when a card form requests it, not when viewing the payment list.
+import { loadStripe } from "@stripe/stripe-js/pure";
 
 const stripePromises = new Map();
 

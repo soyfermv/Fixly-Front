@@ -24,7 +24,7 @@ const VerificarCorreo = () => {
     if (status === "invalido") {
       setMensaje("El enlace es inválido o ha expirado.");
     }
-  }, []);
+  }, [navigate, searchParams]);
 
   // Polling — pregunta cada 5 segundos si ya verificó
   useEffect(() => {
@@ -44,7 +44,7 @@ const VerificarCorreo = () => {
       }
     }, 5000);
     return () => clearInterval(interval);
-  }, [verificado]);
+  }, [verificado, navigate, token]);
 
   // Contador para reenviar
   useEffect(() => {
@@ -64,7 +64,7 @@ const VerificarCorreo = () => {
       );
       setMensaje("¡Correo reenviado! Revisa tu bandeja.");
       setSegundos(60);
-    } catch (err) {
+    } catch {
       setMensaje("Error al reenviar. Intenta de nuevo.");
     } finally {
       setReenviando(false);

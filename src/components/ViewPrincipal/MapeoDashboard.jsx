@@ -1,14 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import "./css/MapeoDashboard.css";
 
 export default function MapeoCard() {
-const [lotes, setLotes] = useState([]);
-const [loteActivo, setLoteActivo] = useState(null);
-const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    // Simulación de datos (luego lo conectamos a tu API Laravel)
-    setLotes([
+const [lotes] = useState(() => ([
       {
         id: 1,
         numero: 7,
@@ -27,8 +21,11 @@ const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
         estado: "vendido",
         puntos: "220,100 320,100 320,180 220,180"
       }
-    ]);
-  }, []);
+    ]));
+const [loteActivo, setLoteActivo] = useState(null);
+const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+
 
   const getColor = (estado) => {
     switch (estado) {

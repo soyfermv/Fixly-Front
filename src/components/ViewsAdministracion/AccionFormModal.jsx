@@ -1,20 +1,15 @@
-import React, { useState, useEffect } from 'react'; // Se agregaron los hooks
+import React, { useState } from 'react'; // Se agregaron los hooks
 import { X, Settings, Save } from 'lucide-react';
 
-const AccionFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-  if (!isOpen) return null;
+const AccionFormModalContent = ({ onClose, onSave, mode = 'add', initialData }) => {
 
   // 1. Estado local para manejar el input
-  const [form, setForm] = useState({ nombre: '' });
+  const [form, setForm] = useState(() => ({
+        nombre: initialData?.nombre || ''
+      }));
 
   // 2. Efecto para cargar los datos si es modo edición
-  useEffect(() => {
-    if (isOpen) {
-      setForm({
-        nombre: initialData?.nombre || ''
-      });
-    }
-  }, [isOpen, initialData]);
+
 
   // 3. Manejador de cambios en el input
   const handleChange = (e) => {
@@ -64,4 +59,6 @@ const AccionFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData })
   );
 };
 
-export default AccionFormModal;
+export default function AccionFormModal(props) {
+  return props.isOpen ? <AccionFormModalContent key={props.initialData?.id ?? props.mode ?? 'new'} {...props} /> : null;
+}

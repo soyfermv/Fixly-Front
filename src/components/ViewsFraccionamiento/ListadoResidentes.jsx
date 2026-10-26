@@ -17,6 +17,8 @@ const ListadoResidentes = () => {
   const [modalMode, setModalMode] = useState('add');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const [selectedResidente, setSelectedResidente] = useState(null);
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -63,7 +65,7 @@ const ListadoResidentes = () => {
 
   const handleOpenDelete = (res) => {
     setSelectedResidente(res);
-    setIsDeleteOpen(true);
+    setDeleteError(''); setIsDeleteOpen(true);
   };
 
   const handleSave = async (data) => {
@@ -85,17 +87,18 @@ const ListadoResidentes = () => {
   };
 
   const handleConfirmDelete = async () => {
+    if (deleting) return;
+    setDeleting(true); setDeleteError('');
     try {
       await deleteResidente(selectedResidente.id);
       await fetchResidentes();
       setIsDeleteOpen(false);
     } catch (error) {
-      console.error("Error al eliminar:", error);
-    }
+      setDeleteError(error.response?.data?.message || 'No se pudo eliminar. Vuelve a intentarlo.');
+    } finally { setDeleting(false); }
   };
-
   return (
-    <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
+    <div aria-busy={loading} className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
       <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
 
         {/* HEADER */}
@@ -181,7 +184,7 @@ const ListadoResidentes = () => {
         <Pagination currentPage={currentPage} totalPages={totalPages} totalRecords={residentes.length} pageSize={residentesPerPage} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
       </div>
       <ResidenteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedResidente} onSave={handleSave}/>
-      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedResidente?.nombre} onConfirm={handleConfirmDelete}/>
+      <ConfirmDeleteModal error={deleteError} loading={deleting} isOpen={isDeleteOpen} onClose={() => { if (!deleting) setIsDeleteOpen(false); }} userName={selectedResidente?.nombre} onConfirm={handleConfirmDelete}/>
     </div>
   );
 };

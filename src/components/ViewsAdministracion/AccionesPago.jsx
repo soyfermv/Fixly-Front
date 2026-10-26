@@ -30,7 +30,7 @@ const AccionesPago = () => {
     if (currentPage > totalPages && totalPages > 0) {
       setCurrentPage(totalPages);
     }
-  }, [acciones]);
+  }, [currentPage, totalPages]);
 
   const fetchAcciones = async () => {
     setLoadingTable(true);

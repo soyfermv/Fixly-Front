@@ -60,7 +60,7 @@ export const getResidente    = (id) => api.get(`/residentes/${id}`);
 export const createResidente = (data) => api.post("/residentes", data);
 export const updateResidente = (id, data) => api.post(`/residentes/${id}`, data);
 export const deleteResidente = (id) => api.delete(`/residentes/${id}`);
-export const getTipoResidente = (id) => api.get("/tipo_residente");
+export const getTipoResidente = () => api.get("/tipo_residente");
 // ── Perfil Residente editar──
 export const getPerfil = () => api.get("/perfil");
 export const updatePerfil = (data) => api.post("/perfil", data);
@@ -156,6 +156,7 @@ export const getClientConfig = () => api.get("/config/client");
 export const getNotificaciones = () => api.get("/notificaciones");
 export const marcarNotificacionLeida = (id) => api.patch(`/notificaciones/${id}/leer`);
 export const marcarTodasLeidas = () => api.patch("/notificaciones/leer-todas");
+export const limpiarHistorialNotificaciones = (hastaId) => api.delete('/notificaciones', { data: { hasta_id: hastaId } });
 
 //Boton de panico 
 export const enviarAlertaPanico = () => api.post("/alertas-panico");
