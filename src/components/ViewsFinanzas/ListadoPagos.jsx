@@ -5,11 +5,13 @@ import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import Pagination from '../Paginacion';
 import { getPagos, createPago, updatePago, deletePago } from '../../services/authServiceTemp';
 import { generarPDFPagos } from '../../Utils/generarPDF';
+import { fechaFinanciera } from '../../Utils/fechasFinanzas';
 
 const ListadoPagos = () => {
 
   const [pagos, setPagos] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [errorAccion, setErrorAccion] = useState('');
   const [pagoSeleccionado, setPagoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -67,12 +69,15 @@ const ListadoPagos = () => {
   };
 
   const handleConfirmDelete = async () => {
+    setErrorAccion('');
     try {
       await deletePago(pagoSeleccionado.id);
       await fetchPagos();
       setIsDeleteOpen(false);
     } catch (error) {
       console.error('Error al eliminar pago:', error);
+      setErrorAccion(error.response?.data?.message || 'No se pudo anular el pago.');
+      setIsDeleteOpen(false);
     }
   };
 
@@ -140,6 +145,7 @@ const handleDownloadPDF = () => generarPDFPagos(pagos, getConcepto);
             </div>
           </div>
 
+          {errorAccion && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-red-700">{errorAccion}</p>}
           <div className="overflow-x-auto scrollbar-hide">
             <table className="w-full border-separate border-spacing-y-4 text-center min-w-[1100px]">
               <thead>
@@ -174,7 +180,7 @@ const handleDownloadPDF = () => generarPDFPagos(pagos, getConcepto);
                       ${Number(pago.monto).toFixed(2)}
                     </td>
                     <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
-                      {new Date(pago.fecha_pago).toLocaleDateString('es-MX')}
+                      {fechaFinanciera(pago.fecha_pago)}
                     </td>
                     <td className="py-5 px-6 font-medium text-gray-600 whitespace-nowrap">
                       {pago.metodo_pago}
@@ -188,12 +194,16 @@ const handleDownloadPDF = () => generarPDFPagos(pagos, getConcepto);
                       <div className="flex justify-center gap-3">
                         <button
                           onClick={() => handleOpenEdit(pago)}
+                          disabled={pago.metodo_pago?.toLowerCase() === 'stripe'}
+                          title={pago.metodo_pago?.toLowerCase() === 'stripe' ? 'Pago de Stripe protegido' : 'Editar pago'}
                           className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm"
                         >
                           <Pencil size={16} />
                         </button>
                         <button
                           onClick={() => handleOpenDelete(pago)}
+                          disabled={pago.metodo_pago?.toLowerCase() === 'stripe'}
+                          title={pago.metodo_pago?.toLowerCase() === 'stripe' ? 'Requiere reembolso y conciliación' : 'Anular pago manual'}
                           className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"
                         >
                           <Trash2 size={16} />

@@ -12,6 +12,8 @@ const ListadoLotes = () => {
   const [loading, setLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const [selectedLote, setSelectedLote] = useState(null);
   const [modalMode, setModalMode] = useState('add');
   const [currentPage, setCurrentPage] = useState(1);
@@ -70,21 +72,18 @@ const ListadoLotes = () => {
   };
 
   const handleConfirmDelete = async () => {
+    if (deleting) return;
+    setDeleting(true); setDeleteError('');
     try {
       await deleteLote(selectedLote.id);
       await fetchLotes();
       setIsDeleteOpen(false);
     } catch (error) {
-      if (error.response?.status === 422) {
-        alert(error.response.data.message);
-      } else {
-        console.error('Error al eliminar lote:', error);
-      }
-    }
+      setDeleteError(error.response?.data?.message || 'No se pudo eliminar. Vuelve a intentarlo.');
+    } finally { setDeleting(false); }
   };
-
   const handleOpenEdit = (lote) => { setModalMode('edit'); setSelectedLote(lote); setIsFormOpen(true); };
-  const handleOpenDelete = (lote) => { setSelectedLote(lote); setIsDeleteOpen(true); };
+  const handleOpenDelete = (lote) => { setSelectedLote(lote); setDeleteError(''); setIsDeleteOpen(true); };
 
   if (loading) return (
     <div className="w-full p-6 flex justify-center items-center min-h-screen bg-gray-100">
@@ -184,7 +183,7 @@ const ListadoLotes = () => {
       </div>
       <AsignarPropietarioModal isOpen={isPropietarioOpen} onClose={() => setIsPropietarioOpen(false)} lote={selectedLote} onSave={() => { setIsPropietarioOpen(false); fetchLotes(); }}/>
       <LoteFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedLote} onSave={handleSave} />
-      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={`Lote ${selectedLote?.numero} Mza ${selectedLote?.manzana}`} onConfirm={handleConfirmDelete} />
+      <ConfirmDeleteModal error={deleteError} loading={deleting} isOpen={isDeleteOpen} onClose={() => { if (!deleting) setIsDeleteOpen(false); }} userName={`Lote ${selectedLote?.numero} Mza ${selectedLote?.manzana}`} onConfirm={handleConfirmDelete} />
       <PlanoPickerModal isOpen={isPlanoPickerOpen} lote={loteRecienCreado} onClose={() => { setIsPlanoPickerOpen(false); fetchLotes(); }} onSaved={() => { setIsPlanoPickerOpen(false); fetchLotes(); }}
 />
     </div>

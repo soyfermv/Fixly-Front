@@ -213,10 +213,10 @@ const PerfilResidente = () => {
   );
 };
 
-const InputBlock = ({ icon: Icon, label, name, value, onChange, type = 'text', placeholder }) => (
+const InputBlock = ({ icon, label, name, value, onChange, type = 'text', placeholder }) => (
   <div className="bg-gray-50/50 rounded-2xl p-5 border border-gray-100/70">
     <div className="flex items-center gap-2.5 mb-2">
-      <Icon className="w-4 h-4 text-[#1e3a6e]/70" />
+      {React.createElement(icon, { className: "w-4 h-4 text-[#1e3a6e]/70" })}
       <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest">{label}</p>
     </div>
     <input

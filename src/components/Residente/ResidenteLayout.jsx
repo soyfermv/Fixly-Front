@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { 
-  Menu, Home, ClipboardList, CreditCard, User, X, LogOut, ChevronDown 
+  Bell, Menu, Home, ClipboardList, CreditCard, User, X, LogOut, ChevronDown, HousePlus, MessageCircle
 } from "lucide-react";
 import Logo from "../../assets/logo/logo.png";
 import { logoutService } from "../../services/authServiceTemp";
@@ -9,6 +9,15 @@ import { getInicialNombre } from "../../helpers/helpers";
 import NotificacionesCampana from "./View/Notificaciones/NotificacionesCampana";
 import InstallPWAFloatingBanner from "./InstallPWAFloatingBanner";
 import PushNotificationsButton from "../PushNotificationsButton";
+import ContactoModal from "./View/Contacto/ContactoModal";
+
+const leerDatoGuardado = (key) => {
+  try {
+    return JSON.parse(localStorage.getItem(key) || 'null');
+  } catch {
+    return null;
+  }
+};
 
 const ResidenteLayout = () => {
   const navigate = useNavigate();
@@ -20,16 +29,16 @@ const ResidenteLayout = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState("inicio");
+  const [datosCargados, setDatosCargados] = useState(false);
+  const [contactoAbierto, setContactoAbierto] = useState(false);
+  const tieneLote = Number(lote?.id_lote ?? lote?.id) > 0;
 
   useEffect(() => {
     const cargarUsuario = () => {
-      const usuarioGuardado = localStorage.getItem("usuario");
-      const fracGuardado = localStorage.getItem("fraccionamiento");
-      const loteGuardado = localStorage.getItem("lote");
-
-      if (usuarioGuardado) setUser(JSON.parse(usuarioGuardado));
-      if (fracGuardado) setFraccionamiento(JSON.parse(fracGuardado));
-      if (loteGuardado) setLote(JSON.parse(loteGuardado));
+      setUser(leerDatoGuardado("usuario"));
+      setFraccionamiento(leerDatoGuardado("fraccionamiento"));
+      setLote(leerDatoGuardado("lote"));
+      setDatosCargados(true);
     };
 
     cargarUsuario();
@@ -43,6 +52,7 @@ const ResidenteLayout = () => {
     const path = location.pathname;
     if (path.includes("/residente/home")) setSelectedMenu("inicio");
     else if (path.includes("/residente/reportes")) setSelectedMenu("reportes");
+    else if (path.includes("/residente/avisos")) setSelectedMenu("avisos");
     else if (path.includes("/residente/pagos")) setSelectedMenu("pagos");
     else if (path.includes("/residente/perfil")) setSelectedMenu("perfil");
   }, [location.pathname]);
@@ -111,6 +121,7 @@ const ResidenteLayout = () => {
           {[
             { key: "inicio", label: "Inicio", icon: Home, path: "/residente/home" },
             { key: "reportes", label: "Mis reportes", icon: ClipboardList, path: "/residente/reportes" },
+            { key: "avisos", label: "Mis avisos", icon: Bell, path: "/residente/avisos" },
             { key: "pagos", label: "Mis pagos", icon: CreditCard, path: "/residente/pagos" },
             { key: "perfil", label: "Mi perfil", icon: User, path: "/residente/perfil" },
           ].map((item) => (
@@ -152,7 +163,7 @@ const ResidenteLayout = () => {
             <NotificacionesCampana
               rutasTipo={{
                 reporte: "/residente/reportes",
-                aviso: "/residente/home",
+                aviso: "/residente/avisos",
                 pago: "/residente/pagos",
               }}
               etiquetasBoton={{
@@ -218,6 +229,21 @@ const ResidenteLayout = () => {
 
         <main className="flex-1 overflow-y-auto bg-slate-50 p-4 md:p-8">
           <div className="max-w-6xl mx-auto">
+            {datosCargados && !tieneLote && (
+              <section role="status" aria-labelledby="sin-lote-titulo" className="mb-6 flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:flex-row sm:items-center">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                  <HousePlus size={26} aria-hidden="true" />
+                </div>
+                <div className="flex-1">
+                  <h2 id="sin-lote-titulo" className="font-bold text-amber-950">No tienes un lote asignado</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-amber-900">Ponte en contacto con el administrador desde el apartado de Contacto para solicitar la asignación de tu lote.</p>
+                </div>
+                <button type="button" onClick={() => setContactoAbierto(true)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#17A589] px-5 py-3 text-sm font-semibold text-white hover:bg-[#138a73] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700">
+                  <MessageCircle size={18} aria-hidden="true" />
+                  Ir a Contacto
+                </button>
+              </section>
+            )}
             <Outlet context={{ user, fraccionamiento, lote }} />
           </div>
         </main>
@@ -225,6 +251,7 @@ const ResidenteLayout = () => {
 
       {/* ── Banner emergente flotante para instalar PWA ── */}
       <InstallPWAFloatingBanner />
+      <ContactoModal isOpen={contactoAbierto} onClose={() => setContactoAbierto(false)} fraccionamiento={fraccionamiento} />
 
     </div>
   );

@@ -1,18 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, Activity, Save, Loader2 } from 'lucide-react';
 
-const StatusFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-  if (!isOpen) return null;
+const StatusFormModalContent = ({ onClose, onSave, mode = 'add', initialData }) => {
 
-  const [form, setForm] = useState({ estatus: '' });
+  const [form, setForm] = useState(() => ({ estatus: initialData?.estatus || '' }));
   const [loading, setLoading] = useState(false); // ← estado loading
 
-  useEffect(() => {
-    if (isOpen) {
-      setForm({ estatus: initialData?.estatus || '' });
-      setLoading(false); // resetear al abrir
-    }
-  }, [isOpen, initialData]);
+
 
   const handleChange = (e) => {
     setForm({ estatus: e.target.value });
@@ -81,4 +75,6 @@ const StatusFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData })
   );
 };
 
-export default StatusFormModal;
+export default function StatusFormModal(props) {
+  return props.isOpen ? <StatusFormModalContent key={props.initialData?.id ?? props.mode ?? 'new'} {...props} /> : null;
+}

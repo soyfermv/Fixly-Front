@@ -1,9 +1,8 @@
 import { useOutletContext } from "react-router-dom";
 import { useState } from "react";
 import { Plus, DollarSign, MessageCircle, ArrowUpRight, ShieldAlert } from "lucide-react";
-import portadaResi from "../../../assets/portada-residentes/portadaResi.png";
 import imagenDefaultFraccionamiento from "../../../assets/imagen-default/imagen-default-fraccionamiento.png";
-import { usePlan } from "../../../context/PlanContext";
+import { usePlan } from "../../../context/usePlan";
 import NuevoReporteModal from "./Reportes/NuevoReporteModal";
 import RealizarPagoModal from "./Pagos/RealizarPagoModal";
 import BotonPanicoModal from "./BotonPanico/BotonPanicoModal";

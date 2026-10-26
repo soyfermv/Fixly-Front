@@ -51,6 +51,8 @@ const ListadoUsuario = () => {
   const [loadingTable, setLoadingTable] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [modalMode, setModalMode] = useState('add');
   const [currentPage, setCurrentPage] = useState(1);
@@ -97,19 +99,19 @@ const ListadoUsuario = () => {
   };
 
   const handleConfirmDelete = async () => {
+    if (deleting) return;
+    setDeleting(true); setDeleteError('');
     try {
       await deleteUsuario(selectedUser.id);
       await fetchUsuarios();
       setIsDeleteOpen(false);
     } catch (error) {
-      console.error('Error al eliminar usuario:', error);
-      alert('Error al eliminar usuario');
-    }
+      setDeleteError(error.response?.data?.message || 'No se pudo eliminar. Vuelve a intentarlo.');
+    } finally { setDeleting(false); }
   };
-
   const handleOpenAdd    = ()     => { setModalMode('add');  setSelectedUser(null); setIsFormOpen(true); };
   const handleOpenEdit   = (user) => { setModalMode('edit'); setSelectedUser(user); setIsFormOpen(true); };
-  const handleOpenDelete = (user) => { setSelectedUser(user); setIsDeleteOpen(true); };
+  const handleOpenDelete = (user) => { setSelectedUser(user); setDeleteError(''); setIsDeleteOpen(true); };
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
@@ -222,7 +224,7 @@ const ListadoUsuario = () => {
       </div>
 
       <UsuarioFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} mode={modalMode} initialData={selectedUser} onSave={handleSave} />
-      <ConfirmDeleteModal isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} userName={selectedUser?.nombre} onConfirm={handleConfirmDelete} />
+      <ConfirmDeleteModal error={deleteError} loading={deleting} isOpen={isDeleteOpen} onClose={() => { if (!deleting) setIsDeleteOpen(false); }} userName={selectedUser?.nombre} onConfirm={handleConfirmDelete} />
     </div>
   );
 };

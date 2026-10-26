@@ -33,6 +33,7 @@ import PagoSuscripcion from "./ViewPlanes/PagoSuscripcion";
 import ResidenteLayout from "./Residente/ResidenteLayout";
 import HomeResidente from "./Residente/View/HomeResidente";
 import ReportesResidente from "./Residente/View/Reportes/ReportesResidente";
+import AvisosResidente from "./Residente/View/AvisosResidente";
 import PagosResidente from "./Residente/View/Pagos/PagosResidente";
 import PerfilResidente from "./Residente/View/Perfil/PerfilResidente";
 import SeguimientoReporteResidente from "./Residente/View/Reportes/SeguimientoReporteResidente";
@@ -54,7 +55,7 @@ const RootRedirect = () => {
     if (usuario?.id_rol === 1) {
       return <Navigate to="/home" replace />;
     }
-  } catch (e) {
+  } catch {
     return <Navigate to="/login" replace />;
   }
 
@@ -148,6 +149,7 @@ function App() {
           <Route path="home" element={<HomeResidente />} />
           <Route path="reportes" element={<ReportesResidente />} />
           <Route path="pagos" element={<PagosResidente />} />
+          <Route path="avisos" element={<AvisosResidente />} />
           <Route path="perfil" element={<PerfilResidente />} />
           <Route path="reportes/:id" element={<SeguimientoReporteResidente />} />
         </Route>

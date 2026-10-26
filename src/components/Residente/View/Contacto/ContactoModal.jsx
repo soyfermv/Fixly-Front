@@ -4,7 +4,7 @@ import { X, Phone, MessageCircle, ShieldCheck, Building2 } from "lucide-react";
 const ContactoModal = ({ isOpen, onClose, fraccionamiento }) => {
   if (!isOpen) return null;
 
-  const telefono = fraccionamiento?.telefono_contacto || "9999999999";
+  const telefono = String(fraccionamiento?.telefono_contacto || '').trim();
   const contactos = [
     {
       nombre: "Administración",
@@ -57,7 +57,7 @@ const ContactoModal = ({ isOpen, onClose, fraccionamiento }) => {
                 </div>
               </div>
 
-              <div className="flex gap-3">
+              {telefono ? <div className="flex gap-3">
                 <a
                   href={`tel:${contacto.tel}`}
                   className="flex-1 bg-white border-2 border-gray-100 py-4 rounded-2xl flex items-center justify-center gap-2 text-gray-700 hover:bg-gray-50 hover:border-[#17A589]/20 transition-all active:scale-95 shadow-sm"
@@ -77,7 +77,9 @@ const ContactoModal = ({ isOpen, onClose, fraccionamiento }) => {
                     <span className="text-sm font-bold">WhatsApp</span>
                   </a>
                 )}
-              </div>
+              </div> : (
+                <p className="text-sm text-gray-600">El administrador aún no ha registrado un teléfono de contacto. Solicítalo directamente a la administración de tu fraccionamiento.</p>
+              )}
             </div>
           ))}
 
@@ -92,7 +94,7 @@ const ContactoModal = ({ isOpen, onClose, fraccionamiento }) => {
             onClick={onClose}
             className="w-full py-2 text-sm font-bold text-gray-400 hover:text-gray-600 transition-colors mt-2"
           >
-            Regresar al inicio
+            Cerrar contacto
           </button>
         </div>
       </div>

@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { usePlan } from '../context/PlanContext';
+import { usePlan } from '../context/usePlan';
 import { getSuscripcion } from '../services/suscripcion';
 
 const PlanRoute = ({ children }) => {

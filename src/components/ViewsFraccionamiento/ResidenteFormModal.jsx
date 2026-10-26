@@ -1,40 +1,36 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { X, UserPlus, Save, Camera } from 'lucide-react';
 
-const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+const ResidenteFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   const isEdit = mode === 'edit';
   const fileInputRef = useRef(null);
 
-  const [form, setForm] = useState({
-    nombre: '',
-    apellido_paterno: '',
-    apellido_materno: '',
-    email: '',
-    telefono: '',
-    password: ''
-  });
-
-  const [fotoPreview, setFotoPreview] = useState(null);
-  const [fotoFile, setFotoFile] = useState(null);
-
-  useEffect(() => {
-    if (isOpen) {
-      setForm({
+  const [form, setForm] = useState(() => ({
         nombre: initialData?.nombre?.split(' ')[0] || '',
         apellido_paterno: initialData?.nombre?.split(' ')[1] || '',
         apellido_materno: initialData?.nombre?.split(' ')[2] || '',
         email: initialData?.email || '',
         telefono: initialData?.telefono || '',
+        activo: initialData?.activo ?? true,
         password: ''
-      });
-      setFotoPreview(initialData?.foto_perfil || null);
-      setFotoFile(null);
-    }
-  }, [isOpen, initialData]);
+      }));
+
+  const [fotoPreview, setFotoPreview] = useState(initialData?.foto_perfil || null);
+  const [fotoFile, setFotoFile] = useState(null);
+  const [errorTelefono, setErrorTelefono] = useState('');
+
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    if (name === 'telefono') {
+      const digitos = value.replace(/\D/g, '');
+      const nacional = digitos.length === 12 && digitos.startsWith('52') ? digitos.slice(2) : digitos;
+      setForm(prev => ({ ...prev, telefono: nacional.slice(0, 10) }));
+      setErrorTelefono('');
+      return;
+    }
+    setForm(prev => ({ ...prev, [name]: e.target.type === 'checkbox' ? e.target.checked : value }));
   };
 
   const handleFotoChange = (e) => {
@@ -45,6 +41,10 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
   };
 
   const handleSubmit = () => {
+    if (form.telefono && !/^[0-9]{10}$/.test(form.telefono)) {
+      setErrorTelefono('El celular debe tener exactamente 10 dígitos, sin +52.');
+      return;
+    }
     if (!form.nombre || !form.email) {
       alert("Nombre y correo son obligatorios");
       return;
@@ -59,6 +59,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
 
     const formData = new FormData();
     formData.append('nombre', form.nombre);
+    formData.append('activo', form.activo ? '1' : '0');
     formData.append('apellido_paterno', form.apellido_paterno);
     formData.append('apellido_materno', form.apellido_materno);
     formData.append('email', form.email);
@@ -130,6 +131,7 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
             />
           </div>
 
+          {isEdit && <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-700"><input type="checkbox" name="activo" checked={form.activo} onChange={handleChange} className="h-4 w-4 accent-blue-700" />Cuenta activa</label>}
           {/* FORM */}
           <div className="space-y-4">
 
@@ -179,14 +181,22 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
             </div>
 
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase ml-2">Teléfono</label>
+              <label htmlFor="residente-telefono" className="text-xs font-bold text-gray-400 uppercase ml-2">Celular (México)</label>
               <input 
+                id="residente-telefono"
                 name="telefono"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                aria-invalid={Boolean(errorTelefono)}
+                aria-describedby="residente-telefono-ayuda residente-telefono-error"
                 value={form.telefono}
                 onChange={handleChange}
                 className="w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 text-gray-600 font-medium mt-1"
-                placeholder="999..."
+                placeholder="9991234567"
               />
+              <p id="residente-telefono-ayuda" className="mt-1 ml-2 text-xs text-gray-500">10 dígitos, sin +52 · {String(form.telefono).length}/10</p>
+              <p id="residente-telefono-error" role="alert" className="mt-1 ml-2 text-xs text-red-600">{errorTelefono}</p>
             </div>
 
             {!isEdit && (
@@ -219,4 +229,6 @@ const ResidenteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData
   );
 };
 
-export default ResidenteFormModal;
+export default function ResidenteFormModal(props) {
+  return props.isOpen ? <ResidenteFormModalContent key={props.initialData?.id ?? props.mode ?? 'new'} {...props} /> : null;
+}

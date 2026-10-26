@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Building2, AlertTriangle, RefreshCw } from "lucide-react";
 import GraficasDashboard from "./GraficasDashboard";
 import MapeoCard from "./MapeoDashboard";
@@ -83,9 +83,7 @@ export default function Home() {
   const [fraccionamientoCompleto, setFraccionamientoCompleto] = useState(null); // null = cargando
   const [error, setError] = useState(false);
 
-  const cargarFraccionamiento = () => {
-    setError(false);
-    setFraccionamientoCompleto(null);
+  const obtenerFraccionamiento = useCallback(() => {
     getFraccionamiento()
       .then((res) => {
         const f = res.data;
@@ -96,11 +94,12 @@ export default function Home() {
         setFraccionamientoCompleto(false);
         setError(true);
       });
-  };
-
-  useEffect(() => {
-    cargarFraccionamiento();
   }, []);
+
+  const cargarFraccionamiento = () => {
+    setError(false); setFraccionamientoCompleto(null); obtenerFraccionamiento();
+  };
+  useEffect(() => { obtenerFraccionamiento(); }, [obtenerFraccionamiento]);
 
   const handleGuardar = () => {
     setFraccionamientoCompleto(true);
