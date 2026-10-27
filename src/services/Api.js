@@ -1,12 +1,17 @@
 import axios from "axios";
 
-// Si VITE_API_URL existe, se asegura de que termine en /api; si no, usa el fallback completo.
+// Determina la URL base correcta según el entorno
 const getBaseURL = () => {
+  // En entorno local de desarrollo usa el proxy Vite
   if (import.meta.env.DEV) return '/api';
-  
+
+  // En producción (Vercel) lee la variable
   const envUrl = import.meta.env.VITE_API_URL;
+  
+  // Si no existe la variable, usa el backend de Render por defecto
   if (!envUrl) return 'https://fixly-back-6x75.onrender.com/api';
   
+  // Si la variable no termina en '/api', se lo agrega
   return envUrl.endsWith('/api') ? envUrl : `${envUrl}/api`;
 };
 
