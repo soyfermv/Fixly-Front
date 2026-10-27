@@ -1,8 +1,10 @@
+import ListLoading from "../ListLoading";
 import React, { useState, useEffect } from 'react';
 import ResidenteFormModal from './ResidenteFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import { UserPlus, Search, Pencil, Trash2, Mail } from 'lucide-react';
 import Pagination from '../Paginacion';
+import { showMessage } from '../../Utils/systemMessages';
 import { 
   getResidentes,
   createResidente,
@@ -30,12 +32,14 @@ const ListadoResidentes = () => {
   const totalPages = Math.ceil(residentes.length / residentesPerPage);
 
   const fetchResidentes = async () => {
+    setLoading(true);
     try {
       const res = await getResidentes();
       const data = Array.isArray(res.data) ? res.data : res.data.data ?? [];
       setResidentes(data);
     } catch (error) {
       console.error(error);
+      showMessage('No se pudo cargar el listado de residentes. Vuelve a intentarlo.', { title: 'Error al cargar', variant: 'error' });
     } finally {
       setLoading(false);
     }
@@ -80,9 +84,12 @@ const ListadoResidentes = () => {
 
       await fetchResidentes();
       setIsFormOpen(false);
+      showMessage(modalMode === 'edit' ? 'Residente actualizado correctamente.' : 'Residente creado correctamente.', { title: 'Cambios guardados', variant: 'success' });
 
     } catch (error) {
       console.error("ERROR:", error.response?.data || error);
+      const response = error.response?.data;
+      showMessage(Object.values(response?.errors ?? {}).flat().join('\n') || response?.message || 'No se pudo guardar al residente.', { title: 'No se pudo guardar', variant: 'error' });
     }
   };
 
@@ -99,7 +106,8 @@ const ListadoResidentes = () => {
   };
   return (
     <div aria-busy={loading} className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+      <div aria-busy={loading} className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
+        {loading && <ListLoading overlay />}
 
         {/* HEADER */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
@@ -156,7 +164,7 @@ const ListadoResidentes = () => {
                     </div>
                   </td>
                   <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.fraccionamiento}</td>
-                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600 whitespace-nowrap">{res.vivienda}</td>
+                  <td className="py-2 md:py-5 px-6 font-medium text-gray-600">{res.lote || 'Sin lote asignado'}</td>
                   <td className="py-3 md:py-5 px-6 text-center whitespace-nowrap">
                     <span className="bg-gray-100 text-gray-700 px-6 py-2 rounded-full font-medium text-sm whitespace-nowrap inline-block">
                       {res.tipousuario}

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './Utils/pwaInstall'
 import App from './components/App'
+import SystemMessages from './components/SystemMessages'
 import { PlanProvider } from './context/PlanContext'
 import { watchAccountChanges } from './Utils/accountSession'
 
@@ -18,6 +19,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <PlanProvider>
       <App />
+      <SystemMessages />
     </PlanProvider>
   </StrictMode>,
 )

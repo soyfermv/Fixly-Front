@@ -1,3 +1,4 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Home, Save } from 'lucide-react';
 import { getEstatusLote } from '../../services/authServiceTemp';
@@ -102,12 +103,12 @@ const LoteFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initialDa
               </div>
             </div>
           </div>
-          <button
+          <AsyncButton loadingLabel="Guardando..."
             onClick={() => onSave(form)}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {isEdit ? 'Actualizar Lote' : 'Guardar Lote'} <Save size={18} />
-          </button>
+          </AsyncButton>
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import AsyncButton from "../../../AsyncButton";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Bell, CheckCheck, X, ClipboardList, CreditCard, Megaphone, Loader2, House, Building2, Trash2 } from "lucide-react";
 import { sileo, Toaster } from "sileo";
@@ -212,10 +213,10 @@ function NotificacionesPanel({ notificaciones, noLeidas, cargando, error, onMarc
         </div>
         <div className="flex items-center gap-1">
           {noLeidas > 0 && (
-            <button onClick={onMarcarTodasLeidas} title="Marcar todas como leídas"
+            <AsyncButton loadingLabel="Actualizando..." onClick={onMarcarTodasLeidas} title="Marcar todas como leídas"
               className="p-1.5 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors">
               <CheckCheck className="w-4 h-4" />
-            </button>
+            </AsyncButton>
           )}
           <button type="button" onClick={onLimpiar} disabled={cargando || !notificaciones.length || limpiando} title="Limpiar historial" aria-label="Limpiar historial de notificaciones" className="cursor-pointer rounded-lg p-1.5 text-red-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40"><Trash2 className="h-4 w-4" /></button>
           <button type="button" aria-label="Cerrar notificaciones" onClick={onCerrar} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">

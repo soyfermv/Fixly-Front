@@ -1,3 +1,4 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState } from 'react';
 import { X, UserCog, Save } from 'lucide-react';
 
@@ -60,12 +61,12 @@ const RoleFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initialDa
             </div>
           </div>
 
-          <button
+          <AsyncButton loadingLabel="Guardando..."
             onClick={() => onSave(formData)}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {mode === 'edit' ? 'Actualizar Rol' : 'Guardar Rol'} <Save size={18} />
-          </button>
+          </AsyncButton>
         </div>
       </div>
     </div>

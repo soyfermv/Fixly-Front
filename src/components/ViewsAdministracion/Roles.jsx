@@ -1,5 +1,6 @@
+import ListLoading from "../ListLoading";
 import React, { useState, useEffect } from 'react';
-import { UserCog, Pencil, Trash2, ShieldCheck, Search, Loader2 } from 'lucide-react';
+import { UserCog, Pencil, Trash2, ShieldCheck, Search } from 'lucide-react';
 import RoleFormModal from './RoleFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import RolePermisosModal from './RolePermisosModal';
@@ -195,7 +196,8 @@ const Roles = () => {
       <style>{STYLES}</style>
 
       <div className="rl-wrap">
-        <div className="rl-card">
+        <div aria-busy={loadingTable} className="rl-card relative min-h-[260px]">
+        {loadingTable && <ListLoading overlay />}
 
           {/* ── Toolbar ──────────────────────────────────────── */}
           <div className="rl-toolbar">
@@ -223,14 +225,7 @@ const Roles = () => {
           {/* ── Grid de tarjetas ─────────────────────────────── */}
         <div className="relative min-h-[200px]">
 
-          {loadingTable && (
-            <div className="absolute inset-0 bg-white/70 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
-              <div className="flex flex-col items-center gap-3">
-                <Loader2 className="w-8 h-8 animate-spin text-[#1632A6]" />
-                <span className="text-sm font-medium text-gray-500">Cargando...</span>
-              </div>
-            </div>
-          )}
+          
 
           {currentRoles.length === 0 ? (
             <div className="rl-empty">No hay roles registrados.</div>

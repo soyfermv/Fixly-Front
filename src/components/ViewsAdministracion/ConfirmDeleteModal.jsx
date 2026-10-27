@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, Trash2, Loader2 } from 'lucide-react';
+import AsyncButton from '../AsyncButton';
 
 const ConfirmDeleteModal = ({ isOpen, onClose, onConfirm, userName, error, loading = false }) => {
   if (!isOpen) return null;
@@ -25,14 +26,14 @@ const ConfirmDeleteModal = ({ isOpen, onClose, onConfirm, userName, error, loadi
           >
             Cancelar
           </button>
-          <button
+          <AsyncButton loadingLabel="Eliminando..."
             onClick={onConfirm}
             disabled={loading}
             aria-busy={loading}
             className="flex-1 bg-red-500 hover:bg-red-600 text-white py-3 rounded-2xl font-bold transition-all shadow-md flex items-center justify-center gap-2"
           >
             {loading ? <>Eliminando… <Loader2 size={18} className="animate-spin" /></> : <>Eliminar <Trash2 size={18} /></>}
-          </button>
+          </AsyncButton>
         </div>
       </div>
     </div>

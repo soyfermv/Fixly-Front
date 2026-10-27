@@ -1,9 +1,12 @@
+import ListLoading from "../ListLoading";
 import React, { useState, useEffect } from 'react';
 import { getUsuarios, createUsuario, updateUsuario, deleteUsuario } from '../../services/authServiceTemp';
-import { UserPlus, Search, Pencil, Trash2, Mail, Loader2 } from 'lucide-react';
+import { UserPlus, Search, Pencil, Trash2, Mail } from 'lucide-react';
 import UsuarioFormModal from './UsuarioFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import Pagination from '../Paginacion';
+import { showMessage } from '../../Utils/systemMessages';
+import { syncOwnProfile } from '../../Utils/profileSession';
 
 /* ── Paleta de avatares por inicial ── */
 const AVATAR_COLORS = [
@@ -88,13 +91,15 @@ const ListadoUsuario = () => {
       if (modalMode === 'add') {
         await createUsuario(formData);
       } else {
-        await updateUsuario(selectedUser.id, formData);
+        const response = await updateUsuario(selectedUser.id, formData);
+        syncOwnProfile(response.data.usuario);
       }
       await fetchUsuarios();
       setIsFormOpen(false);
     } catch (error) {
       console.error('Error al guardar usuario:', error.response?.data || error.message);
-      alert('Error al guardar usuario:\n' + JSON.stringify(error.response?.data));
+      const response = error.response?.data;
+      showMessage(Object.values(response?.errors ?? {}).flat().join('\n') || response?.message || 'No se pudo guardar al usuario.', { title: 'Error al guardar', variant: 'error' });
     }
   };
 
@@ -115,7 +120,8 @@ const ListadoUsuario = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+      <div aria-busy={loadingTable} className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
+        {loadingTable && <ListLoading overlay />}
 
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-40 font-medium cursor-pointer text-sm md:text-base">
@@ -134,14 +140,7 @@ const ListadoUsuario = () => {
 
         {/* 🔥 TABLA CON OVERLAY */}
         <div className="relative overflow-x-auto scrollbar-hide">
-          {loadingTable && (
-            <div className="absolute inset-0 bg-white/70 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
-              <div className="flex flex-col items-center gap-3">
-                <Loader2 className="w-8 h-8 animate-spin text-[#1632A6]" />
-                <span className="text-sm font-medium text-gray-500">Cargando...</span>
-              </div>
-            </div>
-          )}
+          
 
           <table className="w-full table-auto border-separate border-spacing-y-3">
             <thead>
@@ -177,7 +176,7 @@ const ListadoUsuario = () => {
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             fontSize: 12, fontWeight: 700, flexShrink: 0,
                           }}>
-                            {ini}
+                            {user.foto_perfil ? <img src={user.foto_perfil} alt={`Foto de ${user.nombre}`} className="h-full w-full rounded-[10px] object-cover" /> : ini}
                           </div>
                           <span className="font-semibold text-gray-700 text-sm">
                             {user.nombre} {user.apellido_paterno}

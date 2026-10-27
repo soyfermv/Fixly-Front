@@ -21,7 +21,7 @@ const PlanRoute = ({ children }) => {
       setEstado(data);
       setError('');
     }).catch((err) => {
-      if (activo) setError(err.response?.data?.message || 'No se pudo verificar tu plan.');
+      if (activo) setError(err.response?.data?.message || 'No se pudo conectar con el servidor para verificar tu plan.');
     });
     consultar();
     const timer = setInterval(consultar, 60000);
@@ -29,7 +29,15 @@ const PlanRoute = ({ children }) => {
   }, [token, rol, inicializarPlan]);
 
   if (!token || rol !== 1) return <Navigate to="/login" replace />;
-  if (error) return <div className="p-8" role="alert"><p>{error}</p><button className="underline mt-3" onClick={() => window.location.reload()}>Reintentar</button></div>;
+  if (error) return (
+    <div className="flex min-h-screen items-center justify-center bg-gray-100 p-6">
+      <div role="alert" className="w-full max-w-md rounded-[2rem] border border-gray-100 bg-white p-8 text-center shadow-xl">
+        <h1 className="mb-3 text-xl font-bold text-gray-800">No pudimos verificar tu plan</h1>
+        <p className="mb-6 text-sm leading-relaxed text-gray-500">{error}</p>
+        <button className="w-full rounded-2xl bg-[#1632A6] py-3 font-bold text-white hover:bg-[#1e40af]" onClick={() => window.location.reload()}>Reintentar</button>
+      </div>
+    </div>
+  );
   if (!estado) return (
     <div className="flex min-h-screen bg-gray-100" role="status" aria-label="Cargando panel">
       <span className="sr-only">Cargando panel...</span>

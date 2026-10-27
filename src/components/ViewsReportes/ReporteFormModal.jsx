@@ -1,3 +1,4 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect, useMemo } from "react";
 import { X, FilePlus, Save, Loader2 } from "lucide-react";
 import { getTiposReporte } from "../../services/authServiceTemp";
@@ -76,7 +77,7 @@ const ReporteFormContent = ({
       formData.append("imagen", form.imagen);
     }
 
-    onSave(formData);
+    return onSave(formData);
   };
 
   const isEdit = mode === "edit";
@@ -229,7 +230,7 @@ const ReporteFormContent = ({
             </div>
           </div>
 
-          <button
+          <AsyncButton loadingLabel="Guardando..."
             onClick={handleSubmit}
             disabled={saving || !!errorImagen}
             aria-busy={saving}
@@ -237,7 +238,7 @@ const ReporteFormContent = ({
           >
             {saving ? 'Guardando…' : isEdit ? "Actualizar Reporte" : "Guardar Reporte"}
             {saving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
-          </button>
+          </AsyncButton>
         </div>
       </div>
     </div>

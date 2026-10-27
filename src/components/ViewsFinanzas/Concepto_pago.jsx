@@ -1,6 +1,8 @@
+import ListLoading from "../ListLoading";
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Plus, Pencil, Trash2, Search, Loader2, Users, RotateCcw, FileText, Wallet, Eye } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Users, RotateCcw, FileText, Wallet, Eye } from 'lucide-react';
 import ConceptoFormModal from './ConceptoFormModal';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import AsignarLotesModal from './AsignarLotesModal';
@@ -161,12 +163,9 @@ const ConceptoPagos = () => {
       {/* ── Vista Conceptos ── */}
       {activeTab === 'conceptos' && (
         <div className="p-4 md:p-6">
-          <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative">
-            {loading && (
-              <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10 flex items-center justify-center rounded-[2rem]">
-                <Loader2 className="animate-spin text-[#1632A6]" size={40} />
-              </div>
-            )}
+          <div aria-busy={loading} className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
+            {loading && <ListLoading overlay />}
+            
 
             <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
               <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
@@ -278,13 +277,13 @@ const ConceptoPagos = () => {
                                      text-rose-600 transition-all shadow-sm"
                           >
                             <Trash2 size={16} />
-                          </button> : <button
+                          </button> : <AsyncButton loadingLabel="Guardando..."
                             onClick={() => handleReactivate(concepto)}
                             title="Reactivar concepto"
                             className="w-10 h-10 flex items-center justify-center rounded-xl bg-green-100 hover:bg-green-500 hover:text-white text-green-600 transition-all shadow-sm"
                           >
                             <RotateCcw size={16} />
-                          </button>}
+                          </AsyncButton>}
                           </>}
                         </div>
                       </td>

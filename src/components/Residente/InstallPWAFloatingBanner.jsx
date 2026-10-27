@@ -1,3 +1,4 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect } from "react";
 import { pendingInstallPrompt, clearInstallPrompt } from "../../Utils/pwaInstall";
 import { Download, X } from "lucide-react";
@@ -63,12 +64,12 @@ export default function InstallPWAFloatingBanner() {
         </div>
 
         {/* Botón de Acción */}
-        <button
+        <AsyncButton loadingLabel="Instalando..."
           onClick={handleInstallClick}
           className="bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-blue-600/30 transition-all whitespace-nowrap"
         >
           Instalar
-        </button>
+        </AsyncButton>
 
       </div>
     </div>

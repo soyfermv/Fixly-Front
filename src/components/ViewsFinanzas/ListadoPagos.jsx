@@ -1,3 +1,5 @@
+import ListLoading from "../ListLoading";
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect } from 'react';
 import { Download, Plus, Pencil, Trash2, Search } from 'lucide-react';
 import PagoFormModal from './PagoFormModal';
@@ -97,16 +99,13 @@ const ListadoPagos = () => {
   const getConcepto = (pago) => pago.cargo?.concepto_pago?.nombre ?? 'Comisión por reporte';
 
 const handleDownloadPDF = () => generarPDFPagos(pagos, getConcepto);
-  if (loading) return (
-    <div className="flex items-center justify-center min-h-screen">
-      <p className="text-gray-400 font-medium">Cargando...</p>
-    </div>
-  );
+  
 
   return (
     <div className="w-full bg-gray-100 min-h-screen">
       <div className="p-4 md:p-6">
-        <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+        <div aria-busy={loading} className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
+        {loading && <ListLoading overlay />}
 
           <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
             <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
@@ -130,12 +129,12 @@ const handleDownloadPDF = () => generarPDFPagos(pagos, getConcepto);
             </button>
 
             <div className="flex gap-2 w-full md:w-auto">
-              <button
+              <AsyncButton loadingLabel="Generando..."
                 onClick={handleDownloadPDF}
                 className="flex flex-1 items-center justify-center gap-2 bg-white border border-gray-200 text-gray-600 px-6 py-2 md:py-3 rounded-full font-semibold transition-all shadow-sm hover:bg-gray-50 text-sm md:text-base"
               >
                 Descargar <Download size={18} />
-              </button>
+              </AsyncButton>
               <button
                 onClick={handleOpenAdd}
                 className="flex flex-1 items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-6 py-2 md:py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base"
