@@ -1,6 +1,7 @@
+import ListLoading from "../../../ListLoading";
 import React, { useState, useEffect, useCallback } from "react";
 import { useOutletContext, useNavigate, useSearchParams } from "react-router-dom";
-import { Plus, Search, ChevronRight, Building2, House, History, Loader2, Trash2 } from "lucide-react";
+import { Plus, Search, ChevronRight, Building2, House, History, Trash2 } from "lucide-react";
 import { estadoSolicitud } from './solicitudesUtils';
 import './solicitudes.css';
 import ResidentIconButton from '../ResidentIconButton';
@@ -116,10 +117,7 @@ const ReportesResidenteContenido = () => {
 
         <div className="space-y-4 min-h-[200px]">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-10 text-gray-400">
-              <Loader2 className="animate-spin mb-2" />
-              <p className="text-sm italic">Sincronizando con administración...</p>
-            </div>
+            <ListLoading />
           ) : reportesFiltrados.length > 0 ? (
             reportesFiltrados.map((reporte) => (
               <div

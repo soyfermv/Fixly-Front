@@ -1,7 +1,8 @@
+import ListLoading from "../ListLoading";
 
 
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Search, Trash2, Loader2 } from 'lucide-react';
+import { ShieldCheck, Search, Trash2 } from 'lucide-react';
 import Pagination from '../Paginacion';
 import PermisoFormModal from './PermisosFormModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
@@ -228,7 +229,8 @@ const ListadoPermisos = () => {
       <style>{STYLES}</style>
 
       <div className="lp-wrap">
-        <div className="lp-card">
+        <div aria-busy={loading} className="lp-card relative min-h-[260px]">
+        {loading && <ListLoading overlay />}
           {/* ── Toolbar ──────────────────────────────────────── */}
           <div className="lp-toolbar">
             <select
@@ -266,28 +268,7 @@ const ListadoPermisos = () => {
           {/* ── Contenido ────────────────────────────────────── */}
         <div style={{ position: 'relative' }}>
           
-          {loading && (
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                background: 'rgba(255,255,255,0.7)',
-                backdropFilter: 'blur(4px)',
-                zIndex: 10,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: '20px',
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-                <Loader2 size={28} className="animate-spin" style={{ color: '#1632A6' }} />
-                <span style={{ fontSize: 13, color: '#6B7280', fontWeight: 500 }}>
-                  Cargando...
-                </span>
-              </div>
-            </div>
-          )}
+          
 
           {currentPermisos.length === 0 ? (
             <div className="lp-empty">No se encontraron permisos.</div>

@@ -1,3 +1,4 @@
+import AsyncButton from "../AsyncButton";
 import { useEffect, useState } from 'react';
 import { confirmarMejora, cotizarMejora, getSuscripcion, precioPlan } from '../../services/suscripcion';
 
@@ -42,7 +43,7 @@ export default function MejoraPlan({ plan, pendiente, onEstado, onActualizar }) 
       <p>Se conserva tu plan actual hasta confirmar el pago de {precioPlan(pendiente.cobro_centavos / 100)} MXN.</p>
       <div className="flex flex-wrap gap-3">
         {pendiente.url_pago && <a href={pendiente.url_pago} className="rounded-xl bg-blue-600 px-5 py-3">Completar pago en Stripe</a>}
-        {pendiente.estado === 'enviando' && <button disabled={ocupado} onClick={() => confirmar(pendiente.clave)} className="rounded-xl bg-blue-600 px-5 py-3 disabled:opacity-50">Reintentar confirmación</button>}
+        {pendiente.estado === 'enviando' && <AsyncButton loadingLabel="Procesando..." disabled={ocupado} onClick={() => confirmar(pendiente.clave)} className="rounded-xl bg-blue-600 px-5 py-3 disabled:opacity-50">Reintentar confirmación</AsyncButton>}
         <button disabled={ocupado} onClick={onActualizar} className="rounded-xl border px-5 py-3">Actualizar estado</button>
       </div>
       <p className="text-sm text-gray-300">Si tu banco pide autorización, complétala en Stripe y vuelve a actualizar el estado. No se creará otra suscripción.</p>
@@ -57,9 +58,9 @@ export default function MejoraPlan({ plan, pendiente, onEstado, onActualizar }) 
         </dl>
         <p className="text-sm text-gray-300">Al confirmar autorizas este cobro con tu tarjeta guardada y la nueva mensualidad.</p>
         {vencida && <p role="status" className="text-amber-200">La cotización venció. Consulta de nuevo el importe.</p>}
-        <button disabled={ocupado || vencida} onClick={() => confirmar(cotizacion.clave)} className="rounded-xl bg-blue-600 px-5 py-3 disabled:opacity-50">{ocupado ? 'Confirmando...' : 'Confirmar y pagar mejora'}</button>
+        <AsyncButton loadingLabel="Procesando..." disabled={ocupado || vencida} onClick={() => confirmar(cotizacion.clave)} className="rounded-xl bg-blue-600 px-5 py-3 disabled:opacity-50">{ocupado ? 'Confirmando...' : 'Confirmar y pagar mejora'}</AsyncButton>
       </> : null}
-      <button disabled={ocupado} onClick={cotizar} className="rounded-xl border px-5 py-3 disabled:opacity-50">{ocupado ? 'Consultando...' : cotizacion ? 'Volver a calcular' : 'Consultar importe de la mejora'}</button>
+      <AsyncButton loadingLabel="Procesando..." disabled={ocupado} onClick={cotizar} className="rounded-xl border px-5 py-3 disabled:opacity-50">{ocupado ? 'Consultando...' : cotizacion ? 'Volver a calcular' : 'Consultar importe de la mejora'}</AsyncButton>
     </>}
   </section>;
 }

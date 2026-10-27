@@ -1,3 +1,4 @@
+import AsyncButton from "../AsyncButton";
 import { useEffect, useState } from 'react';
 import {
   AlertCircle, ArrowUpRight, CheckCircle2, Clock3, CreditCard,
@@ -158,15 +159,15 @@ export default function StripeConnect() {
       <div className="flex flex-col gap-3 border-t border-gray-100 bg-gray-50/70 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           {estado && (
-            <button type="button" disabled={ocupado} onClick={() => ejecutar(true)} className={`inline-flex items-center justify-center gap-2 rounded-xl bg-[#1632A6] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#12298c] disabled:cursor-not-allowed disabled:opacity-50 ${foco}`}>
+            <AsyncButton loadingLabel="Procesando..." type="button" disabled={ocupado} onClick={() => ejecutar(true)} className={`inline-flex items-center justify-center gap-2 rounded-xl bg-[#1632A6] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#12298c] disabled:cursor-not-allowed disabled:opacity-50 ${foco}`}>
               {accion === 'conectar' ? <Loader2 size={17} className="motion-safe:animate-spin" aria-hidden="true" /> : <ArrowUpRight size={17} aria-hidden="true" />}
               {accion === 'conectar' ? 'Abriendo Stripe...' : conectada ? 'Continuar configuración' : 'Conectar con Stripe'}
-            </button>
+            </AsyncButton>
           )}
-          <button type="button" disabled={ocupado} onClick={() => ejecutar()} className={`inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 ${foco}`}>
+          <AsyncButton loadingLabel="Procesando..." type="button" disabled={ocupado} onClick={() => ejecutar()} className={`inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 ${foco}`}>
             <RefreshCw size={16} className={accion === 'actualizar' ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
             {accion === 'actualizar' ? 'Actualizando...' : !estado && error ? 'Reintentar consulta' : 'Actualizar estado'}
-          </button>
+          </AsyncButton>
         </div>
         {estado && (
           <a href="https://dashboard.stripe.com/" target="_blank" rel="noopener noreferrer" className={`inline-flex w-fit items-center gap-1.5 rounded text-sm font-medium text-[#1632A6] hover:underline ${foco}`}>

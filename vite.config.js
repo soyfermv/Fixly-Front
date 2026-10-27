@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { existsSync } from 'node:fs'
+import process from 'node:process'
 
 export default defineConfig({
   plugins: [
@@ -49,6 +51,14 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',  // Cambiar de 'localhost' a '0.0.0.0' para Docker
     port: 5173,
+    proxy: {
+      '/api': {
+        target: process.env.API_PROXY_TARGET || (existsSync('/.dockerenv') ? 'http://host.docker.internal:8000' : 'http://127.0.0.1:8000'),
+        changeOrigin: true,
+        timeout: 30000,
+        proxyTimeout: 30000,
+      },
+    },
     watch: {
       usePolling: true,  // Detecta cambios en volúmenes Docker
       interval: 100,     // Intervalo de sondeo para detectar cambios

@@ -1,3 +1,4 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { 
@@ -212,13 +213,13 @@ const ResidenteLayout = () => {
                       
                       <div className="border-t border-slate-100 my-1" />
                       
-                      <button
+                      <AsyncButton loadingLabel="Saliendo..."
                         onClick={handleLogout}
                         className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg transition text-left font-medium"
                       >
                         <LogOut className="w-5 h-5" />
                         Cerrar sesión
-                      </button>
+                      </AsyncButton>
                     </div>
                   </div>
                 </>

@@ -1,3 +1,4 @@
+import ListLoading from "../ListLoading";
 import React, { useState, useEffect, useCallback } from 'react';
 import { Bell, Search, Info, Edit, Trash2, Plus, MapPin } from 'lucide-react';
 import AvisoFormModal from './AvisoFormModal';
@@ -13,6 +14,7 @@ import {
 
 const Avisos = () => {
   const [avisos, setAvisos] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -21,13 +23,15 @@ const Avisos = () => {
 
 
 
-  const obtenerAvisos = useCallback(() => getAvisos().then(({ data }) => {
-    setAvisos(Array.isArray(data) ? data : data.data || data.avisos || []);
-    setError('');
-  }).catch(() => {
-    setError('No se pudieron cargar los avisos. Vuelve a intentarlo.');
-    setAvisos([]);
-  }), []);
+  const obtenerAvisos = useCallback(() => {
+    return getAvisos().then(({ data }) => {
+      setAvisos(Array.isArray(data) ? data : data.data || data.avisos || []);
+      setError('');
+    }).catch(() => {
+      setError('No se pudieron cargar los avisos. Vuelve a intentarlo.');
+      setAvisos([]);
+    }).finally(() => setLoading(false));
+  }, []);
 
   useEffect(() => { obtenerAvisos(); }, [obtenerAvisos]);
 
@@ -40,7 +44,8 @@ const Avisos = () => {
         await updateAviso(selectedAviso.id, formData);
       }
 
-      obtenerAvisos();
+      setLoading(true);
+      await obtenerAvisos();
       setIsFormOpen(false);
     } catch (error) {
       setError(error.response?.data?.message || 'No se pudo guardar el cambio. Vuelve a intentarlo.');
@@ -51,7 +56,8 @@ const Avisos = () => {
     try {
       await deleteAviso(selectedAviso.id);
 
-      obtenerAvisos();
+      setLoading(true);
+      await obtenerAvisos();
       setIsDeleteOpen(false);
     } catch (error) {
       setError(error.response?.data?.message || 'No se pudo eliminar el aviso.');
@@ -78,7 +84,8 @@ const Avisos = () => {
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
       {error && <p role="alert" className="mb-4 text-sm text-red-600">{error}</p>}
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+      <div aria-busy={loading} className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
+        {loading && <ListLoading overlay />}
 
         {/* HEADER */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-10">

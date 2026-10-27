@@ -1,3 +1,5 @@
+import ListLoading from "../ListLoading";
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect } from 'react';
 import {
   getCargos,
@@ -164,9 +166,10 @@ const CargoPago = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+      <div aria-busy={loading} className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
+        {loading && <ListLoading overlay />}
 
-        {loading && <div className="mb-4 text-center text-sm font-medium text-blue-600">Cargando cargos...</div>}
+        
 
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
@@ -267,9 +270,9 @@ const CargoPago = () => {
                       </button>
                       {isActivo(cargo) ? <button onClick={() => handleOpenDelete(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm">
                         <Trash2 size={16} />
-                      </button> : <button onClick={() => handleReactivate(cargo)} title="Reactivar cargo" className="w-10 h-10 flex items-center justify-center rounded-xl bg-green-100 hover:bg-green-500 hover:text-white text-green-600 transition-all shadow-sm">
+                      </button> : <AsyncButton loadingLabel="Guardando..." onClick={() => handleReactivate(cargo)} title="Reactivar cargo" className="w-10 h-10 flex items-center justify-center rounded-xl bg-green-100 hover:bg-green-500 hover:text-white text-green-600 transition-all shadow-sm">
                         <RotateCcw size={16} />
-                      </button>}
+                      </AsyncButton>}
                       </>}
                     </div>
                   </td>

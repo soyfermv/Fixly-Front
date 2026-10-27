@@ -1,3 +1,4 @@
+import ListLoading from "../ListLoading";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 // Servicios
@@ -9,7 +10,7 @@ import {
   getLotes,
 } from "../../services/authServiceTemp";
 // Iconos y Componentes
-import { FilePlus, Pencil, Trash2, Eye, Search, Loader2, Building2, House, History } from "lucide-react";
+import { FilePlus, Pencil, Trash2, Eye, Search, Building2, House, History } from "lucide-react";
 import ReporteFormModal from "./ReporteFormModal";
 import ConfirmDeleteModal from "../ViewsAdministracion/ConfirmDeleteModal";
 import Pagination from "../Paginacion";
@@ -131,22 +132,13 @@ const ReportesContenido = () => {
     }
   };
 
-  if (loading)
-    return (
-      <div className="w-full p-6 flex justify-center items-center min-h-screen bg-gray-100">
-        <p className="text-gray-400 text-lg">Cargando reportes...</p>
-      </div>
-    );
+  
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
-        {loading && (
-          <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center z-50 rounded-[2rem]">
-            <Loader2 className="animate-spin text-[#1632A6]" size={32} />
-            <span className="text-gray-500 font-medium mt-2">Cargando reportes...</span>
-          </div>
-        )}
+      <div aria-busy={loading} className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
+        {loading && <ListLoading overlay />}
+        
 
         <h2 className="mb-6 text-2xl font-bold text-slate-800">Reportes y solicitudes</h2>
         <nav className="solicitudes-tabs" aria-label="Categoría de solicitudes">{categorias.map(c => { const Icon = c.icon; return <button type="button" key={c.id} aria-pressed={categoria === c.id} onClick={() => { setCategoria(c.id); setCurrentPage(1); }}><Icon size={19} />{c.label}<span className="rounded-md bg-white/70 px-2 py-0.5 text-xs">{reportes.filter(r => (r.categoria || 'anteriores') === c.id).length}</span></button>; })}</nav>

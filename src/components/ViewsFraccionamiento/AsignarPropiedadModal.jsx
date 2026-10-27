@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, UserPlus, Save, Trash2 } from 'lucide-react';
-import { getResidentes, createLoteUsuario, deleteLoteUsuario } from '../../services/authServiceTemp';
+import { getResidentes, createLoteUsuario, updateLoteUsuario, deleteLoteUsuario } from '../../services/authServiceTemp';
 
 const AsignarPropietarioModal = ({ isOpen, onClose, lote, onSave }) => {
   const [residentes, setResidentes]       = useState([]);
@@ -30,9 +30,9 @@ const AsignarPropietarioModal = ({ isOpen, onClose, lote, onSave }) => {
     ]);
 
     // Propietario actual del lote
-    const activo = lote.usuario_activo ?? lote.usuarioActivo ?? null;
+    const activo = lote.residente_actual ?? lote.propietario ?? null;
     setPropietarioActual(activo);
-    setForm({ id_usuario: '', id_tipo_residente: '', activo: true });
+    setForm({ id_usuario: activo?.id_usuario ?? '', id_tipo_residente: activo?.id_tipo_residente ?? '', activo: true });
     setErrors({});
   }, [isOpen, lote]);
 
@@ -41,7 +41,7 @@ const AsignarPropietarioModal = ({ isOpen, onClose, lote, onSave }) => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm(prev => ({ ...prev, [name]: value }));
-    if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
+    setErrors(prev => ({ ...prev, [name]: '', general: '' }));
   };
 
   const validate = () => {
@@ -52,18 +52,35 @@ const AsignarPropietarioModal = ({ isOpen, onClose, lote, onSave }) => {
   };
 
   const handleSave = async () => {
+    if (loading) return;
     const newErrors = validate();
     if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
+    setErrors({});
     setLoading(true);
     try {
-      await createLoteUsuario({
+      const existente = lote.residentes_asignados?.find(r => Number(r.id) === Number(form.id_usuario));
+      const asignacionId = existente?.id_asignacion ?? (
+        Number(propietarioActual?.id_usuario) === Number(form.id_usuario) ? propietarioActual?.id : null
+      );
+      const payload = {
         id_lote:            lote.id,
         id_usuario:         Number(form.id_usuario),
         id_tipo_residente:  Number(form.id_tipo_residente),
         activo:             true,
-      });
-      onSave();
+      };
+      if (asignacionId) {
+        await updateLoteUsuario(asignacionId, { id_tipo_residente: payload.id_tipo_residente, activo: true });
+      } else {
+        await createLoteUsuario(payload);
+      }
+      return onSave();
     } catch (err) {
+      const data = err.response?.data;
+      setErrors({
+        ...Object.fromEntries(Object.entries(data?.errors ?? {}).map(([field, messages]) =>
+          [field, Array.isArray(messages) ? messages[0] : messages])),
+        general: data?.message || 'No se pudo asignar el residente. Vuelve a intentarlo.',
+      });
       console.error('Error al asignar propietario:', err);
     } finally {
       setLoading(false);
@@ -71,12 +88,14 @@ const AsignarPropietarioModal = ({ isOpen, onClose, lote, onSave }) => {
   };
 
   const handleDesasignar = async () => {
-    if (!propietarioActual) return;
+    if (!propietarioActual?.id || loading) return;
+    setErrors({});
     setLoading(true);
     try {
       await deleteLoteUsuario(propietarioActual.id);
-      onSave();
+      return onSave();
     } catch (err) {
+      setErrors({ general: err.response?.data?.message || 'No se pudo desasignar al propietario. Vuelve a intentarlo.' });
       console.error('Error al desasignar:', err);
     } finally {
       setLoading(false);
@@ -102,7 +121,7 @@ const AsignarPropietarioModal = ({ isOpen, onClose, lote, onSave }) => {
               <UserPlus size={20} />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-gray-800 uppercase">Asignar propietario</h3>
+              <h3 className="text-xl font-bold text-gray-800 uppercase">Asignar residente</h3>
               <p className="text-xs text-gray-400 mt-0.5">Mza {lote.manzana} — Lote {lote.numero}</p>
             </div>
           </div>
@@ -111,11 +130,11 @@ const AsignarPropietarioModal = ({ isOpen, onClose, lote, onSave }) => {
           {propietarioActual && (
             <div className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-blue-400 uppercase">Propietario actual</p>
+                <p className="text-xs font-bold text-blue-400 uppercase">Residente actual</p>
                 <p className="text-sm font-semibold text-blue-700 mt-0.5">
-                  {propietarioActual.usuario?.nombre} {propietarioActual.usuario?.apellido_paterno}
+                  {propietarioActual.nombre}
                 </p>
-                <p className="text-xs text-blue-400">{propietarioActual.tipo_residente?.nombre}</p>
+                <p className="text-xs text-blue-400">{propietarioActual.tipo}</p>
               </div>
               <button
                 onClick={handleDesasignar}
@@ -136,7 +155,7 @@ const AsignarPropietarioModal = ({ isOpen, onClose, lote, onSave }) => {
                 <option value="" disabled>Selecciona un residente...</option>
                 {residentes.map(r => (
                   <option key={r.id} value={r.id}>
-                    {r.nombre} {r.apellido_paterno} — {r.email}
+                    {r.nombre} — {r.email}
                   </option>
                 ))}
               </select>
@@ -155,12 +174,18 @@ const AsignarPropietarioModal = ({ isOpen, onClose, lote, onSave }) => {
             </div>
           </div>
 
+          {errors.general && (
+            <p role="alert" className="text-sm text-rose-600 bg-rose-50 rounded-xl px-4 py-3">
+              {errors.general}
+            </p>
+          )}
+
           <button
             onClick={handleSave}
             disabled={loading}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 border-0 cursor-pointer disabled:opacity-70"
           >
-            {loading ? 'Guardando...' : <><Save size={18} /> Asignar propietario</>}
+            {loading ? 'Guardando...' : <><Save size={18} /> Guardar asignación</>}
           </button>
         </div>
       </div>
