@@ -1,17 +1,15 @@
 import axios from "axios";
 
-// Determina la URL base correcta según el entorno
 const getBaseURL = () => {
-  // En entorno local de desarrollo usa el proxy Vite
-  if (import.meta.env.DEV) return '/api';
+  // Solo usa la ruta relativa si estamos explícitamente en localhost/desarrollo local
+  if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+    return '/api';
+  }
 
-  // En producción (Vercel) lee la variable
+  // En producción (Vercel), lee VITE_API_URL o asigna Render por defecto
   const envUrl = import.meta.env.VITE_API_URL;
-  
-  // Si no existe la variable, usa el backend de Render por defecto
   if (!envUrl) return 'https://fixly-back-6x75.onrender.com/api';
   
-  // Si la variable no termina en '/api', se lo agrega
   return envUrl.endsWith('/api') ? envUrl : `${envUrl}/api`;
 };
 
