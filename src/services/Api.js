@@ -1,9 +1,17 @@
 import axios from "axios";
 
+// Si VITE_API_URL existe, se asegura de que termine en /api; si no, usa el fallback completo.
+const getBaseURL = () => {
+  if (import.meta.env.DEV) return '/api';
+  
+  const envUrl = import.meta.env.VITE_API_URL;
+  if (!envUrl) return 'https://fixly-back-6x75.onrender.com/api';
+  
+  return envUrl.endsWith('/api') ? envUrl : `${envUrl}/api`;
+};
+
 const api = axios.create({
-  baseURL: import.meta.env.DEV 
-    ? '/api' 
-    : (import.meta.env.VITE_API_URL || 'https://fixly-back-6x75.onrender.com/api'),
+  baseURL: getBaseURL(),
 });
 
 api.interceptors.request.use((config) => {
