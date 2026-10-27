@@ -1,7 +1,9 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.DEV ? '/api' : `${import.meta.env.VITE_API_URL}/api`,
+  baseURL: import.meta.env.DEV 
+    ? '/api' 
+    : (import.meta.env.VITE_API_URL || 'https://fixly-back-6x75.onrender.com/api'),
 });
 
 api.interceptors.request.use((config) => {
