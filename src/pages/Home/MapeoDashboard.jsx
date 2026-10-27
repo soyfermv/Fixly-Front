@@ -164,7 +164,7 @@ function Tooltip({ lote, pos }) {
             Lote #{lote.numero} · Manzana {lote.manzana}
           </p>
           <p className="text-[15px] font-extrabold text-slate-900 mt-0.5">
-            {`${lote.propietario?.usuario?.nombre || ""} ${lote.propietario?.usuario?.apellido_paterno || ""}`.trim() || "Sin residente"}
+            {lote.propietario?.nombre || `${lote.propietario?.usuario?.nombre || ""} ${lote.propietario?.usuario?.apellido_paterno || ""}`.trim() || "Sin residente"}
           </p>
         </div>
         <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${s.labelBg} ${s.labelText}`}>
@@ -200,7 +200,7 @@ function Tooltip({ lote, pos }) {
           <div className="flex justify-between">
             <span className="text-slate-500"> Tipo</span>
             <span className="font-bold text-slate-800">
-              {lote.propietario?.tipo_residente?.nombre || "Residente"}
+              {lote.propietario?.tipo || lote.propietario?.tipo_residente?.nombre || "Residente"}
             </span>
           </div>
         )}
