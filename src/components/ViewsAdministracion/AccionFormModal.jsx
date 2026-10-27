@@ -1,3 +1,4 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState } from 'react'; // Se agregaron los hooks
 import { X, Settings, Save } from 'lucide-react';
 
@@ -47,12 +48,12 @@ const AccionFormModalContent = ({ onClose, onSave, mode = 'add', initialData }) 
             </div>
           </div>
 
-          <button
+          <AsyncButton loadingLabel="Guardando..."
             onClick={() => onSave(form)} // Ahora envía los datos recolectados
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {mode === 'edit' ? 'Actualizar Acción' : 'Guardar Acción'} <Save size={18} />
-          </button>
+          </AsyncButton>
         </div>
       </div>
     </div>

@@ -3,6 +3,8 @@ import { ImageOff, X } from "lucide-react";
 import ReporteFormModal from '../../components/ViewsReportes/ReporteFormModal';
 import PagoFormModal from '../../components/ViewsFinanzas/PagoFormModal';
 import {getLotes, getFraccionamiento, subirPlano, createReporte, createPago } from "../../services/authServiceTemp";
+import { showMessage } from '../../Utils/systemMessages';
+import { validarPlano, errorSubidaPlano } from '../../Utils/planoUpload';
 
 // ─── HELPERS ────────────────────────────────────────────────
 function getLoteStyle(lote) {
@@ -419,12 +421,10 @@ export default function MapaLotes() {
   const handleSubirPlano = async (file) => {
     if (!file || uploading) return;
     setErrorPlano('');
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setErrorPlano('Selecciona una imagen en formato JPG, PNG o WEBP.');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorPlano('El límite de tamaño de la imagen es de 5 MB. Reduce su peso y vuelve a seleccionarla.');
+    const validationError = validarPlano(file);
+    if (validationError) {
+      setErrorPlano(validationError);
+      showMessage(validationError, { title: 'Revisa la imagen del plano', variant: 'warning' });
       return;
     }
     try {
@@ -436,7 +436,9 @@ export default function MapaLotes() {
     } catch (error) {
       console.error("Error subiendo plano:", error);
       console.error("Detalle:", error.response?.data);
-      setErrorPlano('El límite de tamaño de la imagen es de 5 MB. Revisa el archivo y tu conexión antes de intentar nuevamente.');
+      const mensaje = errorSubidaPlano(error);
+      setErrorPlano(mensaje);
+      showMessage(mensaje, { title: 'No se pudo subir el plano', variant: 'error' });
     } finally {
       setUploading(false);
     }

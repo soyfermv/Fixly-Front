@@ -1,8 +1,10 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect, useRef } from "react";
 import { Save, Building2, Pencil, ImagePlus, Loader2, Trash2, X } from "lucide-react";
 import { getFraccionamiento, updateFraccionamiento, getCodigosPostales, subirImagenFraccionamiento, eliminarImagenFraccionamiento } from "../../services/authServiceTemp";
 import StripeConnect from "./StripeConnect";
 import FeatureGate from "../FeatureGate";
+import { confirmMessage } from '../../Utils/systemMessages';
 import imagenDefaultFraccionamiento from "../../assets/imagen-default/imagen-default-fraccionamiento.png";
 
 const Fraccionamiento = ({ onGuardar, isModal = false }) => {
@@ -150,7 +152,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
   };
 
   const handleEliminarImagen = async () => {
-    if (!confirm("¿Estás seguro de eliminar la imagen del fraccionamiento?")) return;
+    if (!await confirmMessage("¿Estás seguro de eliminar la imagen del fraccionamiento?", { title: 'Eliminar imagen' })) return;
     setEliminandoImagen(true);
     setMensaje("");
     try {
@@ -340,7 +342,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
                     {imagenFile && (
                       <>
-                        <button
+                        <AsyncButton loadingLabel="Procesando..."
                           onClick={handleSubirImagen}
                           disabled={subiendoImagen}
                           className="flex items-center gap-1.5 bg-[#1632A6] hover:bg-[#1e40af] text-white px-3 py-1.5 rounded-full text-xs font-semibold transition shadow-sm disabled:opacity-70"
@@ -349,7 +351,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
                             ? <><Loader2 size={12} className="animate-spin" /> Subiendo...</>
                             : <><Save size={12} /> Guardar</>
                           }
-                        </button>
+                        </AsyncButton>
                         <button
                           onClick={handleCancelarImagen}
                           className="flex items-center gap-1 text-gray-400 hover:text-gray-600 text-xs font-medium transition"

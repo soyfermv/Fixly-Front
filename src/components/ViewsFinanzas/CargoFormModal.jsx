@@ -1,3 +1,4 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect } from 'react';
 import { X, ClipboardList, Save, Loader2 } from 'lucide-react';
 import { getConceptosPago, getLotes, getUsuarios } from '../../services/authServiceTemp';
@@ -132,7 +133,7 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData, er
     };
 
     const handleSubmit = () => {
-        onSave(form);
+        return onSave(form);
     };
 
     if (!isOpen) return null;
@@ -232,12 +233,12 @@ const CargoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData, er
                         </div>
                     )}
 
-                    <button
+                    <AsyncButton loadingLabel="Guardando..."
                         onClick={handleSubmit}
                         className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
                     >
                         {isEdit ? 'Actualizar Cargo' : 'Registrar Cargo'} <Save size={18} />
-                    </button>
+                    </AsyncButton>
 
                 </div>
             </div>

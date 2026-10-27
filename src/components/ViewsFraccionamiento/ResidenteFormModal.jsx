@@ -1,5 +1,7 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useRef } from 'react';
 import { X, UserPlus, Save, Camera } from 'lucide-react';
+import { showMessage } from '../../Utils/systemMessages';
 
 const ResidenteFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   const isEdit = mode === 'edit';
@@ -46,13 +48,13 @@ const ResidenteFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', init
       return;
     }
     if (!form.nombre || !form.email) {
-      alert("Nombre y correo son obligatorios");
+      showMessage("Nombre y correo son obligatorios");
       return;
     }
 
     if (!isEdit) {
       if (!form.password || form.password.length < 8) {
-        alert("La contraseña debe tener al menos 8 caracteres");
+        showMessage("La contraseña debe tener al menos 8 caracteres");
         return;
       }
     }
@@ -79,11 +81,7 @@ const ResidenteFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', init
       formData.append('_method', 'PUT');
     }
 
-    for (let [key, value] of formData.entries()) {
-      console.log(key, value);
-    }
-
-    onSave(formData);
+    return onSave(formData);
   };
 
   if (!isOpen) return null;
@@ -215,13 +213,13 @@ const ResidenteFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', init
 
           </div>
 
-          <button
+          <AsyncButton loadingLabel="Guardando..."
             onClick={handleSubmit}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {isEdit ? 'Actualizar Residente' : 'Guardar Residente'}
             <Save size={18} />
-          </button>
+          </AsyncButton>
 
         </div>
       </div>

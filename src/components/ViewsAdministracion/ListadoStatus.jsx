@@ -1,15 +1,21 @@
+import ListLoading from "../ListLoading";
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect } from "react";
-import { Search, Loader2 } from "lucide-react";
+import { Search } from "lucide-react";
 import Pagination from "../Paginacion";
 import { getEstatusLote } from "../../services/authServiceTemp";
+import { showMessage } from '../../Utils/systemMessages';
 
 const ListadoStatus = () => {
   const [statusList, setStatusList] = useState([]);
   const [loadingTable, setLoadingTable] = useState(false);
+  const [search, setSearch] = useState('');
+  const filteredStatus = statusList.filter(item => item.nombre.toLowerCase().includes(search.trim().toLowerCase()));
   const [currentPage, setCurrentPage] = useState(1);
   const [statusPerPage, setStatusPerPage] = useState(
     () => Number(localStorage.getItem("status_perPage")) || 5
   );
+  const totalPages = Math.ceil(filteredStatus.length / statusPerPage);
 
   useEffect(() => {
     fetchEstatus();
@@ -28,6 +34,7 @@ const ListadoStatus = () => {
       setStatusList(res.data);
     } catch (error) {
       console.error("Error al cargar estatus:", error);
+      showMessage('No se pudieron cargar los estatus.', { variant: 'error' });
     } finally {
       setLoadingTable(false);
     }
@@ -35,8 +42,7 @@ const ListadoStatus = () => {
 
   const indexOfLast = currentPage * statusPerPage;
   const indexOfFirst = indexOfLast - statusPerPage;
-  const currentStatus = statusList.slice(indexOfFirst, indexOfLast);
-  const totalPages = Math.ceil(statusList.length / statusPerPage);
+  const currentStatus = filteredStatus.slice(indexOfFirst, indexOfLast);
 
   const handlePageSizeChange = (newSize) => {
     setStatusPerPage(newSize);
@@ -46,7 +52,8 @@ const ListadoStatus = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
-      <div className="bg-white rounded-[2rem] p-8 md:p-10 shadow-xl border border-gray-100">
+      <div aria-busy={loadingTable} className="bg-white rounded-[2rem] p-8 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
+        {loadingTable && <ListLoading overlay />}
 
         <div className="flex flex-col md:flex-row items-center gap-4 mb-10">
           <select className="bg-gray-100 text-gray-600 py-3 px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer">
@@ -55,25 +62,20 @@ const ListadoStatus = () => {
           <div className="relative flex-grow w-full md:w-auto">
             <input
               type="text"
+              value={search}
+              onChange={event => { setSearch(event.target.value); setCurrentPage(1); }}
               className="w-full bg-gray-100 py-3 pl-12 pr-6 rounded-2xl outline-none text-gray-600 placeholder-gray-400"
               placeholder="Buscar status por nombre..."
             />
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           </div>
-          <button className="bg-gray-300 hover:bg-gray-400 text-gray-700 px-10 py-3 rounded-full font-semibold transition-colors w-full md:w-auto">
-            Filtrar
-          </button>
+          <AsyncButton loadingLabel="Actualizando..." onClick={fetchEstatus} disabled={loadingTable} className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-10 py-3 rounded-full font-semibold transition-colors w-full md:w-auto disabled:opacity-50">
+            Actualizar
+          </AsyncButton>
         </div>
 
         <div className="relative overflow-x-auto scrollbar-hide">
-          {loadingTable && (
-            <div className="absolute inset-0 bg-white/70 backdrop-blur-sm z-10 flex items-center justify-center rounded-2xl">
-              <div className="flex flex-col items-center gap-3">
-                <Loader2 className="w-8 h-8 animate-spin text-[#1632A6]" />
-                <span className="text-sm font-medium text-gray-500">Cargando...</span>
-              </div>
-            </div>
-          )}
+          
 
           <table className="w-full border-separate border-spacing-y-4 text-center min-w-[400px]">
             <thead>
@@ -98,7 +100,7 @@ const ListadoStatus = () => {
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
-          totalRecords={statusList.length}
+          totalRecords={filteredStatus.length}
           pageSize={statusPerPage}
           onPageChange={setCurrentPage}
           onPageSizeChange={handlePageSizeChange}

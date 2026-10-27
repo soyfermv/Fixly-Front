@@ -1,3 +1,4 @@
+import ListLoading from "../../../ListLoading";
 import React, { useState, useEffect } from "react";
 import { Archive, ArchiveRestore, Search, DollarSign, Calendar, CreditCard } from "lucide-react";
 import useMiActividad from "../useMiActividad";
@@ -124,7 +125,7 @@ const PagosResidente = () => {
     if (ok) { setConfirmarArchivo(false); setMensaje('Historial archivado. Puedes restaurarlo desde Archivados.'); }
   };
 
-  if (loading) return <div className="flex items-center justify-center min-h-screen"><p className="text-gray-400 font-medium">Sincronizando estado de cuenta...</p></div>;
+  if (loading) return <ListLoading />;
 
   return (
     <div className="flex flex-col gap-6">

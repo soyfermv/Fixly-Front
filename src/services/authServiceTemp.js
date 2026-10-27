@@ -51,7 +51,13 @@ export const deleteAccion = (id) => api.delete(`/acciones/${id}`);
 export const getUsuarios = () => api.get("/usuarios");
 export const getUsuario = (id) => api.get(`/usuarios/${id}`);
 export const createUsuario = (data) => api.post("/usuarios", data);
-export const updateUsuario = (id, data) => api.put(`/usuarios/${id}`, data);
+export const updateUsuario = (id, data) => {
+  if (data instanceof FormData) {
+    data.set('_method', 'PUT');
+    return api.post(`/usuarios/${id}`, data);
+  }
+  return api.put(`/usuarios/${id}`, data);
+};
 export const deleteUsuario = (id) => api.delete(`/usuarios/${id}`);
 
 // ── Residentes ──
@@ -97,6 +103,7 @@ export const createSeguimiento = (data) => api.post("/seguimiento-reporte", data
 // ── Lotes-Usuarios ──
 export const getLotesUsuarios  = () => api.get('/lotes-usuarios');
 export const createLoteUsuario = (data) => api.post('/lotes-usuarios', data);
+export const updateLoteUsuario = (id, data) => api.put(`/lotes-usuarios/${id}`, data);
 export const deleteLoteUsuario = (id) => api.delete(`/lotes-usuarios/${id}`);
 export const getTiposResidente = () => api.get('/tipos-residente');
 
