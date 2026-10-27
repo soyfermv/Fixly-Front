@@ -1,9 +1,14 @@
 import api from "./Api";
+import { unsubscribeFromPushNotifications } from "../Utils/pushNotification";
 
 // ── Login - Registro ──
 export const loginService = (form) => api.post("/auth/login", form);
 export const registroService = (form) => api.post("/auth/registro", form);
-export const logoutService = () => api.post("/auth/logout");
+export const logoutService = async () => {
+  try { await unsubscribeFromPushNotifications(); }
+  catch (error) { console.error('No se pudo desvincular la suscripción Push:', error); }
+  return api.post('/auth/logout');
+};
 
 // ── Fraccionamiento ──
 export const getFraccionamiento = () => api.get("/fraccionamiento");
@@ -46,7 +51,13 @@ export const deleteAccion = (id) => api.delete(`/acciones/${id}`);
 export const getUsuarios = () => api.get("/usuarios");
 export const getUsuario = (id) => api.get(`/usuarios/${id}`);
 export const createUsuario = (data) => api.post("/usuarios", data);
-export const updateUsuario = (id, data) => api.put(`/usuarios/${id}`, data);
+export const updateUsuario = (id, data) => {
+  if (data instanceof FormData) {
+    data.set('_method', 'PUT');
+    return api.post(`/usuarios/${id}`, data);
+  }
+  return api.put(`/usuarios/${id}`, data);
+};
 export const deleteUsuario = (id) => api.delete(`/usuarios/${id}`);
 
 // ── Residentes ──
@@ -55,7 +66,7 @@ export const getResidente    = (id) => api.get(`/residentes/${id}`);
 export const createResidente = (data) => api.post("/residentes", data);
 export const updateResidente = (id, data) => api.post(`/residentes/${id}`, data);
 export const deleteResidente = (id) => api.delete(`/residentes/${id}`);
-export const getTipoResidente = (id) => api.get("/tipo_residente");
+export const getTipoResidente = () => api.get("/tipo_residente");
 // ── Perfil Residente editar──
 export const getPerfil = () => api.get("/perfil");
 export const updatePerfil = (data) => api.post("/perfil", data);
@@ -92,6 +103,7 @@ export const createSeguimiento = (data) => api.post("/seguimiento-reporte", data
 // ── Lotes-Usuarios ──
 export const getLotesUsuarios  = () => api.get('/lotes-usuarios');
 export const createLoteUsuario = (data) => api.post('/lotes-usuarios', data);
+export const updateLoteUsuario = (id, data) => api.put(`/lotes-usuarios/${id}`, data);
 export const deleteLoteUsuario = (id) => api.delete(`/lotes-usuarios/${id}`);
 export const getTiposResidente = () => api.get('/tipos-residente');
 
@@ -151,6 +163,7 @@ export const getClientConfig = () => api.get("/config/client");
 export const getNotificaciones = () => api.get("/notificaciones");
 export const marcarNotificacionLeida = (id) => api.patch(`/notificaciones/${id}/leer`);
 export const marcarTodasLeidas = () => api.patch("/notificaciones/leer-todas");
+export const limpiarHistorialNotificaciones = (hastaId) => api.delete('/notificaciones', { data: { hasta_id: hastaId } });
 
 //Boton de panico 
 export const enviarAlertaPanico = () => api.post("/alertas-panico");

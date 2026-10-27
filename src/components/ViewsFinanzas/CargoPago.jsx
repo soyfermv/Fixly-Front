@@ -1,3 +1,5 @@
+import ListLoading from "../ListLoading";
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect } from 'react';
 import {
   getCargos,
@@ -13,6 +15,7 @@ import { Plus, Pencil, Trash2, Search, RotateCcw } from 'lucide-react';
 import ConfirmDeleteModal from '../ViewsAdministracion/ConfirmDeleteModal';
 import CargoFormModal from './CargoFormModal';
 import Pagination from '../Paginacion';
+import { fechaFinanciera } from '../../Utils/fechasFinanzas';
 
 const CargoPago = () => {
   const [cargos, setCargos] = useState([]);
@@ -21,6 +24,7 @@ const CargoPago = () => {
   const [usuarios, setUsuarios] = useState([]);
   const [fraccionamientos, setFraccionamientos] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [errorAccion, setErrorAccion] = useState('');
   const [cargoSeleccionado, setCargoSeleccionado] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -47,7 +51,7 @@ const CargoPago = () => {
         getFraccionamiento(),
       ]);
       setCargos(cargosRes.data);
-      setConceptos(conceptosRes.data);
+      setConceptos(conceptosRes.data.filter(c => !c.es_automatico_reporte));
       setLotes(lotesRes.data);
       setUsuarios(usuariosRes.data);
       setFraccionamientos(Array.isArray(fracRes.data) ? fracRes.data : [fracRes.data]);
@@ -79,6 +83,7 @@ const CargoPago = () => {
   };
 
   const handleSave = async (formData) => {
+    setErrorAccion('');
     const processedData = {
       ...formData,
       id_concepto_pago: formData.id_concepto_pago && formData.id_concepto_pago !== "0"
@@ -100,27 +105,32 @@ const CargoPago = () => {
       setIsFormOpen(false);
     } catch (error) {
       console.error('Error guardando cargo:', error.response?.data || error);
+      setErrorAccion(error.response?.data?.message || 'No se pudo guardar el cargo.');
     }
   };
 
   const handleConfirmDelete = async () => {
+    setErrorAccion('');
     if (cargoSeleccionado) {
       try {
         await deleteCargo(cargoSeleccionado.id);
         await fetchData();
       } catch (error) {
         console.error('Error eliminando cargo:', error);
+        setErrorAccion(error.response?.data?.message || 'No se pudo eliminar el cargo.');
       }
     }
     setIsDeleteOpen(false);
   };
 
   const handleReactivate = async (cargo) => {
+    setErrorAccion('');
     try {
       await updateCargo(cargo.id, { activo: true });
       await fetchData();
     } catch (error) {
       console.error('Error al reactivar cargo:', error);
+      setErrorAccion(error.response?.data?.message || 'No se pudo reactivar el cargo.');
     }
   };
 
@@ -154,16 +164,12 @@ const CargoPago = () => {
     }
   };
 
-  const formatFecha = (fecha) => {
-    if (!fecha) return '---';
-    return fecha.split('T')[0];
-  };
-
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
+      <div aria-busy={loading} className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
+        {loading && <ListLoading overlay />}
 
-        {loading && <div className="mb-4 text-center text-sm font-medium text-blue-600">Cargando cargos...</div>}
+        
 
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }} className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-48 font-medium cursor-pointer text-sm md:text-base">
@@ -194,6 +200,7 @@ const CargoPago = () => {
           </button>
         </div>
 
+        {errorAccion && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-red-700">{errorAccion}</p>}
         <div className="overflow-x-auto scrollbar-hide">
           <table className="w-full border-separate border-spacing-y-4 text-center min-w-[1500px]">
             <thead>
@@ -237,10 +244,10 @@ const CargoPago = () => {
                     {getConcepto(cargo)?.periodicidad || '---'} / Día {getConcepto(cargo)?.dia_cobro || 1}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {formatFecha(cargo.fecha_emision)}
+                    {fechaFinanciera(cargo.fecha_emision)}
                   </td>
                   <td className="py-5 px-4 font-medium text-gray-600 whitespace-nowrap">
-                    {formatFecha(cargo.fecha_vencimiento)}
+                    {fechaFinanciera(cargo.fecha_vencimiento, true)}
                   </td>
                   <td className="py-5 px-4 whitespace-nowrap text-xs">
                     <span className={`px-3 py-1 rounded-full font-bold uppercase ${cargo.origen === 'reporte' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
@@ -257,14 +264,16 @@ const CargoPago = () => {
                   </td>
                   <td className="py-5 px-4 rounded-r-2xl whitespace-nowrap">
                     <div className="flex justify-center gap-3">
+                      {cargo.origen === 'reporte' ? <span className="self-center text-xs font-semibold text-purple-700">Comisión del reporte</span> : <>
                       <button onClick={() => handleOpenEdit(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm">
                         <Pencil size={16} />
                       </button>
                       {isActivo(cargo) ? <button onClick={() => handleOpenDelete(cargo)} className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm">
                         <Trash2 size={16} />
-                      </button> : <button onClick={() => handleReactivate(cargo)} title="Reactivar cargo" className="w-10 h-10 flex items-center justify-center rounded-xl bg-green-100 hover:bg-green-500 hover:text-white text-green-600 transition-all shadow-sm">
+                      </button> : <AsyncButton loadingLabel="Guardando..." onClick={() => handleReactivate(cargo)} title="Reactivar cargo" className="w-10 h-10 flex items-center justify-center rounded-xl bg-green-100 hover:bg-green-500 hover:text-white text-green-600 transition-all shadow-sm">
                         <RotateCcw size={16} />
-                      </button>}
+                      </AsyncButton>}
+                      </>}
                     </div>
                   </td>
                 </tr>
@@ -289,6 +298,7 @@ const CargoPago = () => {
         mode={modalMode}
         initialData={cargoSeleccionado}
         onSave={handleSave}
+        error={errorAccion}
         conceptos={conceptos}
         lotes={lotes}
         usuarios={usuarios}

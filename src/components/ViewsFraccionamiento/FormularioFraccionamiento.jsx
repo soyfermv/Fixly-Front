@@ -1,7 +1,10 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect, useRef } from "react";
 import { Save, Building2, Pencil, ImagePlus, Loader2, Trash2, X } from "lucide-react";
 import { getFraccionamiento, updateFraccionamiento, getCodigosPostales, subirImagenFraccionamiento, eliminarImagenFraccionamiento } from "../../services/authServiceTemp";
+import StripeConnect from "./StripeConnect";
 import FeatureGate from "../FeatureGate";
+import { confirmMessage } from '../../Utils/systemMessages';
 import imagenDefaultFraccionamiento from "../../assets/imagen-default/imagen-default-fraccionamiento.png";
 
 const Fraccionamiento = ({ onGuardar, isModal = false }) => {
@@ -86,6 +89,12 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    if (name === 'telefono_contacto' || name === 'telefono_emergencia') {
+      const digitos = value.replace(/\D/g, '');
+      const nacional = digitos.length === 12 && digitos.startsWith('52') ? digitos.slice(2) : digitos;
+      setForm(prev => ({ ...prev, [name]: nacional.slice(0, 10) }));
+      return;
+    }
     if (name === 'codigo_postal') {
       const cp = value.replace(/\D/g, '').slice(0, 5);
       if (cp === form.codigo_postal) return;
@@ -135,7 +144,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
       setImagenPreview(null);
       setImagenFile(null);
       setMensaje("Imagen actualizada correctamente");
-    } catch (err) {
+    } catch {
       setMensaje("Error al subir la imagen");
     } finally {
       setSubiendoImagen(false);
@@ -143,7 +152,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
   };
 
   const handleEliminarImagen = async () => {
-    if (!confirm("¿Estás seguro de eliminar la imagen del fraccionamiento?")) return;
+    if (!await confirmMessage("¿Estás seguro de eliminar la imagen del fraccionamiento?", { title: 'Eliminar imagen' })) return;
     setEliminandoImagen(true);
     setMensaje("");
     try {
@@ -152,7 +161,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
       setImagenPreview(null);
       setImagenFile(null);
       setMensaje("Imagen eliminada correctamente");
-    } catch (err) {
+    } catch {
       setMensaje("Error al eliminar la imagen");
     } finally {
       setEliminandoImagen(false);
@@ -166,6 +175,14 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
   };
 
   const handleSave = async () => {
+    if (form.telefono_contacto && !/^[0-9]{10}$/.test(form.telefono_contacto)) {
+      setMensaje('Error: el teléfono de contacto debe tener 10 dígitos, sin +52.');
+      return;
+    }
+    if (form.telefono_emergencia && form.telefono_emergencia !== '911' && !/^[0-9]{10}$/.test(form.telefono_emergencia)) {
+      setMensaje('Error: el teléfono de emergencia debe tener 10 dígitos, o ser 911.');
+      return;
+    }
     setLoading(true);
     setMensaje("");
     try {
@@ -173,7 +190,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
       setMensaje("Cambios guardados correctamente");
       setEditando(false);
       if (onGuardar) onGuardar();
-    } catch (err) {
+    } catch {
       setMensaje("Error al guardar los cambios");
     } finally {
       setLoading(false);
@@ -197,6 +214,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
   return (
     <div className="w-full p-6">
+      {!isModal && <StripeConnect />}
 
       {!isModal && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-5 mb-4 flex items-center gap-4">
@@ -324,7 +342,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
 
                     {imagenFile && (
                       <>
-                        <button
+                        <AsyncButton loadingLabel="Procesando..."
                           onClick={handleSubirImagen}
                           disabled={subiendoImagen}
                           className="flex items-center gap-1.5 bg-[#1632A6] hover:bg-[#1e40af] text-white px-3 py-1.5 rounded-full text-xs font-semibold transition shadow-sm disabled:opacity-70"
@@ -333,7 +351,7 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
                             ? <><Loader2 size={12} className="animate-spin" /> Subiendo...</>
                             : <><Save size={12} /> Guardar</>
                           }
-                        </button>
+                        </AsyncButton>
                         <button
                           onClick={handleCancelarImagen}
                           className="flex items-center gap-1 text-gray-400 hover:text-gray-600 text-xs font-medium transition"
@@ -443,8 +461,11 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
             <div>
               <label className={labelClass}>Teléfono de contacto</label>
               <input type="tel" name="telefono_contacto" value={form.telefono_contacto} onChange={handleChange}
-                disabled={!editando} placeholder="(999) 123-4567"
+                inputMode="numeric" autoComplete="tel-national"
+                aria-describedby="fracc-contacto-ayuda"
+                disabled={!editando} placeholder="9991234567"
                 className={inputClass(!editando)} />
+              <p id="fracc-contacto-ayuda" className="text-xs text-gray-500 mt-1 ml-1">10 dígitos, sin +52 · {String(form.telefono_contacto).length}/10</p>
             </div>
             <div>
               <label className={labelClass}>Correo electrónico</label>
@@ -462,10 +483,11 @@ const Fraccionamiento = ({ onGuardar, isModal = false }) => {
             <div>
               <label className={labelClass}>Teléfono de emergencia</label>
               <input type="tel" name="telefono_emergencia" value={form.telefono_emergencia} onChange={handleChange}
-                disabled={!editando} placeholder="(999) 911-0000"
+                inputMode="numeric" aria-describedby="fracc-emergencia-ayuda"
+                disabled={!editando} placeholder="9991234567 o 911"
                 className={inputClass(!editando)} />
-              <p className="text-xs text-gray-400 mt-1 ml-1">
-                Este número se usará en el botón de pánico de los residentes.
+              <p id="fracc-emergencia-ayuda" className="text-xs text-gray-500 mt-1 ml-1">
+                10 dígitos, sin +52, o 911. Se usará en el botón de pánico de los residentes.
               </p>
             </div>
           </div>

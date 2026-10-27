@@ -1,5 +1,5 @@
 // src/components/FeatureGate.jsx
-import { usePlan } from '../context/PlanContext';
+import { usePlan } from '../context/usePlan';
 
 const FeatureGate = ({ feature, limite, actual, children, fallback = null, showLocked = false }) => {
     const { hasFeature, withinLimit } = usePlan();

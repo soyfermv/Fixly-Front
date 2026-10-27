@@ -1,3 +1,4 @@
+import AsyncButton from "./AsyncButton";
 import React, { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Menu } from "lucide-react";
@@ -8,13 +9,25 @@ import IconFraccionamientos from "../assets/Carpeta-icons/icon-fraccionamiento.p
 import IconOperacion from "../assets/Carpeta-icons/icon-operacion.png";
 import IconReportes from "../assets/Carpeta-icons/icon-reportes.png";
 import MenuDesplegable from "./MenuDesplegable";
-import { logoutService } from "../services/authServiceTemp";
+import { logoutService, getPerfil } from "../services/authServiceTemp";
+import AdminPhotoModal from './AdminPhotoModal';
+import { syncOwnProfile } from '../Utils/profileSession';
 import { getInicialNombre } from "../helpers/helpers";
 import NotificacionesCampana from "./Residente/View/Notificaciones/NotificacionesCampana";
-import { usePlan } from "../context/PlanContext";
+import { usePlan } from "../context/usePlan";
 import { precioPlan } from '../services/suscripcion';
+import PushNotificationsButton from "./PushNotificationsButton";
+import InstallPWAFloatingBanner from "./Residente/InstallPWAFloatingBanner";
 import SeleccionarPlanModal from "./ViewPlanes/SeleccionarPlanModal";
 
+
+const menuMap = {
+    admin: ["/usuarios", "/roles", "/status", "/acciones", "/permisos"],
+    fracc: ["/residentes", "/lotes"],
+    operacion: ["/bitacora", "/avisos"],
+    reportes: ["/reportes"],
+    finanzas: ["/pagos", "/concepto/pagos", "/cargo/pago"],
+  };
 
 const DashboardLayout = () => {
   const navigate = useNavigate();
@@ -24,6 +37,7 @@ const DashboardLayout = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isPhotoOpen, setIsPhotoOpen] = useState(false);
   const [isPlanOpen, setIsPlanOpen] = useState(false);
 
   const { limpiarPlan, plan } = usePlan();
@@ -36,13 +50,15 @@ const DashboardLayout = () => {
 
   }, []);
 
-  const menuMap = {
-    admin: ["/usuarios", "/roles", "/status", "/acciones", "/permisos"],
-    fracc: ["/residentes", "/lotes"],
-    operacion: ["/bitacora", "/avisos"],
-    reportes: ["/reportes"],
-    finanzas: ["/pagos", "/concepto/pagos", "/cargo/pago"],
-  };
+  useEffect(() => {
+    const update = event => setUser(event.detail);
+    window.addEventListener('profile-updated', update);
+    let active = true;
+    getPerfil().then(({ data }) => { if (active) syncOwnProfile(data); }).catch(() => {});
+    return () => { active = false; window.removeEventListener('profile-updated', update); };
+  }, []);
+
+
 
   useEffect(() => {
     const path = location.pathname;
@@ -204,6 +220,7 @@ const DashboardLayout = () => {
   </div>
 )}
 
+            <PushNotificationsButton />
             <NotificacionesCampana
               rutasTipo={{ reporte: "/reportes", aviso: "/home", pago: "/concepto/pagos" }}
               etiquetasBoton={{ reporte: "Ver reportes →", aviso: "Ver avisos →", pago: "Ver pagos →" }}
@@ -215,7 +232,7 @@ const DashboardLayout = () => {
                 className="flex items-center gap-3 bg-gray-50 hover:bg-gray-100 p-1.5 pr-4 rounded-full cursor-pointer"
               >
                 <div className="w-10 h-10 text-sm flex items-center justify-center rounded-full bg-[#1632A6] text-white font-bold">
-                  {getInicialNombre(user?.nombre)}
+                  {user?.foto_perfil ? <img src={user.foto_perfil} alt="Mi perfil" className="h-full w-full rounded-full object-cover" /> : getInicialNombre(user?.nombre)}
                 </div>
                 <span className="hidden sm:inline font-bold text-gray-700 text-sm">
                   {user?.nombre} {user?.apellido_paterno}
@@ -226,7 +243,7 @@ const DashboardLayout = () => {
                 <div className="absolute top-full right-0 mt-3 w-64 bg-white rounded-2xl shadow-2xl z-50">
                   <div className="p-6 text-center bg-gray-50 rounded-t-2xl">
                     <div className="w-16 h-16 text-2xl flex items-center justify-center rounded-full bg-[#1632A6] text-white font-bold mx-auto mb-3 border-4 border-white shadow-md">
-                      {getInicialNombre(user?.nombre)}
+                      {user?.foto_perfil ? <img src={user.foto_perfil} alt="Mi perfil" className="h-full w-full rounded-full object-cover" /> : getInicialNombre(user?.nombre)}
                     </div>
                     <h3 className="font-bold text-gray-800">
                       {user?.nombre} {user?.apellido_paterno} {user?.apellido_materno}
@@ -237,12 +254,13 @@ const DashboardLayout = () => {
                     </span>
                   </div>
                   <div className="p-4">
-                    <button
+                    <button onClick={() => { setIsProfileOpen(false); setIsPhotoOpen(true); }} className="mb-3 w-full rounded-full bg-blue-50 py-2 font-semibold text-[#1632A6] hover:bg-blue-100">Cambiar mi foto</button>
+                    <AsyncButton loadingLabel="Saliendo..."
                       onClick={handleLogout}
                       className="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded-full font-semibold transition-all"
                     >
                       Cerrar sesión
-                    </button>
+                    </AsyncButton>
                   </div>
                 </div>
               )}
@@ -252,12 +270,14 @@ const DashboardLayout = () => {
 
         <main className="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-100">
           <div className="max-w-[1600px] mx-auto min-h-full">
-            <Outlet />
+            <InstallPWAFloatingBanner />
+          <Outlet />
           </div>
         </main>
       </div>
 
       {/* Modal del plan */}
+      {isPhotoOpen && <AdminPhotoModal user={user} onClose={() => setIsPhotoOpen(false)} />}
       <SeleccionarPlanModal
         isOpen={isPlanOpen}
         onClose={() => setIsPlanOpen(false)}

@@ -1,6 +1,8 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect } from 'react';
 import { X, FileText, Save } from 'lucide-react';
 import { getFraccionamiento } from '../../services/authServiceTemp';
+import { showMessage } from '../../Utils/systemMessages';
 
 const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
     const isEdit = mode === 'edit';
@@ -57,10 +59,10 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
     const handleSave = () => {
         const diaCobro = form.dia_cobro === '' ? 1 : Number(form.dia_cobro);
         if (!Number.isInteger(diaCobro) || diaCobro < 1 || diaCobro > 31) {
-            window.alert('El día de cobro debe estar entre 1 y 31.');
+            showMessage('El día de cobro debe estar entre 1 y 31.');
             return;
         }
-        onSave({ ...form, dia_cobro: diaCobro });
+        return onSave({ ...form, dia_cobro: diaCobro });
     };
 
     if (!isOpen) return null;
@@ -205,12 +207,12 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                         </p>
                     </div>
 
-                    <button
+                    <AsyncButton loadingLabel="Guardando..."
                         onClick={handleSave}
                         className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
                     >
                         {isEdit ? 'Actualizar Concepto' : 'Registrar Concepto'} <Save size={18} />
-                    </button>
+                    </AsyncButton>
                 </div>
             </div>
         </div>

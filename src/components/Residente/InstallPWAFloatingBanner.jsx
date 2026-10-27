@@ -1,4 +1,6 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect } from "react";
+import { pendingInstallPrompt, clearInstallPrompt } from "../../Utils/pwaInstall";
 import { Download, X } from "lucide-react";
 
 export default function InstallPWAFloatingBanner() {
@@ -6,33 +8,29 @@ export default function InstallPWAFloatingBanner() {
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
-    const handleBeforeInstallPrompt = (e) => {
-      // Previene el banner por defecto del navegador
-      e.preventDefault();
-      // Guarda el evento para ejecutarlo desde nuestro botón
-      setDeferredPrompt(e);
-      // Muestra la ventana emergente
-      setShowBanner(true);
+    const refresh = () => {
+      setDeferredPrompt(pendingInstallPrompt());
+      const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+      setShowBanner(!installed && Boolean(pendingInstallPrompt()));
     };
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-    };
+    refresh();
+    window.addEventListener('fixly-install-ready', refresh);
+    return () => window.removeEventListener('fixly-install-ready', refresh);
   }, []);
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;
 
     // Lanza la ventana emergente nativa del sistema operativo/navegador
-    deferredPrompt.prompt();
+    await deferredPrompt.prompt();
 
     const { outcome } = await deferredPrompt.userChoice;
     if (outcome === "accepted") {
       setShowBanner(false);
     }
+    clearInstallPrompt();
     setDeferredPrompt(null);
+    setShowBanner(false);
   };
 
   if (!showBanner) return null;
@@ -66,12 +64,12 @@ export default function InstallPWAFloatingBanner() {
         </div>
 
         {/* Botón de Acción */}
-        <button
+        <AsyncButton loadingLabel="Instalando..."
           onClick={handleInstallClick}
           className="bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-blue-600/30 transition-all whitespace-nowrap"
         >
           Instalar
-        </button>
+        </AsyncButton>
 
       </div>
     </div>

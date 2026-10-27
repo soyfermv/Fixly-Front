@@ -1,8 +1,9 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect } from 'react';
 import { X, ShieldCheck, Save } from 'lucide-react';
 import { getModulos } from '../../services/authServiceTemp';
 
-const PermisoFormModal = ({ isOpen, onClose, onSave }) => {
+const PermisoFormContent = ({ isOpen, onClose, onSave }) => {
   const [form, setForm]       = useState({ nombre: '', clave: '', id_modulo: '' });
   const [errors, setErrors]   = useState({});
   const [modulos, setModulos] = useState([]);
@@ -20,12 +21,7 @@ const PermisoFormModal = ({ isOpen, onClose, onSave }) => {
     if (isOpen) fetchModulos();
   }, [isOpen]);
 
-  useEffect(() => {
-    if (isOpen) {
-      setForm({ nombre: '', clave: '', id_modulo: '' });
-      setErrors({});
-    }
-  }, [isOpen]);
+
 
   if (!isOpen) return null;
 
@@ -67,7 +63,7 @@ const PermisoFormModal = ({ isOpen, onClose, onSave }) => {
   const handleSave = () => {
     const newErrors = validate();
     if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
-    onSave(form);
+    return onSave(form);
   };
 
   const inputClass = (field) =>
@@ -142,16 +138,18 @@ const PermisoFormModal = ({ isOpen, onClose, onSave }) => {
             </div>
           </div>
 
-          <button
+          <AsyncButton loadingLabel="Guardando..."
             onClick={handleSave}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2 border-0 cursor-pointer"
           >
             Guardar Permiso <Save size={18} />
-          </button>
+          </AsyncButton>
         </div>
       </div>
     </div>
   );
 };
 
-export default PermisoFormModal;
+export default function PermisoFormModal(props) {
+  return props.isOpen ? <PermisoFormContent {...props} /> : null;
+}

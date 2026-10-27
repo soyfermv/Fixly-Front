@@ -1,7 +1,8 @@
 import React from 'react';
-import { AlertTriangle, Trash2 } from 'lucide-react';
+import { AlertTriangle, Trash2, Loader2 } from 'lucide-react';
+import AsyncButton from '../AsyncButton';
 
-const ConfirmDeleteModal = ({ isOpen, onClose, onConfirm, userName }) => {
+const ConfirmDeleteModal = ({ isOpen, onClose, onConfirm, userName, error, loading = false }) => {
   if (!isOpen) return null;
 
   return (
@@ -16,19 +17,23 @@ const ConfirmDeleteModal = ({ isOpen, onClose, onConfirm, userName }) => {
           Estás a punto de eliminar a <span className="font-bold text-gray-700">{userName}</span>. Esta acción no se puede deshacer.
         </p>
 
+        {error && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         <div className="flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 py-3 rounded-2xl font-bold transition-all"
+            disabled={loading}
+            className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 py-3 rounded-2xl font-bold transition-all"
           >
             Cancelar
           </button>
-          <button
+          <AsyncButton loadingLabel="Eliminando..."
             onClick={onConfirm}
+            disabled={loading}
+            aria-busy={loading}
             className="flex-1 bg-red-500 hover:bg-red-600 text-white py-3 rounded-2xl font-bold transition-all shadow-md flex items-center justify-center gap-2"
           >
-            Eliminar <Trash2 size={18} />
-          </button>
+            {loading ? <>Eliminando… <Loader2 size={18} className="animate-spin" /></> : <>Eliminar <Trash2 size={18} /></>}
+          </AsyncButton>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { X, FilePlus, Save } from "lucide-react";
+import AsyncButton from "../AsyncButton";
+import React, { useState, useEffect, useMemo } from "react";
+import { X, FilePlus, Save, Loader2 } from "lucide-react";
 import { getTiposReporte } from "../../services/authServiceTemp";
 import { STORAGE_URL } from "../../config/index";
 
@@ -11,24 +12,23 @@ const validarImagen = (archivo) => {
   return null;
 };
 
-const ReporteFormModal = ({
+const ReporteFormContent = ({
   isOpen,
   onClose,
   onSave,
   mode = "add",
   initialData,
-  lotes = []
+  lotes = [], error = '', saving = false
 }) => {
   const [tiposReporte, setTiposReporte] = useState([]);
   const [errorImagen, setErrorImagen] = useState("");
-  const [form, setForm] = useState({
-    titulo: "",
-    descripcion: "",
-    id_lote: "",
-    id_tipo_reporte: "",
-    estatus: "abierto",
-    imagen: null
-  });
+  const [form, setForm] = useState(() => ({
+    titulo: initialData?.titulo || '', descripcion: initialData?.descripcion || '',
+    ubicacion: initialData?.ubicacion || '', id_lote: initialData?.id_lote || '',
+    id_tipo_reporte: initialData?.id_tipo_reporte || '', estatus: initialData?.estatus || 'abierto', imagen: null,
+  }));
+  const imagenPreview = useMemo(() => form.imagen ? URL.createObjectURL(form.imagen) : null, [form.imagen]);
+  useEffect(() => () => { if (imagenPreview) URL.revokeObjectURL(imagenPreview); }, [imagenPreview]);
 
   useEffect(() => {
     const fetchTipos = async () => {
@@ -41,20 +41,6 @@ const ReporteFormModal = ({
     };
     if (isOpen) fetchTipos();
   }, [isOpen]);
-
-  useEffect(() => {
-    if (isOpen) {
-      setForm({
-        titulo: initialData?.titulo || "",
-        descripcion: initialData?.descripcion || "",
-        id_lote: initialData?.id_lote || "",
-        id_tipo_reporte: initialData?.id_tipo_reporte || "",
-        estatus: initialData?.estatus || "abierto",
-        imagen: null
-      });
-      setErrorImagen("");
-    }
-  }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
@@ -80,6 +66,8 @@ const ReporteFormModal = ({
     const formData = new FormData();
     formData.append("titulo", form.titulo);
     formData.append("descripcion", form.descripcion);
+    if (mode === 'add') formData.append('categoria', 'fraccionamiento');
+    if (form.ubicacion) formData.append('ubicacion', form.ubicacion);
     formData.append("id_lote", form.id_lote);
     formData.append("id_tipo_reporte", form.id_tipo_reporte);
     formData.append("estatus", form.estatus);
@@ -89,12 +77,8 @@ const ReporteFormModal = ({
       formData.append("imagen", form.imagen);
     }
 
-    onSave(formData);
+    return onSave(formData);
   };
-
-  const imagenPreview = form.imagen
-    ? URL.createObjectURL(form.imagen)
-    : null;
 
   const isEdit = mode === "edit";
   const inputClass = "w-full bg-gray-50 border border-gray-200 py-3 px-5 rounded-2xl outline-none focus:ring-2 focus:ring-blue-100 mt-1";
@@ -119,6 +103,8 @@ const ReporteFormModal = ({
           </div>
 
           <div className="space-y-4">
+            {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
+            <div><label className={labelClass}>¿Dónde está la falla?</label><input name="ubicacion" value={form.ubicacion} onChange={handleChange} className={inputClass} maxLength={300} placeholder="Ej. Entrada principal, junto a la caseta" /></div>
             <div>
               <label className={labelClass}>Título</label>
               <input
@@ -143,7 +129,7 @@ const ReporteFormModal = ({
             </div>
 
             <div>
-              <label className={labelClass}>Tipo de reporte (Categoría)</label>
+              <label className={labelClass}>{isEdit && !initialData?.categoria ? 'Tipo de reporte anterior' : 'Tipo de falla (opcional)'}</label>
               <select
                 name="id_tipo_reporte"
                 value={form.id_tipo_reporte}
@@ -153,11 +139,11 @@ const ReporteFormModal = ({
                 <option value="">Seleccionar tipo...</option>
                 {tiposReporte.map(t => (
                   <option key={t.id} value={t.id}>
-                    {t.nombre} — Comisión: ${t.comision}
+                    {t.nombre}{isEdit && !initialData?.categoria ? ` — Comisión: $${t.comision}` : ''}
                   </option>
                 ))}
               </select>
-              {form.id_tipo_reporte && (
+              {isEdit && !initialData?.categoria && form.id_tipo_reporte && (
                 <p className="text-xs text-blue-500 mt-1 ml-2">
                   Vence en {tiposReporte.find(t => t.id == form.id_tipo_reporte)?.dias_vencimiento} días al resolverse
                 </p>
@@ -165,7 +151,7 @@ const ReporteFormModal = ({
             </div>
 
             <div>
-              <label className={labelClass}>Ubicación (Lote)</label>
+              <label className={labelClass}>Lote relacionado (opcional)</label>
               <select
                 name="id_lote"
                 value={form.id_lote}
@@ -191,7 +177,7 @@ const ReporteFormModal = ({
               >
                 <option value="abierto">Abierto</option>
                 <option value="en_proceso">En proceso</option>
-                <option value="resuelto">Resuelto (Generará cargo)</option>
+                <option value="resuelto">{isEdit && !initialData?.categoria ? 'Resuelto (reglas anteriores)' : 'Resuelto (sin cargo individual)'}</option>
                 <option value="cerrado">Cerrado</option>
                 <option value="cancelado">Cancelado</option>
               </select>
@@ -244,17 +230,19 @@ const ReporteFormModal = ({
             </div>
           </div>
 
-          <button
+          <AsyncButton loadingLabel="Guardando..."
             onClick={handleSubmit}
-            className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
+            disabled={saving || !!errorImagen}
+            aria-busy={saving}
+            className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
-            {isEdit ? "Actualizar Reporte" : "Guardar Reporte"}
-            <Save size={18} />
-          </button>
+            {saving ? 'Guardando…' : isEdit ? "Actualizar Reporte" : "Guardar Reporte"}
+            {saving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
+          </AsyncButton>
         </div>
       </div>
     </div>
   );
 };
 
-export default ReporteFormModal;
+export default function ReporteFormModal(props) { return props.isOpen ? <ReporteFormContent key={String(props.initialData?.id || 'nuevo') + props.mode} {...props} /> : null; }

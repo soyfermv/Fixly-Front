@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { X, MapPin, SkipForward } from "lucide-react";
+import { showMessage } from '../../Utils/systemMessages';
 import { getFraccionamiento, updateLoteCoordenadas,getLotes } from "../../services/authServiceTemp";
 
 // ─── MAIN ────────────────────────────────────────────────────
@@ -53,7 +54,7 @@ export default function PlanoPickerModal({ isOpen, lote, onClose, onSaved }) {
         })
         .catch(() => setSinPlano(true))
         .finally(() => setLoadingPlano(false));
-    }, [isOpen]);
+    }, [isOpen, lote?.id]);
 
   const handleImageClick = (e) => {
     const rect = imgRef.current.getBoundingClientRect();
@@ -70,7 +71,7 @@ export default function PlanoPickerModal({ isOpen, lote, onClose, onSaved }) {
       onSaved();
     } catch (error) {
       console.error("Error guardando coordenadas:", error);
-      alert("No se pudo guardar la ubicación. Intenta de nuevo.");
+      showMessage("No se pudo guardar la ubicación. Intenta de nuevo.", { title: 'Error al guardar', variant: 'error' });
     } finally {
       setSaving(false);
     }

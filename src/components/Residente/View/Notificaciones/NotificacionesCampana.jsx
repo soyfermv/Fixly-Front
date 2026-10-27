@@ -1,11 +1,17 @@
+import AsyncButton from "../../../AsyncButton";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Bell, CheckCheck, X, ClipboardList, CreditCard, Megaphone, Loader2 } from "lucide-react";
+import { Bell, CheckCheck, X, ClipboardList, CreditCard, Megaphone, Loader2, House, Building2, Trash2 } from "lucide-react";
 import { sileo, Toaster } from "sileo";
 import "sileo/styles.css";
 import { useNavigate } from "react-router-dom";
-import { getNotificaciones, marcarNotificacionLeida, marcarTodasLeidas } from "../../../../services/authServiceTemp";
+import { getNotificaciones, marcarNotificacionLeida, marcarTodasLeidas, limpiarHistorialNotificaciones } from "../../../../services/authServiceTemp";
+
+import ResidentDialog from '../ResidentDialog';
+import ResidentActionButton from '../ResidentActionButton';
 
 const POLLING_INTERVAL = 5_000;
+const destino = (n, rutas) => n.tipo === 'reporte' && /^\/(?:residente\/)?reportes\?/.test(n.url || '') ? n.url : rutas[n.tipo] ?? '/home';
+const categoriaReporte = n => n.categoriaReporte === 'domicilio' ? 'Ayuda a domicilio' : n.categoriaReporte === 'fraccionamiento' ? 'Fraccionamiento' : n.idReporte ? 'Reporte anterior' : null;
 
 
 async function fetchNotificaciones() {
@@ -21,22 +27,25 @@ async function marcarTodasLeidasAPI() {
   await marcarTodasLeidas();
 }
 
-// Referencia global al navigate para usarlo dentro del hook
-const navigateRef = { current: null };
+
 
 function useNotificaciones(rutasTipo, etiquetasBoton) {
+  const navigate = useNavigate();
   const [notificaciones, setNotificaciones] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const prevIdsRef = useRef(new Set());
+  const clearedThroughRef = useRef(0);
+  const clearRunningRef = useRef(false);
+  const [limpiando, setLimpiando] = useState(false);
 
   const noLeidas = notificaciones.filter((n) => !n.leida).length;
 
   const lanzarToast = useCallback((n) => {
-    const ruta = rutasTipo[n.tipo] ?? "/home";
+    const ruta = destino(n, rutasTipo);
     const boton = {
-      title: etiquetasBoton[n.tipo] ?? "Ver →",
-      onClick: () => navigateRef.current?.(ruta),
+      title: categoriaReporte(n) ? 'Ver ' + categoriaReporte(n).toLowerCase() + ' →' : etiquetasBoton[n.tipo] ?? 'Ver →',
+      onClick: () => navigate(ruta),
     };
     const opts = {
       title: n.titulo,
@@ -54,14 +63,14 @@ function useNotificaciones(rutasTipo, etiquetasBoton) {
     } else {
       sileo.info(opts);
     }
-  }, []);
+  }, [rutasTipo, etiquetasBoton, navigate]);
 
   const cargar = useCallback(async (esPolling = false) => {
     try {
-      const data = await fetchNotificaciones();
+      const data = (await fetchNotificaciones()).filter(n => Number(n.id) > clearedThroughRef.current);
 
       if (esPolling) {
-        data.filter((n) => !prevIdsRef.current.has(n.id)).forEach((n) => lanzarToast(n, etiquetasBoton));
+        data.filter((n) => !prevIdsRef.current.has(n.id)).forEach((n) => lanzarToast(n));
       }
 
       prevIdsRef.current = new Set(data.map((n) => n.id));
@@ -90,7 +99,19 @@ function useNotificaciones(rutasTipo, etiquetasBoton) {
     setNotificaciones((prev) => prev.map((n) => ({ ...n, leida: true })));
   }, []);
 
-  return { notificaciones, noLeidas, cargando, error, marcarLeida, marcarTodasLeidas };
+  const limpiarHistorial = useCallback(async hastaId => {
+    if (clearRunningRef.current) return false;
+    clearRunningRef.current = true; setLimpiando(true);
+    try {
+      await limpiarHistorialNotificaciones(hastaId);
+      clearedThroughRef.current = Math.max(clearedThroughRef.current, hastaId);
+      setNotificaciones(prev => prev.filter(n => Number(n.id) > hastaId));
+      prevIdsRef.current = new Set([...prevIdsRef.current].filter(id => Number(id) > hastaId));
+      return true;
+    } finally { clearRunningRef.current = false; setLimpiando(false); }
+  }, []);
+
+  return { notificaciones, noLeidas, cargando, error, marcarLeida, marcarTodasLeidas, limpiarHistorial, limpiando };
 }
 
 function tiempoRelativo(fechaISO) {
@@ -118,18 +139,22 @@ const ETIQUETAS_ESTADO = {
 };
 
 function NotificacionItem({ notif, onMarcarLeida, onNavegar }) {
-  const Icono = ICONOS_TIPO[notif.tipo] ?? Bell;
+  const Icono = notif.tipo === 'reporte' && notif.categoriaReporte === 'domicilio' ? House : notif.tipo === 'reporte' && notif.categoriaReporte === 'fraccionamiento' ? Building2 : ICONOS_TIPO[notif.tipo] ?? Bell;
+  const [opening, setOpening] = useState(false);
   const colores = COLORES_TIPO[notif.tipo] ?? COLORES_TIPO.aviso;
   const estadoInfo = notif.estadoReporte ? ETIQUETAS_ESTADO[notif.estadoReporte] : null;
 
   const handleClick = async () => {
-    if (!notif.leida) await onMarcarLeida(notif.id);
-    onNavegar(notif.tipo);
+    if (opening) return;
+    setOpening(true);
+    try { if (!notif.leida) await onMarcarLeida(notif.id); }
+    catch { /* La navegación sigue disponible si falla marcar como leída. */ }
+    finally { setOpening(false); onNavegar(notif); }
   };
 
   return (
-    <div
-      className={`relative flex gap-3 px-4 py-3 transition-colors cursor-pointer
+    <button type="button" disabled={opening} aria-busy={opening}
+      className={`relative w-full text-left flex gap-3 px-4 py-3 transition-colors cursor-pointer
         ${!notif.leida ? "bg-blue-50/60 hover:bg-blue-50" : "hover:bg-gray-50"}`}
       onClick={handleClick}
     >
@@ -137,7 +162,7 @@ function NotificacionItem({ notif, onMarcarLeida, onNavegar }) {
         <span className="absolute left-2 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-blue-500" />
       )}
       <div className={`mt-0.5 flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${colores.bg}`}>
-        <Icono className={`w-4 h-4 ${colores.icon}`} />
+        {opening ? <Loader2 className="h-4 w-4 animate-spin text-blue-500" /> : <Icono className={`w-4 h-4 ${colores.icon}`} />}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
@@ -149,17 +174,18 @@ function NotificacionItem({ notif, onMarcarLeida, onNavegar }) {
           </span>
         </div>
         <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{notif.descripcion}</p>
+        {categoriaReporte(notif) && <span className="mr-2 mt-1.5 inline-block rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">{categoriaReporte(notif)}</span>}
         {estadoInfo && (
           <span className={`inline-block mt-1.5 text-xs px-2 py-0.5 rounded-full font-medium ${estadoInfo.color}`}>
             {estadoInfo.label}
           </span>
         )}
       </div>
-    </div>
+    </button>
   );
 }
 
-function NotificacionesPanel({ notificaciones, noLeidas, cargando, error, onMarcarLeida, onMarcarTodasLeidas, onCerrar, onNavegar }) {
+function NotificacionesPanel({ notificaciones, noLeidas, cargando, error, onMarcarLeida, onMarcarTodasLeidas, onCerrar, onNavegar, onLimpiar, limpiando }) {
   const panelRef = useRef(null);
 
   useEffect(() => {
@@ -187,12 +213,13 @@ function NotificacionesPanel({ notificaciones, noLeidas, cargando, error, onMarc
         </div>
         <div className="flex items-center gap-1">
           {noLeidas > 0 && (
-            <button onClick={onMarcarTodasLeidas} title="Marcar todas como leídas"
+            <AsyncButton loadingLabel="Actualizando..." onClick={onMarcarTodasLeidas} title="Marcar todas como leídas"
               className="p-1.5 rounded-lg text-gray-400 hover:text-blue-500 hover:bg-blue-50 transition-colors">
               <CheckCheck className="w-4 h-4" />
-            </button>
+            </AsyncButton>
           )}
-          <button onClick={onCerrar} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
+          <button type="button" onClick={onLimpiar} disabled={cargando || !notificaciones.length || limpiando} title="Limpiar historial" aria-label="Limpiar historial de notificaciones" className="cursor-pointer rounded-lg p-1.5 text-red-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40"><Trash2 className="h-4 w-4" /></button>
+          <button type="button" aria-label="Cerrar notificaciones" onClick={onCerrar} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -241,21 +268,46 @@ function NotificacionesPanel({ notificaciones, noLeidas, cargando, error, onMarc
 
   export default function NotificacionesCampana({ rutasTipo, etiquetasBoton }) {
   const [abierto, setAbierto] = useState(false);
+  const [confirmacion, setConfirmacion] = useState(null);
+  const [errorLimpieza, setErrorLimpieza] = useState('');
   const navigate = useNavigate();
 
-  // Guardamos navigate en la ref global para que el hook pueda usarlo
-  navigateRef.current = navigate;
 
-  const { notificaciones, noLeidas, cargando, error, marcarLeida, marcarTodasLeidas } =
+
+  const { notificaciones, noLeidas, cargando, error, marcarLeida, marcarTodasLeidas, limpiarHistorial, limpiando } =
     useNotificaciones(rutasTipo, etiquetasBoton);
-  const handleNavegar = (tipo) => {
+  const pedirLimpieza = () => {
+    if (!notificaciones.length || limpiando) return;
+    setConfirmacion(notificaciones.reduce((max, n) => Math.max(max, Number(n.id)), 0));
+    setErrorLimpieza(''); setAbierto(false);
+  };
+  const confirmarLimpieza = async () => {
+    if (!confirmacion || limpiando) return;
+    try {
+      if (await limpiarHistorial(confirmacion)) {
+        setConfirmacion(null);
+        sileo.success({ title: 'Historial de notificaciones eliminado' });
+      }
+    } catch (error) {
+      setErrorLimpieza(error.response?.data?.message || 'No se pudo borrar el historial. Vuelve a intentarlo.');
+    }
+  };
+  const handleNavegar = (notif) => {
     setAbierto(false);
-    navigate(rutasTipo[tipo] ?? "/home");
+    navigate(destino(notif, rutasTipo));
   };
 
   return (
     <>
       <Toaster position="top-center" theme="light" />
+      <ResidentDialog open={confirmacion !== null} busy={limpiando} onClose={() => setConfirmacion(null)} title="¿Limpiar tus notificaciones?">
+        <p className="text-sm leading-relaxed text-slate-600">Se eliminará el historial de notificaciones de tu cuenta. Tus reportes, pagos y recordatorios se conservan.</p>
+        {errorLimpieza && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{errorLimpieza}</p>}
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <ResidentActionButton disabled={limpiando} onClick={() => setConfirmacion(null)}>Cancelar</ResidentActionButton>
+          <ResidentActionButton tone="danger" icon={Trash2} loading={limpiando} onClick={confirmarLimpieza}>{limpiando ? 'Borrando…' : 'Borrar historial'}</ResidentActionButton>
+        </div>
+      </ResidentDialog>
 
       <div className="relative">
         <button
@@ -285,6 +337,8 @@ function NotificacionesPanel({ notificaciones, noLeidas, cargando, error, onMarc
             onMarcarTodasLeidas={marcarTodasLeidas}
             onCerrar={() => setAbierto(false)}
             onNavegar={handleNavegar}
+            onLimpiar={pedirLimpieza}
+            limpiando={limpiando}
           />
         )}
       </div>

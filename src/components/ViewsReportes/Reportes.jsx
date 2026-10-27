@@ -1,5 +1,6 @@
+import ListLoading from "../ListLoading";
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 // Servicios
 import {
   getReportes,
@@ -9,12 +10,18 @@ import {
   getLotes,
 } from "../../services/authServiceTemp";
 // Iconos y Componentes
-import { FilePlus, Pencil, Trash2, Eye, Search, Loader2 } from "lucide-react";
+import { FilePlus, Pencil, Trash2, Eye, Search, Building2, House, History } from "lucide-react";
 import ReporteFormModal from "./ReporteFormModal";
 import ConfirmDeleteModal from "../ViewsAdministracion/ConfirmDeleteModal";
 import Pagination from "../Paginacion";
+import { estadoSolicitud } from "../Residente/View/Reportes/solicitudesUtils";
+import "../Residente/View/Reportes/solicitudes.css";
 
-const Reportes = () => {
+const ReportesContenido = () => {
+  const [params, setParams] = useSearchParams();
+  const categoria = ['domicilio', 'fraccionamiento', 'anteriores'].includes(params.get('categoria')) ? params.get('categoria') : 'fraccionamiento';
+  const reporteSeleccionado = Number(params.get('reporte'));
+  const setCategoria = valor => setParams({ categoria: valor });
   const [reportes, setReportes] = useState([]);
   const [lotes, setLotes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,7 +30,11 @@ const Reportes = () => {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedReporte, setSelectedReporte] = useState(null);
   const [modalMode, setModalMode] = useState("add");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [paginaElegida, setCurrentPage] = useState(null);
+  const [busqueda, setBusqueda] = useState("");
+  const [estado, setEstado] = useState("todos");
+  const [formError, setFormError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
   const [reportesPerPage, setReportesPerPage] = useState(
     () => Number(localStorage.getItem("reportes_perPage")) || 5
   );
@@ -60,10 +71,16 @@ const Reportes = () => {
     }
   };
 
+  const filtrados = reportes.filter(r => (r.categoria || 'anteriores') === categoria)
+    .filter(r => estado === 'todos' || r.estatus === estado)
+    .filter(r => [r.titulo, r.ubicacion, r.usuario?.nombre, r.usuario?.apellido_paterno, (r.lote || r.lote_reportante)?.numero].some(v => String(v || '').toLowerCase().includes(busqueda.toLowerCase())));
+  const categorias = [{ id: 'fraccionamiento', label: 'Mantenimiento del fraccionamiento', icon: Building2 }, { id: 'domicilio', label: 'Ayuda a domicilio', icon: House }, ...(reportes.some(r => !r.categoria) ? [{ id: 'anteriores', label: 'Reportes anteriores', icon: History }] : [])];
+  const indiceSeleccionado = filtrados.findIndex(r => r.id === reporteSeleccionado);
+  const currentPage = paginaElegida ?? (indiceSeleccionado >= 0 ? Math.floor(indiceSeleccionado / reportesPerPage) + 1 : 1);
   const indexOfLast = currentPage * reportesPerPage;
   const indexOfFirst = indexOfLast - reportesPerPage;
-  const currentReportes = reportes.slice(indexOfFirst, indexOfLast);
-  const totalPages = Math.ceil(reportes.length / reportesPerPage);
+  const currentReportes = filtrados.slice(indexOfFirst, indexOfLast);
+  const totalPages = Math.ceil(filtrados.length / reportesPerPage);
 
   const handlePageSizeChange = (newSize) => {
     setReportesPerPage(newSize);
@@ -73,6 +90,8 @@ const Reportes = () => {
 
 
   const handleSave = async (formData) => {
+    if (isSaving) return;
+    setIsSaving(true); setFormError("");
     try {
       if (modalMode === "add") {
         await createReporte(formData);
@@ -82,8 +101,9 @@ const Reportes = () => {
       await fetchReportes();
       setIsFormOpen(false);
     } catch (error) {
-      console.log("ERROR COMPLETO:", error.response);
-      console.log("DETALLES:", error.response?.data?.errors);
+      setFormError(Object.values(error.response?.data?.errors || {}).flat()[0] || error.response?.data?.message || "No se pudo guardar el reporte.");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -97,8 +117,8 @@ const Reportes = () => {
     }
   };
 
-  const handleOpenAdd = () => { setModalMode("add"); setSelectedReporte(null); setIsFormOpen(true); };
-  const handleOpenEdit = (reporte) => { setModalMode("edit"); setSelectedReporte(reporte); setIsFormOpen(true); };
+  const handleOpenAdd = () => { setFormError(""); setModalMode("add"); setSelectedReporte(null); setIsFormOpen(true); };
+  const handleOpenEdit = (reporte) => { if (reporte.categoria === "domicilio") { navigate(`/reportes/seguimiento/${reporte.id}`); return; } setFormError(""); setModalMode("edit"); setSelectedReporte(reporte); setIsFormOpen(true); };
   const handleOpenDelete = (reporte) => { setSelectedReporte(reporte); setIsDeleteOpen(true); };
 
   const getStatusStyles = (estatus) => {
@@ -112,27 +132,20 @@ const Reportes = () => {
     }
   };
 
-  if (loading)
-    return (
-      <div className="w-full p-6 flex justify-center items-center min-h-screen bg-gray-100">
-        <p className="text-gray-400 text-lg">Cargando reportes...</p>
-      </div>
-    );
+  
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100">
-        {loading && (
-          <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center z-50 rounded-[2rem]">
-            <Loader2 className="animate-spin text-[#1632A6]" size={32} />
-            <span className="text-gray-500 font-medium mt-2">Cargando reportes...</span>
-          </div>
-        )}
+      <div aria-busy={loading} className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
+        {loading && <ListLoading overlay />}
+        
 
+        <h2 className="mb-6 text-2xl font-bold text-slate-800">Reportes y solicitudes</h2>
+        <nav className="solicitudes-tabs" aria-label="Categoría de solicitudes">{categorias.map(c => { const Icon = c.icon; return <button type="button" key={c.id} aria-pressed={categoria === c.id} onClick={() => { setCategoria(c.id); setCurrentPage(1); }}><Icon size={19} />{c.label}<span className="rounded-md bg-white/70 px-2 py-0.5 text-xs">{reportes.filter(r => (r.categoria || 'anteriores') === c.id).length}</span></button>; })}</nav>
         {/* Toolbar */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
-          <select className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-40 font-medium cursor-pointer text-sm md:text-base">
-            <option>Todos</option>
+          <select aria-label="Estado de la solicitud" value={estado} onChange={e => { setEstado(e.target.value); setCurrentPage(1); }} className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-40 font-medium cursor-pointer text-sm md:text-base">
+            <option value="todos">Todos los estados</option>
             <option>abierto</option>
             <option>en_proceso</option>
             <option>resuelto</option>
@@ -144,20 +157,19 @@ const Reportes = () => {
             <input
               type="text"
               className="w-full bg-gray-100 py-2 md:py-3 pl-10 pr-4 md:pr-6 rounded-2xl outline-none text-gray-600 placeholder-gray-400 text-sm md:text-base"
-              placeholder="Buscar reporte..."
+              aria-label="Buscar solicitud"
+              value={busqueda}
+              onChange={e => { setBusqueda(e.target.value); setCurrentPage(1); }}
+              placeholder="Buscar solicitud..."
             />
             <Search className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
           </div>
 
-          <button className="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 md:px-8 py-2 md:py-3 rounded-full font-semibold transition-colors text-sm md:text-base w-full md:w-auto">
-            Filtrar
-          </button>
-
           <button
             onClick={handleOpenAdd}
-            className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base w-full md:w-auto"
+            className="cursor-pointer flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg text-sm md:text-base w-full md:w-auto"
           >
-            <span className="whitespace-nowrap">Agregar reporte</span>
+            <span className="whitespace-nowrap">Reportar falla</span>
             <FilePlus size={18} />
           </button>
         </div>
@@ -173,20 +185,21 @@ const Reportes = () => {
               </tr>
             </thead>
             <tbody>
+              {!currentReportes.length && <tr><td colSpan={5} className="py-14 text-sm text-slate-400">No hay solicitudes en esta lista.</td></tr>}
               {currentReportes.map((reporte) => (
-                <tr key={reporte.id} className="bg-gray-50 transition-colors">
+                <tr key={reporte.id} aria-current={reporte.id === reporteSeleccionado ? "true" : undefined} className={reporte.id === reporteSeleccionado ? "bg-blue-50 ring-2 ring-blue-300 transition-colors" : "bg-gray-50 transition-colors"}>
                   <td className="py-5 px-6 font-semibold text-gray-700 text-center rounded-l-2xl whitespace-nowrap">
                     {reporte.titulo}
                   </td>
                   <td className="py-5 px-6 font-medium text-gray-600 text-center whitespace-nowrap">
-                    {reporte.lote ? `Mza ${reporte.lote.manzana} — Lote ${reporte.lote.numero}` : "—"}
+                    {(reporte.lote || reporte.lote_reportante) ? `${(reporte.lote || reporte.lote_reportante).manzana ? 'Mza ' + (reporte.lote || reporte.lote_reportante).manzana + ' — ' : ''}Lote ${(reporte.lote || reporte.lote_reportante).numero}` : "—"}
                   </td>
                   <td className="py-5 px-6 font-medium text-gray-600 text-center whitespace-nowrap">
                     {reporte.usuario ? `${reporte.usuario.nombre} ${reporte.usuario.apellido_paterno}` : "—"}
                   </td>
                   <td className="py-5 px-6 whitespace-nowrap text-center">
                     <span className={`px-6 py-2 rounded-full font-medium text-sm whitespace-nowrap inline-block ${getStatusStyles(reporte.estatus)}`}>
-                      {reporte.estatus}
+                      {estadoSolicitud(reporte, true)}
                     </span>
                   </td>
                   <td className="py-5 px-6 rounded-r-2xl whitespace-nowrap">
@@ -200,18 +213,18 @@ const Reportes = () => {
                       </button>
                       <button
                         onClick={() => handleOpenEdit(reporte)}
-                        title="Editar reporte"
+                        title={reporte.categoria === "domicilio" ? "Ver seguimiento del servicio" : "Editar reporte"}
                         className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-100 hover:bg-emerald-500 hover:text-white text-emerald-600 transition-all shadow-sm"
                       >
                         <Pencil size={16} />
                       </button>
-                      <button
+                      {!(reporte.comision_aceptada_at || reporte.tiene_cargo) && <button
                         onClick={() => handleOpenDelete(reporte)}
                         title="Eliminar reporte"
                         className="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 transition-all shadow-sm"
                       >
                         <Trash2 size={16} />
-                      </button>
+                      </button>}
                     </div>
                   </td>
                 </tr>
@@ -223,7 +236,7 @@ const Reportes = () => {
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
-          totalRecords={reportes.length}
+          totalRecords={filtrados.length}
           pageSize={reportesPerPage}
           onPageChange={setCurrentPage}
           onPageSizeChange={handlePageSizeChange}
@@ -233,7 +246,9 @@ const Reportes = () => {
       {/* Modales */}
       <ReporteFormModal
         isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
+        onClose={() => { if (!isSaving) setIsFormOpen(false); }}
+        error={formError}
+        saving={isSaving}
         mode={modalMode}
         initialData={selectedReporte}
         onSave={handleSave}
@@ -250,4 +265,7 @@ const Reportes = () => {
   );
 };
 
-export default Reportes;
+export default function Reportes() {
+  const [params] = useSearchParams();
+  return <ReportesContenido key={params.toString()} />;
+}

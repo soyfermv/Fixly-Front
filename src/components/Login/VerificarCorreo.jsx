@@ -1,3 +1,4 @@
+import AsyncButton from "../AsyncButton";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Mail, RefreshCw, CheckCircle } from "lucide-react";
@@ -24,7 +25,7 @@ const VerificarCorreo = () => {
     if (status === "invalido") {
       setMensaje("El enlace es inválido o ha expirado.");
     }
-  }, []);
+  }, [navigate, searchParams]);
 
   // Polling — pregunta cada 5 segundos si ya verificó
   useEffect(() => {
@@ -44,7 +45,7 @@ const VerificarCorreo = () => {
       }
     }, 5000);
     return () => clearInterval(interval);
-  }, [verificado]);
+  }, [verificado, navigate, token]);
 
   // Contador para reenviar
   useEffect(() => {
@@ -64,7 +65,7 @@ const VerificarCorreo = () => {
       );
       setMensaje("¡Correo reenviado! Revisa tu bandeja.");
       setSegundos(60);
-    } catch (err) {
+    } catch {
       setMensaje("Error al reenviar. Intenta de nuevo.");
     } finally {
       setReenviando(false);
@@ -121,7 +122,7 @@ const VerificarCorreo = () => {
               {mensaje}
             </p>
           )}
-          <button
+          <AsyncButton loadingLabel="Procesando..."
             onClick={handleReenviar}
             disabled={segundos > 0 || reenviando}
             className={`flex items-center gap-2 w-full justify-center py-3 rounded-xl text-base font-semibold transition mb-4
@@ -136,7 +137,7 @@ const VerificarCorreo = () => {
               : segundos > 0
               ? `Reenviar en ${segundos}s`
               : "Reenviar correo"}
-          </button>
+          </AsyncButton>
           <p className="text-sm text-gray-500">
             ¿Correo equivocado?{" "}
             <span

@@ -2,23 +2,13 @@ import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { X, UserPlus, Save } from 'lucide-react';
 import { getRoles } from '../../services/authServiceTemp';
+import { showMessage } from '../../Utils/systemMessages';
+import ProfilePhotoPicker from '../ProfilePhotoPicker';
+import AsyncButton from '../AsyncButton';
 
-const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-  const [form, setForm] = useState({
-    nombre: '', apellido_paterno: '', apellido_materno: '',
-    email: '', password: '', id_rol: '', telefono: '',
-  });
-  const [roles, setRoles] = useState([]);
-
-  // Cargar roles de la API
-  useEffect(() => {
-    getRoles().then(res => setRoles(res.data)).catch(console.error);
-  }, []);
-
-  // Llenar formulario al abrir modal
-  useEffect(() => {
-    if (isOpen) {
-      setForm({
+const UsuarioFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+  const [form, setForm] = useState(() => ({
+        activo: initialData?.activo ?? true,
         nombre:           initialData?.nombre           || '',
         apellido_paterno: initialData?.apellido_paterno || '',
         apellido_materno: initialData?.apellido_materno || '',
@@ -26,13 +16,21 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
         password:         '', // nunca pre-llenar password
         id_rol:           initialData?.id_rol           || '',
         telefono:         initialData?.telefono         || '',
-      });
-    }
-  }, [isOpen, initialData]);
+      }));
+  const [roles, setRoles] = useState([]);
+  const [photo, setPhoto] = useState(null);
+
+  // Cargar roles de la API
+  useEffect(() => {
+    getRoles().then(res => setRoles(res.data)).catch(console.error);
+  }, []);
+
+  // Llenar formulario al abrir modal
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    setForm(prev => ({ ...prev, [name]: e.target.type === 'checkbox' ? e.target.checked : value }));
   };
 
   const isEdit = mode === 'edit';
@@ -40,18 +38,25 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
   const handleSubmit = () => {
     // Validaciones frontend
     if (!form.nombre || !form.email || !form.id_rol) {
-      alert('Completa los campos obligatorios: Nombre, Email y Rol');
+      showMessage('Completa los campos obligatorios: Nombre, Email y Rol');
       return;
     }
     if (!isEdit && (!form.password || form.password.length < 8)) {
-      alert('Ingresa una contraseña de al menos 8 caracteres');
+      showMessage('Ingresa una contraseña de al menos 8 caracteres');
       return;
     }
 
     const data = { ...form };
     if (isEdit && !data.password) delete data.password;
 
-    onSave(data);
+    if (photo) {
+      const payload = new FormData();
+      Object.entries(data).forEach(([key, value]) => payload.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : value ?? ''));
+      payload.append('foto_perfil', photo);
+      return onSave(payload);
+    } else {
+      return onSave(data);
+    }
   };
 
   // ⚡ Si no está abierto, no renderizamos nada en el portal
@@ -72,7 +77,9 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
             <h3 className="text-2xl font-bold text-gray-800 tracking-tight uppercase">{isEdit ? 'Editar Usuario' : 'Agregar Usuario'}</h3>
           </div>
 
+          <ProfilePhotoPicker currentPhoto={initialData?.foto_perfil} file={photo} onChange={setPhoto} />
           <div className="space-y-4">
+            {isEdit && <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-700"><input type="checkbox" name="activo" checked={form.activo} onChange={handleChange} className="h-4 w-4 accent-blue-700" />Cuenta activa</label>}
             {/* Nombre */}
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase ml-2">Nombre</label>
@@ -132,9 +139,9 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
             </div>
           </div>
 
-          <button onClick={handleSubmit} className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2">
+          <AsyncButton loadingLabel="Guardando..." onClick={handleSubmit} className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2">
             {isEdit ? 'Actualizar Cambios' : 'Guardar Usuario'} <Save size={18} />
-          </button>
+          </AsyncButton>
         </div>
       </div>
     </div>,
@@ -142,4 +149,6 @@ const UsuarioFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }
   );
 };
 
-export default UsuarioFormModal;
+export default function UsuarioFormModal(props) {
+  return props.isOpen ? <UsuarioFormModalContent key={props.initialData?.id ?? props.mode ?? 'new'} {...props} /> : null;
+}

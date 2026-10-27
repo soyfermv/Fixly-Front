@@ -1,16 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, ShieldCheck, ImageIcon } from "lucide-react";
 import api from "../../../../services/Api";
-import { STORAGE_URL } from "../../../../config/index";
+import { categoriaSolicitud, estadoSolicitud } from './solicitudesUtils';
 
-const validarImagen = (archivo) => {
-  const MAX_SIZE = 2 * 1024 * 1024;
-  const TIPOS = ["image/jpeg", "image/png", "image/webp"];
-  if (!TIPOS.includes(archivo.type)) return "Solo JPG, PNG o WEBP";
-  if (archivo.size > MAX_SIZE) return "La imagen no puede superar 2MB";
-  return null;
-};
 const SeguimientoReporteResidente = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -19,8 +12,7 @@ const SeguimientoReporteResidente = () => {
   const [loading, setLoading] = useState(true);
   const [imagenAmpliada, setImagenAmpliada] = useState(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
+  const fetchData = useCallback(async () => {
       try {
         setLoading(true);
         const [resRepo, resSeg] = await Promise.all([
@@ -37,9 +29,8 @@ const SeguimientoReporteResidente = () => {
       } finally {
         setLoading(false);
       }
-    };
-    fetchData();
   }, [id]);
+  useEffect(() => { fetchData(); }, [fetchData]);
 
   const getStatusStyles = (estatus) => {
     const s = estatus?.toLowerCase().replace(/\s+/g, '_');
@@ -59,6 +50,8 @@ const SeguimientoReporteResidente = () => {
       <p className="text-gray-400 text-sm">Cargando historial...</p>
     </div>
   );
+
+  if (!reporte) return <div className="rounded-2xl bg-white p-8 text-center"><p className="mb-5 text-slate-500">Esta solicitud no está disponible o no se pudo cargar.</p><button type="button" className="cursor-pointer rounded-xl bg-blue-600 px-5 py-3 text-white" onClick={() => navigate('/residente/reportes')}>Volver a mis solicitudes</button></div>;
 
   const statusStyles = getStatusStyles(reporte?.estatus);
 
@@ -102,7 +95,7 @@ const SeguimientoReporteResidente = () => {
           <div className="flex justify-between items-start mb-6 gap-4">
             <div className="space-y-1 flex-1">
               <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest">
-                Ticket #{String(id).padStart(3, '0')}
+                {categoriaSolicitud(reporte?.categoria)} · Ticket #{String(id).padStart(3, '0')}
               </p>
               <h2 className="text-2xl font-bold text-gray-800 leading-tight">
                 {reporte?.titulo}
@@ -115,7 +108,7 @@ const SeguimientoReporteResidente = () => {
             </div>
             <div className="flex flex-col items-end gap-2">
               <span className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-wider ${statusStyles.badge}`}>
-                {reporte?.estatus?.replace('_', ' ')}
+                {estadoSolicitud(reporte)}
               </span>
               <p className="text-[10px] text-gray-400 font-bold">
                 {new Date(reporte?.fecha_reporte || reporte?.created_at).toLocaleDateString("es-MX", {
@@ -135,6 +128,8 @@ const SeguimientoReporteResidente = () => {
             </p>
           </div>
 
+          {reporte?.ubicacion && <p className="mt-4 text-sm text-slate-600"><strong>Ubicación:</strong> {reporte.ubicacion}</p>}
+          {reporte?.horario_preferido && <p className="mt-2 text-sm text-slate-600"><strong>Horario preferido:</strong> {reporte.horario_preferido}</p>}
           {/* Imagen del reporte */}
           {reporte?.imagen && (
             <div className="mt-4">
@@ -152,7 +147,6 @@ const SeguimientoReporteResidente = () => {
             </div>
           )}
         </div>
-
         {/* Seguimientos */}
         <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-gray-100">
           <h3 className="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2">

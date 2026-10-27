@@ -1,20 +1,16 @@
-import React, { useState, useEffect } from 'react'; // Se agregaron los hooks
+import AsyncButton from "../AsyncButton";
+import React, { useState } from 'react'; // Se agregaron los hooks
 import { X, Settings, Save } from 'lucide-react';
 
-const AccionFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-  if (!isOpen) return null;
+const AccionFormModalContent = ({ onClose, onSave, mode = 'add', initialData }) => {
 
   // 1. Estado local para manejar el input
-  const [form, setForm] = useState({ nombre: '' });
+  const [form, setForm] = useState(() => ({
+        nombre: initialData?.nombre || ''
+      }));
 
   // 2. Efecto para cargar los datos si es modo edición
-  useEffect(() => {
-    if (isOpen) {
-      setForm({
-        nombre: initialData?.nombre || ''
-      });
-    }
-  }, [isOpen, initialData]);
+
 
   // 3. Manejador de cambios en el input
   const handleChange = (e) => {
@@ -52,16 +48,18 @@ const AccionFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData })
             </div>
           </div>
 
-          <button
+          <AsyncButton loadingLabel="Guardando..."
             onClick={() => onSave(form)} // Ahora envía los datos recolectados
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {mode === 'edit' ? 'Actualizar Acción' : 'Guardar Acción'} <Save size={18} />
-          </button>
+          </AsyncButton>
         </div>
       </div>
     </div>
   );
 };
 
-export default AccionFormModal;
+export default function AccionFormModal(props) {
+  return props.isOpen ? <AccionFormModalContent key={props.initialData?.id ?? props.mode ?? 'new'} {...props} /> : null;
+}

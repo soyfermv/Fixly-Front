@@ -1,33 +1,33 @@
-import { createContext, useContext, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
-const PlanContext = createContext(null);
+import { PlanContext } from './usePlan';
+import { readPlan, savePlan } from '../Utils/planStorage';
 
 export function PlanProvider({ children }) {
     const [plan, setPlan] = useState(() => {
-        const stored = localStorage.getItem('plan');
-        return stored ? JSON.parse(stored) : null;
+        return readPlan(localStorage);
     });
 
     const inicializarPlan = useCallback((planData) => {
-        localStorage.setItem('plan', JSON.stringify(planData));
-        setPlan(planData);
+        setPlan(savePlan(localStorage, planData));
     }, []);
 
     const limpiarPlan = () => {
-        localStorage.removeItem('plan');
+        savePlan(localStorage, null);
         setPlan(null);
     };
 
     // Verifica si una feature boolean está habilitada
     const hasFeature = (key) => {
         if (!plan?.features) return false;
-        return plan.features[key] === 'true';
+        return plan.features[key] === 'true' || plan.features[key] === true;
     };
 
     // Obtiene el límite numérico de una feature
     const getLimit = (key) => {
         if (!plan?.features) return 0;
-        return parseInt(plan.features[key] ?? '0');
+        const limit = Number.parseInt(plan.features[key] ?? '0', 10);
+        return Number.isFinite(limit) ? limit : 0;
     };
 
     // Verifica si un valor actual está dentro del límite
@@ -55,10 +55,4 @@ export function PlanProvider({ children }) {
             {children}
         </PlanContext.Provider>
     );
-}
-
-export function usePlan() {
-    const context = useContext(PlanContext);
-    if (!context) throw new Error('usePlan debe usarse dentro de PlanProvider');
-    return context;
 }

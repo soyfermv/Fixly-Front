@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getPlanes } from '../../services/authServiceTemp';
 import { beneficiosPlan, getSuscripcion, precioPlan } from '../../services/suscripcion';
-import { usePlan } from '../../context/PlanContext';
+import { usePlan } from '../../context/usePlan';
 
 export default function CatalogoPlanes({ onClose }) {
   const navigate = useNavigate();

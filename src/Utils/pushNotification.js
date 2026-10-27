@@ -1,60 +1,33 @@
-import axios from 'axios';
+import api from '../services/Api';
 
-// Función para convertir la VAPID key de Base64 a Uint8Array (requerido por el navegador)
-function urlBase64ToUint8Array(base64String) {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding)
-    .replace(/-/g, '+')
-    .replace(/_/g, '/');
-
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
-
-export const subscribeToPushNotifications = async () => {
-  try {
-    // 1. Verificar soporte en el navegador
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-      console.warn('Las notificaciones Push no están soportadas en este navegador.');
-      return false;
-    }
-
-    // 2. Pedir permiso al usuario
-    const permission = await Notification.requestPermission();
-    if (permission !== 'granted') {
-      console.log('El usuario denegó los permisos de notificación.');
-      return false;
-    }
-
-    // 3. Obtener el Service Worker activo
-    const registration = await navigator.serviceWorker.ready;
-
-    // 4. Obtener la clave pública VAPID desde el backend
-    const { data } = await axios.get('/api/vapid-public-key');
-    const applicationServerKey = urlBase64ToUint8Array(data.publicKey);
-
-    // 5. Crear la suscripción Push en el navegador
-    let subscription = await registration.pushManager.getSubscription();
-    
-    if (!subscription) {
-      subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: applicationServerKey
-      });
-    }
-
-    // 6. Enviar la suscripción a Laravel
-    await axios.post('/api/push/subscribe', subscription);
-    console.log('Dispositivo suscrito a notificaciones WebPush con éxito.');
-    return true;
-
-  } catch (error) {
-    console.error('Error al suscribir a notificaciones push:', error);
-    return false;
-  }
+export const pushSupported = () => window.isSecureContext && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const keyBytes = (value) => Uint8Array.from(atob((value + '='.repeat((4 - value.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const registration = async () => {
+  const current = await navigator.serviceWorker.getRegistration();
+  if (!current) throw new Error('Las notificaciones están disponibles en la versión publicada de Fixly.');
+  if (current.active) return current;
+  return Promise.race([navigator.serviceWorker.ready, new Promise((_, reject) => setTimeout(() => reject(new Error('La aplicación aún se está preparando. Intenta nuevamente.')), 10000))]);
 };
+export async function subscribeToPushNotifications({ requestPermission = false } = {}) {
+  if (!pushSupported()) throw new Error('Este navegador no permite notificaciones. En iPhone instala Fixly en la pantalla de inicio.');
+  // Solicitar permiso ?nicamente desde una acción del usuario.
+  const permission = requestPermission && Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+  if (permission !== 'granted') throw new Error('Habilita las notificaciones para Fixly en los ajustes de tu navegador.');
+  const reg = await registration();
+  const { data } = await api.get('/vapid-public-key');
+  if (!data.publicKey) throw new Error('Las notificaciones todav?a no están configuradas.');
+  let subscription = await reg.pushManager.getSubscription();
+  if (!subscription) subscription = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(data.publicKey) });
+  await api.post('/push/subscribe', subscription.toJSON());
+  return true;
+}
+export async function unsubscribeFromPushNotifications() {
+  if (!pushSupported()) return;
+  const reg = await navigator.serviceWorker.getRegistration();
+  const subscription = await reg?.pushManager.getSubscription();
+  if (!subscription) return;
+  // Desactivar primero en el navegador evita avisos aunque falle la red.
+  const endpoint = subscription.endpoint;
+  await subscription.unsubscribe();
+  await api.post('/push/unsubscribe', { endpoint });
+}

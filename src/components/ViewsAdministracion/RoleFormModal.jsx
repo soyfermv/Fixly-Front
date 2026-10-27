@@ -1,19 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import AsyncButton from "../AsyncButton";
+import React, { useState } from 'react';
 import { X, UserCog, Save } from 'lucide-react';
 
-const RoleFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-  const [formData, setFormData] = useState({ nombre: '', descripcion: '' });
+const RoleFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+  const [formData, setFormData] = useState(() => ({
+        nombre:      initialData?.nombre      || '',
+        descripcion: initialData?.descripcion || '',
+      }));
 
-  useEffect(() => {
-    if (initialData) {
-      setFormData({
-        nombre:      initialData.nombre      || '',
-        descripcion: initialData.descripcion || '',
-      });
-    } else {
-      setFormData({ nombre: '', descripcion: '' });
-    }
-  }, [initialData]);
+
 
   if (!isOpen) return null;
 
@@ -66,16 +61,18 @@ const RoleFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
             </div>
           </div>
 
-          <button
+          <AsyncButton loadingLabel="Guardando..."
             onClick={() => onSave(formData)}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {mode === 'edit' ? 'Actualizar Rol' : 'Guardar Rol'} <Save size={18} />
-          </button>
+          </AsyncButton>
         </div>
       </div>
     </div>
   );
 };
 
-export default RoleFormModal;
+export default function RoleFormModal(props) {
+  return props.isOpen ? <RoleFormModalContent key={props.initialData?.id ?? props.mode ?? 'new'} {...props} /> : null;
+}

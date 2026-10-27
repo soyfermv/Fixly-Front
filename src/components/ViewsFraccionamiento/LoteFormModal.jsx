@@ -1,14 +1,16 @@
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect, useMemo } from 'react';
 import { X, Home, Save } from 'lucide-react';
 import { getEstatusLote } from '../../services/authServiceTemp';
 
-const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
-  const [form, setForm] = useState({
-    numero:        '',
-    manzana:       '',
-    coordenadas:   null,
-    id_statuslote: '',
-  });
+const LoteFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
+  const [form, setForm] = useState(() => ({
+        activo: initialData?.activo ?? true,
+        numero:        initialData?.numero        || '',
+        manzana:       initialData?.manzana       || '',
+        coordenadas:   null,
+        id_statuslote: initialData?.id_statuslote || '',
+      }));
 
   const [estatusLote, setEstatusLote] = useState([]);
 
@@ -18,16 +20,7 @@ const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
   }, []);
 
   // Actualizar formulario cuando se abra el modal o cambie initialData
-  useEffect(() => {
-    if (isOpen) {
-      setForm({
-        numero:        initialData?.numero        || '',
-        manzana:       initialData?.manzana       || '',
-        coordenadas:   null,
-        id_statuslote: initialData?.id_statuslote || '',
-      });
-    }
-  }, [isOpen, initialData]);
+
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -76,6 +69,7 @@ const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
           </div>
 
           <div className="space-y-4">
+            {isEdit && <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-700"><input type="checkbox" name="activo" checked={form.activo} onChange={handleChange} className="h-4 w-4 accent-blue-700" />Lote activo</label>}
 
             <div className="flex gap-4">
               <div className="flex-1">
@@ -109,16 +103,18 @@ const LoteFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
               </div>
             </div>
           </div>
-          <button
+          <AsyncButton loadingLabel="Guardando..."
             onClick={() => onSave(form)}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
           >
             {isEdit ? 'Actualizar Lote' : 'Guardar Lote'} <Save size={18} />
-          </button>
+          </AsyncButton>
         </div>
       </div>
     </div>
   );
 };
 
-export default LoteFormModal;
+export default function LoteFormModal(props) {
+  return props.isOpen ? <LoteFormModalContent key={props.initialData?.id ?? props.mode ?? 'new'} {...props} /> : null;
+}

@@ -1,5 +1,7 @@
+import ListLoading from "../ListLoading";
+import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect } from "react";
-import { Download, Search, Loader2 } from "lucide-react";
+import { Download, Search } from "lucide-react";
 
 import Pagination from "../Paginacion";
 import { getBitacoras } from "../../services/authServiceTemp";
@@ -48,20 +50,17 @@ const Bitacora = () => {
   */
 
   const handleDownloadPDF = () => {
-  generarPDFBitacora(logs, logs); 
+  return generarPDFBitacora(logs, logs);
 };
 
   // UI 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative">
+      <div aria-busy={loading} className="bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative relative min-h-[260px]">
+        {loading && <ListLoading overlay />}
 
         {/* Loading */}
-        {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-20 flex items-center justify-center rounded-[2rem]">
-            <Loader2 className="animate-spin text-[#1632A6]" size={40} />
-          </div>
-        )}
+        
 
         {/* Filtros */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
@@ -88,13 +87,13 @@ const Bitacora = () => {
             Filtrar
           </button>
 
-          <button
+          <AsyncButton loadingLabel="Generando..."
             onClick={handleDownloadPDF}
             className="flex items-center justify-center gap-2 bg-[#1632A6] hover:bg-[#1e40af] text-white px-8 py-3 rounded-full font-semibold transition-all shadow-lg text-sm w-full md:w-auto"
           >
             <span className="whitespace-nowrap">Descargar</span>
             <Download size={18} />
-          </button>
+          </AsyncButton>
         </div>
 
         {/* Tabla */}

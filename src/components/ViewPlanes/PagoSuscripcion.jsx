@@ -1,10 +1,11 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import AsyncButton from "../AsyncButton";
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CreditCard, Lock } from 'lucide-react';
 import { getPlanes } from '../../services/authServiceTemp';
 import { abrirPortal, contratarPlan, getSuscripcion, reconciliarSuscripcion, precioPlan } from '../../services/suscripcion';
 import MejoraPlan from './MejoraPlan';
-import { usePlan } from '../../context/PlanContext';
+import { usePlan } from '../../context/usePlan';
 
 const estados = {
   active: 'Activa', past_due: 'Pago pendiente', unpaid: 'Pago pendiente', canceled: 'Cancelada',
@@ -101,8 +102,8 @@ export default function PagoSuscripcion() {
             {!vigente && <p className="text-amber-200">No hay un periodo pagado vigente. Puedes actualizar tu tarjeta desde la administración de la suscripción.</p>}
           </> : <p>El plan gratuito no requiere tarjeta.</p>}
           <div className="flex flex-wrap gap-3">
-            {estado.puede_gestionar && <button disabled={enviando} onClick={() => abrir(abrirPortal)} className="rounded-xl bg-blue-600 px-5 py-3 disabled:opacity-50">Administrar suscripción</button>}
-            <button disabled={enviando} onClick={actualizar} className="rounded-xl border border-white/30 px-5 py-3 disabled:opacity-50">Actualizar estado</button>
+            {estado.puede_gestionar && <AsyncButton loadingLabel="Procesando..." disabled={enviando} onClick={() => abrir(abrirPortal)} className="rounded-xl bg-blue-600 px-5 py-3 disabled:opacity-50">Administrar suscripción</AsyncButton>}
+            <AsyncButton loadingLabel="Procesando..." disabled={enviando} onClick={actualizar} className="rounded-xl border border-white/30 px-5 py-3 disabled:opacity-50">Actualizar estado</AsyncButton>
           </div>
           <p className="text-sm text-gray-400">Desde la administración puedes actualizar tu tarjeta, consultar recibos y cancelar la renovación.</p>
         </section>}

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import AsyncButton from "../AsyncButton";
+import React, { useState, useEffect, useCallback } from 'react';
 import { X, DollarSign, Save, Loader2, AlertCircle } from 'lucide-react';
 import { getCargos, getCargo, getPagos } from '../../services/authServiceTemp';
 
@@ -17,6 +18,27 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
         usuario_info: '',
         concepto_info: ''
     });
+
+    const fetchCargos = useCallback(async () => {
+        setLoadingCargos(true);
+        try {
+            const [cargosRes, pagosRes] = await Promise.all([getCargos(), getPagos()]);
+            setPagos(Array.isArray(pagosRes.data) ? pagosRes.data : []);
+            const cargos = Array.isArray(cargosRes.data) ? cargosRes.data : [];
+            if (mode === 'edit' && initialData?.id_cargo) {
+                const cargoRes = await getCargo(initialData.id_cargo);
+                setCargoActual(cargoRes.data);
+            }
+            const pendientes = cargos.filter(c =>
+                c.activo !== false && c.activo !== 0 && ['pendiente', 'vencido'].includes(c.estatus?.toLowerCase())
+            );
+            setCargosPendientes(pendientes);
+        } catch (error) {
+            console.error("Error al cargar cargos:", error);
+        } finally {
+            setLoadingCargos(false);
+        }
+    }, [mode, initialData?.id_cargo]);
 
     useEffect(() => {
         if (isOpen) {
@@ -38,28 +60,7 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                 setCargoActual(null);
             }
         }
-    }, [isOpen, initialData, mode]);
-
-    const fetchCargos = async () => {
-        setLoadingCargos(true);
-        try {
-            const [cargosRes, pagosRes] = await Promise.all([getCargos(), getPagos()]);
-            setPagos(Array.isArray(pagosRes.data) ? pagosRes.data : []);
-            const cargos = Array.isArray(cargosRes.data) ? cargosRes.data : [];
-            if (mode === 'edit' && initialData?.id_cargo) {
-                const cargoRes = await getCargo(initialData.id_cargo);
-                setCargoActual(cargoRes.data);
-            }
-            const pendientes = cargos.filter(c =>
-                c.activo !== false && c.activo !== 0 && c.estatus?.toLowerCase() !== 'pagado'
-            );
-            setCargosPendientes(pendientes);
-        } catch (error) {
-            console.error("Error al cargar cargos:", error);
-        } finally {
-            setLoadingCargos(false);
-        }
-    };
+    }, [isOpen, initialData, mode, fetchCargos]);
 
     const handleCargoChange = (e) => {
         const id = e.target.value;
@@ -232,13 +233,13 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                         </div>
                     </div>
 
-                    <button
+                    <AsyncButton loadingLabel="Guardando..."
                         onClick={handleSubmit}
                         disabled={!form.id_cargo || !form.metodo_pago || pagoConfirmado}
                         className="w-full bg-[#1632A6] hover:bg-[#1e40af] disabled:bg-gray-300 text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
                     >
                         {pagoConfirmado ? 'Pago confirmado' : mode === 'edit' ? 'Actualizar Pago' : 'Registrar Pago'} <Save size={18} />
-                    </button>
+                    </AsyncButton>
                 </div>
             </div>
         </div>

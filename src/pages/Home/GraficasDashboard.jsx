@@ -173,7 +173,7 @@ export default function GraficasDashboard() {
 
   // Extraer datos del response
   const finanzas = data?.finanzas || [];
-  const reportes = data?.reportes || [];
+  const reportes = useMemo(() => data?.reportes || [], [data?.reportes]);
   const estadoReportes = data?.estadoReportes || [];
   const resumen = data?.resumen || {};
 

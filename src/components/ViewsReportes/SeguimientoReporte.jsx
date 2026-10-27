@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Plus, Send, Loader2 } from "lucide-react";
 import {
@@ -6,7 +6,7 @@ import {
   getSeguimientos,
   createSeguimiento,
 } from "../../services/authServiceTemp";
-import { STORAGE_URL } from "../../config/index";
+import { categoriaSolicitud } from '../Residente/View/Reportes/solicitudesUtils';
 
 const validarImagen = (archivo) => {
   const MAX_SIZE = 2 * 1024 * 1024;
@@ -30,12 +30,9 @@ const SeguimientoReporte = () => {
   const [preview, setPreview] = useState(null);
   const [errorImagen, setErrorImagen] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (id) fetchData();
-  }, [id]);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const [resReporte, resSeguimientos] = await Promise.all([
@@ -49,7 +46,9 @@ const SeguimientoReporte = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => { if (id) fetchData(); }, [id, fetchData]);
 
   const handleImagen = (e) => {
     const archivo = e.target.files[0];
@@ -68,7 +67,7 @@ const SeguimientoReporte = () => {
   const handleAgregarFase = async () => {
     if (!nuevoComentario.trim()) return;
     try {
-      setSaving(true);
+      setSaving(true); setError("");
       const fd = new FormData();
       fd.append("id_reporte", id);
       fd.append("comentario", nuevoComentario);
@@ -84,7 +83,7 @@ const SeguimientoReporte = () => {
       setShowForm(false);
       await fetchData();
     } catch (error) {
-      console.error("Error al guardar fase de seguimiento:", error);
+      setError(error.response?.data?.message || "No se pudo publicar la actualización.");
     } finally {
       setSaving(false);
     }
@@ -152,6 +151,10 @@ const SeguimientoReporte = () => {
         <h2 className="text-3xl font-bold text-gray-800">Seguimiento del Reporte</h2>
       </div>
 
+      <div className="mb-4"><span className={'solicitud-category ' + (reporte.categoria === 'domicilio' ? 'is-home' : '')}>{categoriaSolicitud(reporte.categoria)}</span></div>
+      {reporte.ubicacion && <p className="mb-3 text-sm text-slate-600"><strong>Ubicación:</strong> {reporte.ubicacion}</p>}
+      {reporte.horario_preferido && <p className="mb-4 text-sm text-slate-600"><strong>Horario preferido:</strong> {reporte.horario_preferido}</p>}
+      {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">{error}</p>}
       {/* Card Principal - Info del Reporte */}
       <div className="bg-white rounded-[2rem] p-6 md:p-8 shadow-xl border border-gray-100 mb-8">
         <div className="flex flex-col sm:flex-row justify-between items-start gap-6 mb-6">
@@ -233,7 +236,7 @@ const SeguimientoReporte = () => {
               >
                 <option value="abierto">Abierto</option>
                 <option value="en_proceso">En proceso</option>
-                <option value="resuelto">Resuelto (Generará cargo automático)</option>
+                <option value="resuelto">{reporte.categoria === "fraccionamiento" ? "Resuelto (sin cargo individual)" : reporte.categoria === "domicilio" ? "Resuelto (comisión aceptada en la solicitud)" : "Resuelto (reglas del reporte anterior)"}</option>
                 <option value="cerrado">Cerrado</option>
                 <option value="cancelado">Cancelado</option>
               </select>
