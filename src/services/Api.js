@@ -1,7 +1,9 @@
 import axios from "axios";
 
+const apiOrigin = import.meta.env.VITE_API_URL || 'https://fixly-back.onrender.com';
+
 const api = axios.create({
-  baseURL: import.meta.env.DEV ? '/api' : `${import.meta.env.VITE_API_URL}/api`,
+  baseURL: import.meta.env.DEV ? '/api' : `${apiOrigin.replace(/\/$/, '')}/api`,
 });
 
 api.interceptors.request.use((config) => {
