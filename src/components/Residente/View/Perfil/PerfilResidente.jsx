@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { User, Mail, Phone, MapPin, KeyRound, Save, Camera } from "lucide-react";
 import { getInicialNombre } from "../../../../helpers/helpers";
 import { getPerfil, updatePerfil } from "../../../../services/authServiceTemp";
+import { playSaveSound } from "../../../../Utils/sounds";
+import SoundPreferenceToggle from "../../../SoundPreferenceToggle";
 
 const PerfilResidente = () => {
   const [user, setUser] = useState(null);
@@ -66,6 +68,7 @@ const PerfilResidente = () => {
       return;
     }
 
+    playSaveSound();
     setLoading(true);
     setMensaje(null);
 
@@ -147,6 +150,8 @@ const PerfilResidente = () => {
             Residente
           </span>
         </div>
+
+        <SoundPreferenceToggle />
 
         {/* Mensaje */}
         {mensaje && (

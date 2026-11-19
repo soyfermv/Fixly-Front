@@ -5,6 +5,7 @@ import { getRoles } from '../../services/authServiceTemp';
 import { showMessage } from '../../Utils/systemMessages';
 import ProfilePhotoPicker from '../ProfilePhotoPicker';
 import AsyncButton from '../AsyncButton';
+import { playSaveSound } from '../../Utils/sounds';
 
 const UsuarioFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   const [form, setForm] = useState(() => ({
@@ -139,7 +140,7 @@ const UsuarioFormModalContent = ({ isOpen, onClose, onSave, mode = 'add', initia
             </div>
           </div>
 
-          <AsyncButton loadingLabel="Guardando..." onClick={handleSubmit} className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2">
+          <AsyncButton loadingLabel="Guardando..." onClick={() => { playSaveSound(); return handleSubmit(); }} data-no-save-sound className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2">
             {isEdit ? 'Actualizar Cambios' : 'Guardar Usuario'} <Save size={18} />
           </AsyncButton>
         </div>
