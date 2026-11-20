@@ -11,6 +11,7 @@ import NotificacionesCampana from "./View/Notificaciones/NotificacionesCampana";
 import InstallPWAFloatingBanner from "./InstallPWAFloatingBanner";
 import PushNotificationsButton from "../PushNotificationsButton";
 import ContactoModal from "./View/Contacto/ContactoModal";
+import SoundPreferenceToggle from "../SoundPreferenceToggle";
 
 const leerDatoGuardado = (key) => {
   try {
@@ -203,6 +204,8 @@ const ResidenteLayout = () => {
                     </div>
                     
                     <div className="p-2">
+                      <div className="px-2 pt-2 pb-1"><SoundPreferenceToggle compact /></div>
+                      <div className="border-t border-slate-100 my-1" />
                       <button
                         onClick={() => handleNavigation("/residente/perfil", "perfil")}
                         className="w-full flex items-center gap-3 px-4 py-3 text-slate-700 hover:bg-slate-50 rounded-lg transition text-left font-medium"

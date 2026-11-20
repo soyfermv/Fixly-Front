@@ -3,6 +3,7 @@ import { Building2, House, ArrowLeft, ArrowRight, Send, Camera, X, CheckCircle2 
 import api from '../../../../services/Api';
 import ResidentDialog from '../ResidentDialog';
 import ResidentActionButton from '../ResidentActionButton';
+import { playSaveSound } from '../../../../Utils/sounds';
 import './solicitudes.css';
 
 function SolicitudForm({ categoria, lote, onBack, onClose, onSubmit, setBusy }) {
@@ -51,6 +52,7 @@ function SolicitudForm({ categoria, lote, onBack, onClose, onSubmit, setBusy }) 
   };
   const guardar = async (aceptacion = null) => {
     if (saving) return;
+    playSaveSound();
     setSaving(true); setBusy(true); setError('');
     try {
       const data = new FormData();

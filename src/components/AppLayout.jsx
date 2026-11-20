@@ -19,6 +19,7 @@ import { precioPlan } from '../services/suscripcion';
 import PushNotificationsButton from "./PushNotificationsButton";
 import InstallPWAFloatingBanner from "./Residente/InstallPWAFloatingBanner";
 import SeleccionarPlanModal from "./ViewPlanes/SeleccionarPlanModal";
+import SoundPreferenceToggle from './SoundPreferenceToggle';
 
 
 const menuMap = {
@@ -255,6 +256,7 @@ const DashboardLayout = () => {
                   </div>
                   <div className="p-4">
                     <button onClick={() => { setIsProfileOpen(false); setIsPhotoOpen(true); }} className="mb-3 w-full rounded-full bg-blue-50 py-2 font-semibold text-[#1632A6] hover:bg-blue-100">Cambiar mi foto</button>
+                    <div className="mb-3"><SoundPreferenceToggle compact /></div>
                     <AsyncButton loadingLabel="Saliendo..."
                       onClick={handleLogout}
                       className="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded-full font-semibold transition-all"
