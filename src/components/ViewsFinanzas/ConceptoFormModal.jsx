@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { X, FileText, Save } from 'lucide-react';
 import { getFraccionamiento } from '../../services/authServiceTemp';
 import { showMessage } from '../../Utils/systemMessages';
+import { playSaveSound } from '../../Utils/sounds';
 
 const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
     const isEdit = mode === 'edit';
@@ -208,7 +209,7 @@ const ConceptoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData 
                     </div>
 
                     <AsyncButton loadingLabel="Guardando..."
-                        onClick={handleSave}
+                        onClick={() => { playSaveSound(); return handleSave(); }}
                         className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
                     >
                         {isEdit ? 'Actualizar Concepto' : 'Registrar Concepto'} <Save size={18} />

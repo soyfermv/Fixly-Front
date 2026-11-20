@@ -8,6 +8,7 @@ import {
 import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import api from "../../../../services/Api";
 import { getStripe } from "../../../../services/stripe";
+import { playPaymentSound } from "../../../../Utils/sounds";
 
 const CheckoutForm = ({ onSuccess, onCancel, beforeConfirm }) => {
   const stripe = useStripe();
@@ -44,6 +45,7 @@ const CheckoutForm = ({ onSuccess, onCancel, beforeConfirm }) => {
       if (paymentIntent?.status === "succeeded") {
         try {
           await onSuccess();
+          playPaymentSound();
         } catch {
           setError('Stripe recibió el pago, pero falta actualizar el cargo. Cierra y vuelve a abrir este cobro para consultar su estado; no pagues otra vez.');
           setLoadError(true);
@@ -181,6 +183,7 @@ const StripeCardPayment = ({ idCargo, onSuccess, onCancel, onAmountReady }) => {
     const { data } = await api.post('/pagos/stripe/intent', { id_cargo: idCargo });
     if (data.status === 'succeeded') {
       await onSuccess();
+      playPaymentSound();
       return false;
     }
     if (!data.client_secret) {

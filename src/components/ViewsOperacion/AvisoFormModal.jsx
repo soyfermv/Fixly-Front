@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Bell, Save } from 'lucide-react';
 import { getRoles } from '../../services/authServiceTemp';
+import { playSaveSound } from '../../Utils/sounds';
 
 const AvisoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
   const [form, setForm] = useState({
@@ -206,7 +207,7 @@ const AvisoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) 
 
           {/* Botón */}
           <button
-            onClick={handleSubmit}
+            onClick={() => { playSaveSound(); return handleSubmit(); }}
             disabled={loading}
             className="w-full bg-[#1632A6] hover:bg-[#1e40af] text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 disabled:opacity-50"
           >

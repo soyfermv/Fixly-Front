@@ -2,6 +2,7 @@ import AsyncButton from "../AsyncButton";
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, DollarSign, Save, Loader2, AlertCircle } from 'lucide-react';
 import { getCargos, getCargo, getPagos } from '../../services/authServiceTemp';
+import { playSaveSound } from '../../Utils/sounds';
 
 const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) => {
     const [cargosPendientes, setCargosPendientes] = useState([]);
@@ -234,7 +235,7 @@ const PagoFormModal = ({ isOpen, onClose, onSave, mode = 'add', initialData }) =
                     </div>
 
                     <AsyncButton loadingLabel="Guardando..."
-                        onClick={handleSubmit}
+                        onClick={() => { playSaveSound(); return handleSubmit(); }}
                         disabled={!form.id_cargo || !form.metodo_pago || pagoConfirmado}
                         className="w-full bg-[#1632A6] hover:bg-[#1e40af] disabled:bg-gray-300 text-white py-4 rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center gap-2 mt-2"
                     >
