@@ -365,7 +365,7 @@ export default function GraficasDashboard() {
 
         {/* Top 3 Conceptos que generan más ingresos */}
         <ChartCard
-          title="Top 3 conceptos de ingreso"
+          title="Conceptos que generan más ingresos"
           action={
             <PeriodSelector
               value={filtroConceptos}
