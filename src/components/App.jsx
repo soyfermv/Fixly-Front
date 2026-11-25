@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AppLayout from "./AppLayout";
 import PrivateRoute from "./PrivateRoute";
@@ -28,6 +29,7 @@ import VerificarCorreo from "./Login/VerificarCorreo";
 import CorreoVerificado from "./Login/CorreoVerificado";
 import SeleccionarPlan from "./ViewPlanes/SeleccionarPlan";
 import PagoSuscripcion from "./ViewPlanes/PagoSuscripcion";
+import { playSaveSound } from "../Utils/sounds";
 
 // Residente
 import ResidenteLayout from "./Residente/ResidenteLayout";
@@ -63,6 +65,18 @@ const RootRedirect = () => {
 };
 
 function App() {
+  useEffect(() => {
+    const handleSaveClick = (event) => {
+      const button = event.target.closest('button, [role="button"], input[type="submit"]');
+      if (!button || button.disabled || button.closest('[data-no-save-sound]')) return;
+      const label = (button.innerText || button.value || button.getAttribute('aria-label') || '').trim();
+      if (/\b(guardar|save)\b/i.test(label)) playSaveSound();
+    };
+
+    document.addEventListener('click', handleSaveClick, true);
+    return () => document.removeEventListener('click', handleSaveClick, true);
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>
