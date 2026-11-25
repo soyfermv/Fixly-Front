@@ -4,12 +4,17 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer
 } from "recharts";
-import { getDashboard, getDashboardRankings } from "../../services/authServiceTemp.js";
+import {
+  getDashboard,
+  getDashboardRankings,
+  getDashboardMetricasAvanzadas
+} from "../../services/authServiceTemp.js";
 
 // ─── Constantes ──────────────────────────────────────────────────────────────
 const PIE_FILLS = ["#F09595", "#EF9F27", "#5DCAA5"];
 const RANKING_CONCEPTOS_FILLS = ["#1632A6", "#3B5BDB", "#748FFC"];
 const RANKING_REPORTES_FILLS = ["#1D9E75", "#5DCAA5", "#8CE99A", "#B2F2BB", "#D3F9D8"];
+const ANTIGUEDAD_FILLS = ["#FCD34D", "#FB923C", "#F87171", "#DC2626"];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const fmt = (n) => `$${Number(n || 0).toLocaleString("es-MX")}`;
@@ -138,7 +143,7 @@ function ChartCard({ title, legend, action, children, loading }) {
   );
 }
 
-// Tooltip personalizado
+// Tooltip personalizado estándar
 function CustomTooltip({ active, payload, label, formatter }) {
   if (!active || !payload?.length) return null;
   return (
@@ -149,6 +154,56 @@ function CustomTooltip({ active, payload, label, formatter }) {
           {p.name}: {formatter ? formatter(p.value) : p.value}
         </p>
       ))}
+    </div>
+  );
+}
+
+// Tooltip personalizado con detalle de lotes para Antigüedad de Adeudos
+function AntiguedadTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+
+  const item = payload[0].payload;
+  const lotes = item.lotes || [];
+  const lotesVisibles = lotes.slice(0, 8);
+  const restantes = lotes.length - lotesVisibles.length;
+
+  return (
+    <div className="bg-white border border-gray-100 shadow-lg rounded-lg px-3 py-2.5 text-xs max-w-[220px]">
+      <div className="flex items-center justify-between gap-2 mb-1">
+        <span className="font-semibold text-gray-800">{item.rango}</span>
+        <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-red-600 font-medium">
+          {item.nivel}
+        </span>
+      </div>
+
+      <p className="text-red-600 font-semibold mb-1.5">
+        Adeudo: {fmt(item.monto)}
+      </p>
+
+      {lotes.length > 0 ? (
+        <div className="border-t border-gray-100 pt-1.5">
+          <p className="text-[10px] text-gray-400 mb-1">
+            Lotes en este rango ({lotes.length}):
+          </p>
+          <div className="flex flex-wrap gap-1">
+            {lotesVisibles.map((lote) => (
+              <span
+                key={lote}
+                className="px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded text-[10px] font-medium"
+              >
+                {lote}
+              </span>
+            ))}
+            {restantes > 0 && (
+              <span className="px-1.5 py-0.5 bg-gray-50 text-gray-400 rounded text-[10px]">
+                +{restantes} más
+              </span>
+            )}
+          </div>
+        </div>
+      ) : (
+        <p className="text-[10px] text-gray-400">Sin lotes en este rango</p>
+      )}
     </div>
   );
 }
@@ -170,7 +225,7 @@ export default function GraficasDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Estados independientes para los nuevos rankings
+  // Estados independientes para los rankings (Fila 2)
   const [filtroConceptos, setFiltroConceptos] = useState("global");
   const [filtroReportes, setFiltroReportes] = useState("global");
   const [rankings, setRankings] = useState({
@@ -179,6 +234,14 @@ export default function GraficasDashboard() {
     mesesMasIngresos: [],
   });
   const [loadingRankings, setLoadingRankings] = useState(true);
+
+  // Estados para métricas avanzadas (Fila 3)
+  const [avanzadas, setAvanzadas] = useState({
+    tiempoResolucion: [],
+    composicionIngresos: [],
+    antiguedadAdeudos: [],
+  });
+  const [loadingAvanzadas, setLoadingAvanzadas] = useState(true);
 
   // Fetch data principal cuando cambia el año
   useEffect(() => {
@@ -220,6 +283,23 @@ export default function GraficasDashboard() {
 
     fetchRankings();
   }, [anio, filtroConceptos, filtroReportes]);
+
+  // Fetch métricas avanzadas cuando cambia el año
+  useEffect(() => {
+    const fetchAvanzadas = async () => {
+      setLoadingAvanzadas(true);
+      try {
+        const res = await getDashboardMetricasAvanzadas(anio);
+        setAvanzadas(res.data);
+      } catch (err) {
+        console.error("Error al cargar métricas avanzadas:", err);
+      } finally {
+        setLoadingAvanzadas(false);
+      }
+    };
+
+    fetchAvanzadas();
+  }, [anio]);
 
   // Extraer datos del response
   const finanzas = data?.finanzas || [];
@@ -360,12 +440,12 @@ export default function GraficasDashboard() {
 
       </div>
 
-      {/* Fila 2 de Gráficas (Nuevos Rankings Analíticos) */}
+      {/* Fila 2 de Gráficas (Rankings Analíticos) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
         {/* Top 3 Conceptos que generan más ingresos */}
         <ChartCard
-          title="Top 3 conceptos de ingreso"
+          title="Conceptos que generan más ingresos"
           action={
             <PeriodSelector
               value={filtroConceptos}
@@ -502,6 +582,105 @@ export default function GraficasDashboard() {
                 );
               })}
             </div>
+          )}
+        </ChartCard>
+
+      </div>
+
+      {/* Fila 3 de Gráficas (Métricas Operativas y de Cartera) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+        {/* 1. Tiempo promedio de resolución de reportes */}
+        <ChartCard
+          title="Tiempo de resolución (horas)"
+          legend={[{ label: "Promedio en horas", color: "#EF9F27" }]}
+          loading={loadingAvanzadas}
+        >
+          {avanzadas.tiempoResolucion.length === 0 ? (
+            <div className="h-[220px] flex items-center justify-center text-xs text-gray-400">
+              Sin reportes resueltos en {anio}
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart
+                data={avanzadas.tiempoResolucion}
+                layout="vertical"
+                barSize={18}
+                margin={{ left: 5, right: 15 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 11, fill: "#9ca3af" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="tipo"
+                  width={95}
+                  tick={{ fontSize: 11, fill: "#4b5563" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip content={<CustomTooltip formatter={(v) => `${v} hrs`} />} />
+                <Bar dataKey="horas" name="Tiempo" fill="#EF9F27" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </ChartCard>
+
+        {/* 2. Composición de ingresos: Cargos normales vs Recargos */}
+        <ChartCard
+          title="Ingresos: Base vs Recargos"
+          legend={[
+            { label: "Cargo normal", color: "#1632A6" },
+            { label: "Recargos",     color: "#F09595" },
+          ]}
+          loading={loadingAvanzadas}
+        >
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={avanzadas.composicionIngresos} barSize={12}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
+              <XAxis dataKey="mes" tick={{ fontSize: 11, fill: "#9ca3af" }} axisLine={false} tickLine={false} />
+              <YAxis tickFormatter={formatYAxis} tick={{ fontSize: 11, fill: "#9ca3af" }} axisLine={false} tickLine={false} />
+              <Tooltip content={<CustomTooltip formatter={fmt} />} />
+              <Bar dataKey="normal"   name="Cargo normal" stackId="a" fill="#1632A6" radius={[0, 0, 0, 0]} />
+              <Bar dataKey="recargos" name="Recargos"     stackId="a" fill="#F09595" radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        {/* 3. Antigüedad de adeudos (Morosidad con detalle de lotes) */}
+        <ChartCard
+          title="Antigüedad de adeudos"
+          legend={[
+            { label: "Reciente (1-30d)", color: "#FCD34D" },
+            { label: "Crítico (+90d)",  color: "#DC2626" },
+          ]}
+          loading={loadingAvanzadas}
+        >
+          {avanzadas.antiguedadAdeudos.every((b) => b.monto === 0) ? (
+            <div className="h-[220px] flex items-center justify-center text-xs text-gray-400">
+              Sin cartera vencida activa
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={avanzadas.antiguedadAdeudos} barSize={24}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
+                <XAxis dataKey="rango" tick={{ fontSize: 11, fill: "#4b5563" }} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={formatYAxis} tick={{ fontSize: 11, fill: "#9ca3af" }} axisLine={false} tickLine={false} />
+                <Tooltip content={<AntiguedadTooltip />} />
+                <Bar dataKey="monto" name="Adeudo" radius={[4, 4, 0, 0]}>
+                  {avanzadas.antiguedadAdeudos.map((_, i) => (
+                    <Cell
+                      key={i}
+                      fill={ANTIGUEDAD_FILLS[i % ANTIGUEDAD_FILLS.length]}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
           )}
         </ChartCard>
 
