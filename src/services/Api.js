@@ -1,16 +1,11 @@
 import axios from "axios";
 
 const getBaseURL = () => {
-  // Solo usa la ruta relativa si estamos explícitamente en localhost/desarrollo local
-  if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
-    return '/api';
-  }
+  if (import.meta.env.DEV) return '/api';
 
-  // En producción (Vercel), lee VITE_API_URL o asigna Render por defecto
-  const envUrl = import.meta.env.VITE_API_URL;
-  if (!envUrl) return 'https://fixly-back-6x75.onrender.com/api';
-  
-  return envUrl.endsWith('/api') ? envUrl : `${envUrl}/api`;
+  const origin = (import.meta.env.VITE_API_URL || 'https://fixly-back.onrender.com')
+    .trim().replace(/\/+$/, '');
+  return origin.endsWith('/api') ? origin : `${origin}/api`;
 };
 
 const api = axios.create({

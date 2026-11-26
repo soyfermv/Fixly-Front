@@ -35,7 +35,7 @@ const MESES_OPCIONES = [
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const fmt = (n) => `$${Number(n || 0).toLocaleString("es-MX")}`;
 const avg = (arr, key) =>
-  arr.length > 0 ? Math.round(arr.reduce((s, r) => s + r[key], 0) / arr.length) : 0;
+  arr.length > 0 ? Math.round((arr.reduce((s, r) => s + r[key], 0) / arr.length) * 100) / 100 : 0;
 
 function formatYAxis(value) {
   if (value >= 1000) return `$${value / 1000}k`;
@@ -231,11 +231,12 @@ function AntiguedadTooltip({ active, payload }) {
 }
 
 // Estado de error
-function ErrorState({ message }) {
+function ErrorState({ message, onRetry }) {
   return (
     <div className="flex flex-col items-center justify-center h-64">
       <div className="text-red-500 mb-2">Error al cargar el dashboard</div>
       <div className="text-sm text-gray-400">{message}</div>
+      <button type="button" onClick={onRetry} className="mt-4 rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-[#1632A6]">Reintentar</button>
     </div>
   );
 }
@@ -244,6 +245,12 @@ function ErrorState({ message }) {
 export default function GraficasDashboard() {
   const [anio, setAnio] = useState(String(new Date().getFullYear()));
   const [mes, setMes] = useState("todos");
+  // Cada periodo mantiene sus propios resultados; cambiar el filtro descarta los anteriores.
+  return <DashboardPeriodo key={`${anio}-${mes}`} anio={anio} mes={mes} setAnio={setAnio} setMes={setMes} />;
+}
+
+function DashboardPeriodo({ anio, mes, setAnio, setMes }) {
+  const [revision, setRevision] = useState(0);
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -273,6 +280,7 @@ export default function GraficasDashboard() {
 
   // Fetch unificado cuando cambia el filtro global (anio o mes)
   useEffect(() => {
+    let activo = true;
     const params = { anio, mes };
 
     const fetchAll = async () => {
@@ -288,20 +296,24 @@ export default function GraficasDashboard() {
           getDashboardMetricasAvanzadas(params),
         ]);
 
+        if (!activo) return;
         setData(resMain.data);
         setRankings(resRankings.data);
         setAvanzadas(resAvanzadas.data);
       } catch (err) {
-        setError(err.response?.data?.message || err.message || "Error desconocido");
+        if (activo) setError(err.response?.data?.message || err.message || "Error desconocido");
       } finally {
-        setLoading(false);
-        setLoadingRankings(false);
-        setLoadingAvanzadas(false);
+        if (activo) {
+          setLoading(false);
+          setLoadingRankings(false);
+          setLoadingAvanzadas(false);
+        }
       }
     };
 
     fetchAll();
-  }, [anio, mes]);
+    return () => { activo = false; };
+  }, [anio, mes, revision]);
 
   // Extraer datos del response
   const finanzas = data?.finanzas || [];
@@ -325,9 +337,6 @@ export default function GraficasDashboard() {
 
   const sufijoPromedio = anio === "todos" ? "anual" : "mensual";
 
-  // Estado de error sin data
-  if (error && !data) return <ErrorState message={error} />;
-
   return (
     <div className="space-y-5">
 
@@ -350,6 +359,7 @@ export default function GraficasDashboard() {
         />
       </div>
 
+      {error ? <ErrorState message={error} onRetry={() => setRevision(valor => valor + 1)} /> : (<>
       {/* Métricas resumen */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <MetricCard
@@ -692,6 +702,8 @@ export default function GraficasDashboard() {
         </ChartCard>
 
       </div>
+
+      </>)}
 
     </div>
   );

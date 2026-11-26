@@ -64,7 +64,10 @@ export default function StripeConnect() {
 
   const ocupado = cargando || accion !== null;
   const conectada = Boolean(estado?.conectada);
-  const necesitaCompletar = conectada && (!estado.charges_enabled || !estado.payouts_enabled || estado.pendientes?.length > 0);
+  const faltanRequisitos = conectada && estado.pendientes?.length > 0;
+  const enRevision = conectada && estado.en_revision;
+  const necesitaCompletar = conectada && (!estado.details_submitted || !estado.charges_enabled || !estado.payouts_enabled || faltanRequisitos);
+  const soloEnRevision = enRevision && !faltanRequisitos;
   const foco = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1632A6] focus-visible:ring-offset-2';
 
   return (
@@ -138,10 +141,18 @@ export default function StripeConnect() {
                 detalle={!conectada ? 'Configura en Stripe la cuenta que recibirá los depósitos.' : estado.payouts_enabled ? (estado.livemode ? 'Stripe ha habilitado los depósitos de esta cuenta.' : 'Los depósitos están habilitados en el entorno de pruebas.') : 'Stripe aún no habilita los depósitos. Revisa la configuración de tu cuenta.'}
               />
             </div>
-            {necesitaCompletar && (
+            {(necesitaCompletar || enRevision) && (
               <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-100 bg-amber-50/70 p-3.5 text-amber-900">
                 <Clock3 size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <p className="text-sm leading-relaxed">Tu cuenta está conectada y tiene funciones pendientes de habilitar. Continúa la configuración en Stripe para revisar los requisitos y el estado de verificación.</p>
+                <div className="text-sm leading-relaxed">
+                  <p className="font-semibold">{soloEnRevision ? 'Stripe está revisando tu información' : 'Termina la configuración de tu cuenta'}</p>
+                  <p className="mt-1">{soloEnRevision
+                    ? 'Ya enviaste información para verificar. Espera la respuesta de Stripe y utiliza Actualizar estado para consultar el avance.'
+                    : faltanRequisitos
+                      ? 'Stripe solicita información o documentos para verificar tu cuenta. Pulsa Terminar configuración para completar los requisitos directamente en Stripe.'
+                      : 'Continúa en Stripe para revisar los pasos necesarios para habilitar tu cuenta.'}</p>
+                  {!soloEnRevision && <p className="mt-1">Los documentos se envían directamente a Stripe. Al regresar, actualizaremos el estado de tu cuenta.</p>}
+                </div>
               </div>
             )}
           </div>
@@ -160,7 +171,7 @@ export default function StripeConnect() {
           {estado && (
             <button type="button" disabled={ocupado} onClick={() => ejecutar(true)} className={`inline-flex items-center justify-center gap-2 rounded-xl bg-[#1632A6] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#12298c] disabled:cursor-not-allowed disabled:opacity-50 ${foco}`}>
               {accion === 'conectar' ? <Loader2 size={17} className="motion-safe:animate-spin" aria-hidden="true" /> : <ArrowUpRight size={17} aria-hidden="true" />}
-              {accion === 'conectar' ? 'Abriendo Stripe...' : conectada ? 'Continuar configuración' : 'Conectar con Stripe'}
+              {accion === 'conectar' ? 'Abriendo Stripe...' : conectada ? (soloEnRevision ? 'Revisar en Stripe' : necesitaCompletar ? 'Terminar configuración' : 'Revisar configuración') : 'Conectar con Stripe'}
             </button>
           )}
           <button type="button" disabled={ocupado} onClick={() => ejecutar()} className={`inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 ${foco}`}>

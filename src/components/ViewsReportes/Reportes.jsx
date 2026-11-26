@@ -1,4 +1,4 @@
-import ListLoading from "../ListLoading";
+import CargaReportes from "./CargarReportes";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 // Servicios
@@ -10,8 +10,9 @@ import {
   getLotes,
 } from "../../services/authServiceTemp";
 // Iconos y Componentes
-import { FilePlus, Pencil, Trash2, Eye, Search, Building2, House, History } from "lucide-react";
+import { FilePlus, Pencil, Trash2, Eye, Search, Building2, House, History, UsersRound } from "lucide-react";
 import ReporteFormModal from "./ReporteFormModal";
+import Profesionales from "./Profesionales";
 import ConfirmDeleteModal from "../ViewsAdministracion/ConfirmDeleteModal";
 import Pagination from "../Paginacion";
 import { estadoSolicitud } from "../Residente/View/Reportes/solicitudesUtils";
@@ -19,7 +20,7 @@ import "../Residente/View/Reportes/solicitudes.css";
 
 const ReportesContenido = () => {
   const [params, setParams] = useSearchParams();
-  const categoria = ['domicilio', 'fraccionamiento', 'anteriores'].includes(params.get('categoria')) ? params.get('categoria') : 'fraccionamiento';
+  const categoria = ['domicilio', 'fraccionamiento', 'anteriores', 'profesionales'].includes(params.get('categoria')) ? params.get('categoria') : 'fraccionamiento';
   const reporteSeleccionado = Number(params.get('reporte'));
   const setCategoria = valor => setParams({ categoria: valor });
   const [reportes, setReportes] = useState([]);
@@ -74,7 +75,7 @@ const ReportesContenido = () => {
   const filtrados = reportes.filter(r => (r.categoria || 'anteriores') === categoria)
     .filter(r => estado === 'todos' || r.estatus === estado)
     .filter(r => [r.titulo, r.ubicacion, r.usuario?.nombre, r.usuario?.apellido_paterno, (r.lote || r.lote_reportante)?.numero].some(v => String(v || '').toLowerCase().includes(busqueda.toLowerCase())));
-  const categorias = [{ id: 'fraccionamiento', label: 'Mantenimiento del fraccionamiento', icon: Building2 }, { id: 'domicilio', label: 'Ayuda a domicilio', icon: House }, ...(reportes.some(r => !r.categoria) ? [{ id: 'anteriores', label: 'Reportes anteriores', icon: History }] : [])];
+  const categorias = [{ id: 'fraccionamiento', label: 'Mantenimiento del fraccionamiento', icon: Building2 }, { id: 'domicilio', label: 'Ayuda a domicilio', icon: House }, ...(reportes.some(r => !r.categoria) ? [{ id: 'anteriores', label: 'Reportes anteriores', icon: History }] : []), { id: 'profesionales', label: 'Profesionales', icon: UsersRound }];
   const indiceSeleccionado = filtrados.findIndex(r => r.id === reporteSeleccionado);
   const currentPage = paginaElegida ?? (indiceSeleccionado >= 0 ? Math.floor(indiceSeleccionado / reportesPerPage) + 1 : 1);
   const indexOfLast = currentPage * reportesPerPage;
@@ -136,12 +137,13 @@ const ReportesContenido = () => {
 
   return (
     <div className="w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
-      <div aria-busy={loading} className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
-        {loading && <ListLoading overlay />}
+      <div aria-busy={loading && categoria !== "profesionales"} className="relative bg-white rounded-[2rem] p-6 md:p-10 shadow-xl border border-gray-100 relative min-h-[260px]">
+        {loading && categoria !== "profesionales" && <CargaReportes overlay mensaje="Cargando solicitudes…" />}
         
 
         <h2 className="mb-6 text-2xl font-bold text-slate-800">Reportes y solicitudes</h2>
-        <nav className="solicitudes-tabs" aria-label="Categoría de solicitudes">{categorias.map(c => { const Icon = c.icon; return <button type="button" key={c.id} aria-pressed={categoria === c.id} onClick={() => { setCategoria(c.id); setCurrentPage(1); }}><Icon size={19} />{c.label}<span className="rounded-md bg-white/70 px-2 py-0.5 text-xs">{reportes.filter(r => (r.categoria || 'anteriores') === c.id).length}</span></button>; })}</nav>
+        <nav className="solicitudes-tabs" aria-label="Categoría de solicitudes">{categorias.map(c => { const Icon = c.icon; return <button type="button" key={c.id} aria-pressed={categoria === c.id} onClick={() => { setCategoria(c.id); setCurrentPage(1); }}><Icon size={19} />{c.label}{c.id !== "profesionales" && <span className="rounded-md bg-white/70 px-2 py-0.5 text-xs">{reportes.filter(r => (r.categoria || 'anteriores') === c.id).length}</span>}</button>; })}</nav>
+        {categoria === "profesionales" ? <Profesionales /> : (<>
         {/* Toolbar */}
         <div className="flex flex-col md:flex-row items-center gap-4 mb-6 md:mb-10">
           <select aria-label="Estado de la solicitud" value={estado} onChange={e => { setEstado(e.target.value); setCurrentPage(1); }} className="bg-gray-100 text-gray-600 py-2 md:py-3 px-4 md:px-6 rounded-2xl outline-none w-full md:w-40 font-medium cursor-pointer text-sm md:text-base">
@@ -241,6 +243,7 @@ const ReportesContenido = () => {
           onPageChange={setCurrentPage}
           onPageSizeChange={handlePageSizeChange}
         />
+        </>)}
       </div>
 
       {/* Modales */}
@@ -266,6 +269,6 @@ const ReportesContenido = () => {
 };
 
 export default function Reportes() {
-  const [params] = useSearchParams();
-  return <ReportesContenido key={params.toString()} />;
+  // Conservar los datos al cambiar de pestaña mediante los parámetros de la URL.
+  return <ReportesContenido />;
 }
