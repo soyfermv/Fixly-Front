@@ -1,3 +1,4 @@
+import CargaReportes from "./CargarReportes";
 import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Plus, Send, Loader2 } from "lucide-react";
@@ -113,7 +114,7 @@ const SeguimientoReporte = () => {
 
   if (loading) return (
     <div className="w-full p-6 flex justify-center items-center min-h-screen bg-gray-100">
-      <p className="text-gray-400 text-lg">Cargando reporte...</p>
+      <CargaReportes mensaje="Cargando reporte…" />
     </div>
   );
 
@@ -126,12 +127,7 @@ const SeguimientoReporte = () => {
   return (
     <div className="relative w-full p-4 md:p-6 bg-gray-100 min-h-screen font-sans">
 
-      {loading && (
-        <div className="absolute inset-0 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center z-50">
-          <Loader2 className="animate-spin text-[#1632A6]" size={32} />
-          <span className="text-gray-500 font-medium mt-2">Cargando historial...</span>
-        </div>
-      )}
+      {loading && <CargaReportes overlay mensaje="Cargando historial…" />}
 
       {saving && (
         <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] flex items-center justify-center z-50">
