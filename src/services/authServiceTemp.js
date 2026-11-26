@@ -128,7 +128,9 @@ export const updateConceptoPago = (id, data) => api.put(`/conceptos-pago/${id}`,
 export const deleteConceptoPago = (id) => api.delete(`/conceptos-pago/${id}`);
 
 // ── Dashboard y Bitácora ──
-export const getDashboard = (anio) => api.get(`/dashboard/${anio}`);
+export const getDashboard = (params) => api.get("/dashboard", { params });
+export const getDashboardRankings = (params) => api.get("/dashboard/rankings", { params });
+export const getDashboardMetricasAvanzadas = (params) => api.get("/dashboard/metricas-avanzadas", { params });
 export const getBitacoras = () => api.get("/bitacoras");
 
 /**
